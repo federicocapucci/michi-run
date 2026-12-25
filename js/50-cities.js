@@ -124,10 +124,37 @@ theme(6, {
   souv: ['helado', () => { PG([[2, 5], [9, 5], [5.5, 12]], '#e0a85a'); EB(1, 0, 9, 7, '#ff8fb0'); EB(3, -2, 5, 5, '#fff4d8'); P(3, 2, '#ffc0d0'); P(5, 8, '#c08a42'); }]
 });
 /* ============ 7 · LISBOA ============ */
+// medidas del puente: las usan el dibujo del fondo y los autos y luces que se mueven encima (83-ciudades4.js)
+const puenteLisboa = (w, by) => {
+  const x0 = rd(w * .36), x1 = rd(w * .92), a = x0 + 46, b = x1 - 46, dy = by - 68, top = by - 116;
+  return { x0, x1, dy, top, torres: [a, b], cable: x => { const u = (x - a) / (b - a); return min(dy, rd(u < 0 ? top + (a - x) * 1.05 : u > 1 ? top + (x - b) * 1.05 : top + 43 * (1 - (2 * u - 1) ** 2))); } };
+};
 theme(7, {
   hills: { p: .34, max: 46, step: [8, 18], k: [3.6, 5], deco: { k: 'wall', h: 15, c: ['#f4f0e4', '#c8c0b0', '#e9c46a'], tile: ['#3f6fc0', '#f4f0e4', '#6a9ae0', '#f4f0e4', '#2f4f9a'] } }, // colinas suaves y largas, con azulejos
   sun: [.18, .5, 13, '#fffbe8'],
-  far(w, h, a, b, c) { const by = h - 6; FAR.sea(w, by, 22, '#4a9ad8', '#a0d8f8'); FAR.hills(w * .3, by - 10, a, 30, 2, .5); R(w * .12 - 2, by - 62, 5, 26, a); R(w * .12 - 8, by - 68, 17, 5, a); R(w * .12 - 1, by - 80, 3, 12, a); R(w * .12 - 9, by - 76, 19, 3, a); const x0 = rd(w * .38), x1 = rd(w * .9), dy = by - 36; R(x0, dy, x1 - x0 + 30, 3, '#d8504a'); for (const tx of [x0 + 40, x1 - 40]) { R(tx - 2, by - 100, 5, 100, '#d8504a'); R(tx - 5, by - 78, 11, 2, '#d8504a'); R(tx - 5, by - 56, 11, 2, '#d8504a'); } for (let x = x0; x < x1 + 30; x++) { const u = (x - x0 - 40) / (x1 - x0 - 80), y = u < 0 ? by - 100 + (x0 + 40 - x) * 1.55 : u > 1 ? by - 100 + (x - x1 + 40) * 1.55 : by - 100 + 62 * (1 - (2 * u - 1) ** 2); P(x, min(y, dy), '#d8504a'); if (x % 5 === 0 && y < dy) R(x, y, 1, dy - y, '#d8504a80'); } },
+  far(w, h) { // Lisboa desde el río: el castillo en su colina, el puente 25 de Abril y, en la otra orilla, el Cristo Rey
+    const by = h - 6, B = puenteLisboa(w, by), red = '#b84a52', pata = '#983a46', luz = '#d0747a', cx = rd(w * .2), st = '#dccbaa', sd = '#bba98c', gr = '#86a894', gd = '#6f947f';
+    FAR.sea(w, by, 22, '#4a9ad8', '#a0d8f8');
+    for (let x = rd(w * .84); x < w; x++) { const y = by - 60 + 16 * cos((x - w * .95) / (w * .11) * 1.5) - 32 * max(0, cos((x - w * .95) / (w * .11) * 1.5)); R(x, y, 1, by - y + 6, '#8fb4b4'); }
+    { const x = rd(w * .95), y = by - 74; R(x - 5, y - 16, 3, 18, '#c4d2d4'); R(x + 3, y - 16, 3, 18, '#c4d2d4'); R(x - 6, y - 19, 13, 3, '#d4dfe0'); R(x - 1, y - 30, 3, 11, '#e4ecec'); R(x - 6, y - 28, 13, 2, '#e4ecec'); R(x - 1, y - 33, 3, 3, '#e4ecec'); }
+    // cable, colgantes y tablero de celosía
+    for (let x = B.x0; x < B.x1; x++) { const y = B.cable(x); if (x % 6 === 0) R(x, y, 1, B.dy - y, '#c86a7078'); P(x, y, red); }
+    R(B.x0, B.dy, B.x1 - B.x0, 2, red); R(B.x0, B.dy + 6, B.x1 - B.x0, 1, red); for (let x = B.x0; x < B.x1; x++) P(x, B.dy + 2 + abs((x % 8) - 4), luz);
+    // torres finas de dos patas, arriostradas en X (las del Golden Gate son macizas, con travesaños rectos)
+    for (const x of B.torres) {
+      R(x - 9, by - 24, 19, 6, '#d8d4cc');
+      for (let y = B.top + 2; y < by - 24; y += 12) { if (y + 11 > B.dy - 2 && y < B.dy + 7) continue; L(x - 4, y + 1, x + 4, y + 10, red); L(x + 4, y + 1, x - 4, y + 10, red); R(x - 4, y + 11, 9, 1, red); }
+      R(x - 6, B.top, 2, by - 24 - B.top, pata); R(x + 5, B.top, 2, by - 24 - B.top, pata); R(x - 7, B.top - 1, 15, 2, pata);
+    }
+    // colina del castillo
+    const alto = x => 84 * Math.exp(-(((x - cx) / 58) ** 2) * .9) - 2 * sin(x / 7);
+    for (let x = max(0, cx - 118); x < cx + 118; x++) { const y = by - alto(x); R(x, y, 1, by - y + 6, gr); if ((x * 7) % 5 < 2) R(x, y + 3 + (x * 13) % 9, 2, 2, gd); }
+    const r = RNG(77); for (let n = 0; n < 46; n++) { const x = cx - 84 + r.i(0, 168), y0 = by - alto(x) + r.i(12, 46), ww = r.i(6, 10); if (y0 > by - 6) continue; R(x, y0, ww, 9, ['#f0e6d6', '#f0d9a8', '#ecc8c0', '#e4e8ec'][n % 4]); R(x - 1, y0 - 2, ww + 2, 3, '#cc8468'); P(x + 2, y0 + 3, '#8a90a8'); P(x + ww - 3, y0 + 3, '#8a90a8'); }
+    { const y = by - 80; for (let k = -40; k < 40; k += 7) EB(cx + k, y - 5 + (k * k) / 190, 9, 9, k % 2 ? gd : '#5f8672');
+      const muro = (x, ww, hh, c) => { R(x, y - hh, ww, hh + 3, c); R(x + ww - 2, y - hh, 2, hh + 3, sd); for (let q = 0; q < ww - 1; q += 4) R(x + q, y - hh - 2, 2, 2, c); };
+      muro(cx - 33, 66, 9, st); for (const [d, ww, hh] of [[-36, 9, 14], [-17, 9, 18], [3, 10, 22], [20, 8, 15], [30, 8, 13]]) { muro(cx + d, ww, hh, st); R(cx + d + 3, y - hh + 4, 1, 4, '#8a7a68'); }
+      R(cx - 5, y - 5, 5, 8, '#8a7a68'); R(cx + 7, y - 33, 1, 10, '#8a8078'); R(cx + 8, y - 33, 3, 4, '#5a9a6a'); R(cx + 11, y - 33, 4, 4, '#cc5a5a'); }
+  },
   mid: { k: 'hills', houses: '#f4e8d8' }, near: { k: 'low', h: 56 },
   walk: ['wave', '#f0ece0', '#3a3a48'], road: ['tram', '#5a5868'],
   bld: [{ p: 3, bays: [2, 4], fl: [3, 4], wall: 'tile', cols: ['#4a8ad0', '#e8b83a', '#4aa88a', '#e88a9a', '#f4f0e4'], trim: '#fff8ea', frame: '#fff8ea', balc: .8, balcMax: 2, rail: 'iron', pots: .5, roof: 'tile', roofC: ['#c8603a', '#b8502a'], base: 'shop', wall2: 'stone', cols2: ['#e8dcc8'], awn: .5, awnC: [['#2f5a8a', '#fff4d8'], ['#b8323f']], signs: ['PASTELARIA', 'FADO', 'TASCA', 'LIVRARIA', 'GINJA', 'PADARIA'], tops: ['line', 'ant', 'chim'], lamp: .5 },

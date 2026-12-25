@@ -12,7 +12,25 @@
   MU.calle(4, { low: ['novia', 'ensalada'], move: ['gatoIsla'] });
 
   /* ---- Lisboa ---- */
-  MU.vivo[7] = (x, by) => { const y = by - 84, x1 = x + 40, x2 = x + 330, c = '#c8442a'; for (const px of [x1 + 60, x2 - 60]) { R(px - 3, y - 26, 2, 72, c); R(px + 3, y - 26, 2, 72, c); for (let j = -22; j < 44; j += 9) L(px - 3, y + j, px + 4, y + j + 8, c); } R(x1, y + 14, x2 - x1, 3, c); for (let i = 0; i <= 40; i++) { const u = i / 40, q = x1 + 60 + (x2 - x1 - 120) * u, h = y - 24 + 34 * (1 - (2 * u - 1) ** 2); P(q, h, c); P(q + 1, h, c); if (i % 3 === 0) L(q, h, q, y + 14, c + '90'); } for (let i = 0; i < 4; i++) { const q = x1 + ((t * 12 + i * 70) % (x2 - x1)); R(q, y + 11, 6, 3, ['#ffd23a', '#fff', '#5ad0ff', '#ff8fab'][i]); } }; // puente 25 de Abril, con autos
+  MU.vivo[7] = (x, by, n) => { // autos sobre el puente 25 de Abril y, de noche, sus luces y el castillo iluminado
+    const w = W + 260, B = puenteLisboa(w, by), l = B.x1 - B.x0;
+    for (let i = 0; i < 5; i++) R(x + B.x0 + (i % 2 ? (t * 11 + i * 61) % l : l - (t * 9 + i * 61) % l), B.dy - 2, 4, 2, ['#f0d890', '#f4f0ec', '#9cc8dc', '#e8a8b0', '#c8ccd8'][i]);
+    if (n > .3) { const o = g.globalAlpha; g.globalAlpha = o * n; for (let q = B.x0 + 4; q < B.x1; q += 12) P(x + q, B.cable(q), '#ffe9b0'); for (const q of B.torres) R(x + q, B.top - 3, 1, 2, fl(t * 1.5) % 2 ? '#ff6a5a' : '#a83a3a'); const c = x + rd(w * .2), y = by - 80; for (const d of [-32, -13, 7, 23, 33]) { R(c + d, y - 9, 1, 4, '#ffdc90'); } g.globalAlpha = o * n * .22; R(c - 36, y - 16, 74, 18, '#ffc860'); g.globalAlpha = o; }
+  };
+  // Elevador de Santa Justa: torre de hierro con arcos en punta, cabina de madera y la pasarela de arriba. Se trepa por los balcones
+  TH[7].plaza.push({ k: 'custom', uni: 1, p: 2, w: 48, h: 104, pl: [[1, 35, 30], [1, 48, 62], [0, 36, 92]], d(w, ch) {
+    const m = '#7d8494', l = '#aeb6c4', d = '#565c6e', hueco = '#2c3148', ink = '#1d1830';
+    R(3, ch - 92, 30, 92, ink); R(4, ch - 91, 28, 91, m); R(4, ch - 91, 2, 91, l); R(30, ch - 91, 2, 91, d);
+    for (const y0 of [0, 32, 64]) { // tres cuerpos iguales
+      const alt = y0 ? 25 : 26; for (const x of [7, 22]) { R(x, ch - y0 - alt + 4, 7, alt - 5, hueco); PG([[x, ch - y0 - alt + 5], [x + 3.5, ch - y0 - alt - 1], [x + 7, ch - y0 - alt + 5]], hueco); for (let j = 0; j < 14; j += 7) { L(x, ch - y0 - 3 - j, x + 6, ch - y0 - 9 - j, l); L(x + 6, ch - y0 - 3 - j, x, ch - y0 - 9 - j, m); } }
+      R(15, ch - y0 - alt + 1, 6, alt - 2, ink); R(16, ch - y0 - alt + 1, 1, alt - 2, d); R(19, ch - y0 - alt + 1, 1, alt - 2, d); // guía de la cabina
+    }
+    R(13, ch - 54, 10, 17, ink); R(14, ch - 53, 8, 15, '#a8683a'); R(14, ch - 53, 8, 1, '#d89a5a'); R(15, ch - 50, 6, 6, '#ffe6a0'); R(18, ch - 50, 1, 6, '#a8683a'); R(14, ch - 42, 8, 1, '#7a4626'); // cabina
+    R(14, ch - 13, 8, 13, ink); R(15, ch - 12, 6, 12, '#7a4626'); R(18, ch - 12, 1, 12, ink); P(17, ch - 6, GOLD); P(19, ch - 6, GOLD); // puerta
+    for (const [y, x0, x1] of [[30, 1, 35], [62, 1, 48], [92, 0, 36]]) { R(x0, ch - y, x1 - x0, 5, ink); R(x0 + 1, ch - y + 1, x1 - x0 - 2, 2, l); for (let x = x0 + 2; x < x1 - 2; x += 4) { R(x, ch - y + 3, 2, 1, m); P(x, ch - y + 5, ink); } } // balcones con puntilla de hierro
+    for (let q = 0; q < 12; q++) R(33, ch - 57 + q, 13 - q, 1, q % 3 ? m : ink); // ménsula de la pasarela
+    for (const x of [5, 30]) { R(x, ch - 102, 1, 10, ink); EB(x - 1, ch - 104, 3, 4, '#ffe6a0'); } R(17, ch - 104, 1, 12, ink); R(18, ch - 104, 3, 5, '#3f8a5a'); R(21, ch - 104, 5, 5, '#d8303a');
+  } });
   MU.gente('fadista', { dress: '#2b2440', top: '#2b2440', hair: IK, longHair: 1, skin: SKINS[0] }, () => { PG([[4, 11], [1, 22], [15, 22], [12, 11]], '#8a2a4a'); for (let i = 2; i < 15; i += 2) R(i, 22, 1, 2, '#c85a7a'); P(8, 13, GOLD); P(6, 6, '#e8453a'); P(5, 7, '#e8453a'); });
   MU.salta('gatoSardina', { c: '#8a8aa8', c2: '#5a5a78', stripes: 1, tail: 'up', ear: 'up', head: 6, extra: (bx, by, hx, hy) => { EB(hx + 5, hy + 3, 8, 3, '#9ad0e8'); P(hx + 11, hy + 4, IK); PG([[hx + 5, hy + 4], [hx + 2, hy + 2], [hx + 2, hy + 6]], '#6aa8c8'); } });
   st1('sardinas', 17, 11, () => { R(0, 4, 17, 7, '#c8303a'); R(0, 4, 17, 1, '#ff8a7a'); R(3, 7, 11, 3, '#ffd23a'); for (let i = 0; i < 3; i++) { EB(1 + i * 5, 0, 6, 5, '#9ab8d0'); P(4 + i * 5, 1, IK); } }, { k: 'launch' });

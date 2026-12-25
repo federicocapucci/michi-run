@@ -157,7 +157,7 @@ function skyline280(cy,open){
   if(open||!richArt()||!isCity(z)||z===15)return;
   const layer=cache('skyline280-'+z,()=>draw(384,96,()=>{
     const rng=RNG(z+235),tone=mix(T.pal[4],T.pal[2],.62);
-    if([0,1,2,4,6,11,13,17,18,20,23,36,37,43,44,45,47].includes(z)){
+    if([0,1,2,4,6,7,11,13,17,18,20,23,36,37,43,44,45,47].includes(z)){
       // Cascos históricos: volúmenes bajos, campanarios y cubiertas de cada región.
       for(let x=0;x<384;){
         const w=rng.i(14,32),y=rng.i(40,64),m=x+fl(w/2);

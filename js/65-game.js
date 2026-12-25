@@ -210,10 +210,10 @@ function addBuilding(quiet) {
   if (!quiet) populate(x0, genX, lot); else if (!demo) coinsOn(lot, .3);
 }
 function addPlaza() {
-  const items = [], n = 2 + fl(rand() * 3), rng = RNG(seedN++ * 104729); let w = 10;
-  for (let i = 0; i < n; i++) { const e = pickW(T.plaza), pr = PP[e.k]({ edge: T.edge, ...e }, rng); items.push({ pr, x: w, e }); w += pr.w + 8 + fl(rand() * 22); }
+  const items = [], n = 2 + fl(rand() * 3), rng = RNG(seedN++ * 104729); let w = 10, hayUno = lots.some(l => l.uni); // uni: monumento único, no se ven dos a la vez
+  for (let i = 0; i < n; i++) { let e = pickW(T.plaza); if (e.uni) { if (hayUno) e = pickW(T.plaza.filter(q => !q.uni)); else hayUno = true; } const pr = PP[e.k]({ edge: T.edge, ...e }, rng); items.push({ pr, x: w, e }); w += pr.w + 8 + fl(rand() * 22); }
   const hh = max(...items.map(i => i.pr.cv.height)), cv = draw(w, hh, () => { for (const it of items) g.drawImage(it.pr.cv, it.x, hh - it.pr.cv.height); });
-  const lot = { x: genX, w, cv, pl: [], plaza: 1 };
+  const lot = { x: genX, w, cv, pl: [], plaza: 1, uni: items.some(i => i.e.uni) };
   for (const it of items) for (const p of it.pr.plats) lot.pl.push(addPlat({ x0: genX + it.x + p.x0, x1: genX + it.x + p.x1, h: p.h, k: p.k, bounce: p.bounce }));
   lots.push(lot); const x0 = genX; genX += w; lastKind = 'p'; populate(x0, genX, lot);
 }
