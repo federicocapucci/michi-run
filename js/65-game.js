@@ -729,6 +729,8 @@ function roofCam(c, top, dt) {
   else if (abs(want - camY) < 1) camWait = 0;
   else { if (c.gr) camWait += dt; if (camWait > .45) go(min(want, cap), 2.4); }
 }
+let comboTop = 0, bookCards = null, MAZO = null; // mejor cadena de golpes de esta partida; sección y lista de cartas (84-mascotas y 84-tarjetas)
+const tope = (k, v) => { const st = save.st || (save.st = {}); return st[k] = max(st[k] || 0, v); }; // guarda la mejor marca
 const stat = (k, n = 1) => { const st = save.st || (save.st = {}); st[k] = (st[k] || 0) + n; }; // contadores para los desafíos del día
 function collect(o) {
   o.gone = true; const x = o.x, h = o.h;
@@ -741,7 +743,7 @@ function collect(o) {
     if(richArt())burst(x,h,CREAM,2);
     return;
   }
-  const k = o.k; if (k !== 'souv') stat('pows');
+  const k = o.k; stat(k === 'souv' ? 'souvs' : 'pows');
   if (k === 'star') { power = [5, 5, 8, 12][plv('pw-star')]; say('✦ INVENCIBLE ' + power + ' S'); sfx('star'); }
   else if (k === 'melon') {
     save.fruit++;
@@ -752,7 +754,7 @@ function collect(o) {
   }
   else if (k === 'armor') { suit = true; say('ESCUDO EQUIPADO'); sfx('armor'); }
   else if (k === 'wings') { const lv = plv('jump2'); djUses = lv >= 2 ? 10 : 5; djMax = lv >= 3 ? 3 : 2; say((lv >= 3 ? '✦ TRIPLE SALTO ×' : '✦ DOBLE SALTO ×') + djUses, 2.2); sfx('star'); }
-  else if (k === 'fire') { const lv = plv('pw-fire'); fireShots = lv >= 3 ? 10 : lv === 2 ? 6 : 3; say((lv >= 3 ? '¡FUEGO TRIPLE ×' : '¡PATADA DE FUEGO ×') + fireShots + '!', 2.4); sfx('fire'); }
+  else if (k === 'fire') { const lv = plv('pw-fire'); fireShots = max(fireShots, lv >= 3 ? 10 : lv === 2 ? 6 : 3); say((lv >= 3 ? '¡FUEGO TRIPLE ×' : '¡PATADA DE FUEGO ×') + fireShots + '!', 2.4); sfx('fire'); }
   else if (k === 'souv') { score += 25; const nw = !save.souv.includes(z); if (nw) { save.souv.push(z); write(); } say((nw ? '¡SOUVENIR NUEVO! ' : 'SOUVENIR ') + T.souv[0].toUpperCase() + ' +25', 2.4); sfx('souv'); }
   if (k !== 'souv') noteT = min(noteT, 1.15);
   burst(x, h, ['#64ffff', '#fff', GOLD], 12);

@@ -2,6 +2,7 @@
 /* ============ Paisajes propios: el fondo que define a cada ciudad (Río, Santiago, Cuzco y Bergen) ============
    PAISAJE[z] = { per, h: ancho y alto del dibujo · k: cuánto se mueve al correr · off: por dónde arranca
                   pinta(w, h): lo fijo · antes(): detrás de las montañas · vivo(x, y, h): lo que se mueve
+                  doble(w, h): edificios que se desvanecen cuando llega el mismo, trepable (emblemaVe)
                   baja: cuánto se bajan las casas genéricas del fondo · barrio: casas propias en lugar de esas } */
 const PAISAJE = {};
 {
@@ -86,8 +87,8 @@ const PAISAJE = {};
   const sk0 = skyline280, dl0 = districtLine, mt0 = mountainTransit;
   mountainTransit = cy => { if (!PAISAJE[z]) mt0(cy); }; // sin cables ni vías cruzando toda la ciudad
   skyline280 = function (cy, open) {
-    const p = PAISAJE[z]; if (!p) return sk0(cy, open); if (open) return; const y = GY - p.h + 6 + rd(cy * .27), rico = richArt(); if (rico && p.antes) p.antes();
-    for (let x = -(fl(viewX() * p.k + p.off) % p.per); x < W; x += p.per) { g.drawImage(capa(p), x, y); if (rico && p.vivo) p.vivo(x, y, p.h); }
+    const p = PAISAJE[z]; if (!p) return sk0(cy, open); if (open) return; const y = GY - p.h + 6 + rd(cy * .27), rico = richArt(); if (rico && p.antes) p.antes(); const ve = p.doble ? emblemaVe() : 0;
+    for (let x = -(fl(viewX() * p.k + p.off) % p.per); x < W; x += p.per) { g.drawImage(capa(p), x, y); if (ve > 0) { const a = g.globalAlpha; g.globalAlpha = a * ve; g.drawImage(cache('paisaje' + p.id + 'd', () => draw(p.per, p.h, p.doble)), x, y); g.globalAlpha = a; } if (rico && p.vivo) p.vivo(x, y, p.h); }
     if (rico && (z === 40 || z === 41) && MU.vivo[z]) { const a = g.globalAlpha; MU.vivo[z](-10, GY + 4 + rd(cy * .2), MU.noche()); g.globalAlpha = a; } // volantines, arcoíris y cóndores
   };
   districtLine = function (cy, open) {

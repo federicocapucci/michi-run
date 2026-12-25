@@ -21,7 +21,7 @@ theme(39, {
   haz: { low: ['claqueta', 'cono', 'hidrante'], move: ['skater', 'patinador', 'pelotaplaya'], air: ['gaviota', 'dron'], pop: ['paparazzi'], hang: ['hojaPalma'], veh: ['limo', 'foodtruck'], plat: ['gatoDormido', 'paloma'] },
   drop: { who: { hair: '#e8c060', top: '#ff5ac8', hat: ['cap', '#fff'] }, items: ['agua', 'maceta'], sh: '#fff' },
   traffic: [{ c: '#ff6f9a', k: 'conv', L: 50, H: 18, seat: '#fff' }, { c: '#f4f0f8', k: 'sedan', L: 56 }],
-  souv: ['estrella de la fama', () => { R(0, 0, 11, 12, '#4a4458'); PG([[5.5, 1], [7, 4.5], [10.5, 4.5], [8, 7], [9, 11], [5.5, 8.5], [2, 11], [3, 7], [.5, 4.5], [4, 4.5]], '#ff8fab'); EB(4, 5, 3, 3, GOLD); R(0, 0, 11, 1, '#6a6478'); }]
+  souv: ['estrella de la fama']
 });
 /* ============ 40 · SANTIAGO ============ */
 theme(40, {
@@ -42,7 +42,7 @@ theme(40, {
   haz: { low: ['caja', 'chinchinero', 'maceta', 'cono'], move: ['quiltro', 'sopaipilla', 'paloma'], air: ['condor'], door: ['organillero'], veh: ['micro', 'moteCarro'], plat: ['gatoDormido', 'paloma'] },
   drop: { who: { hair: '#2b2440', top: '#e8455a' }, items: ['agua', 'maceta', 'ropaC'], sh: '#3f6a8a' },
   traffic: [{ c: '#2b2440', c2: '#ffcf30', k: 'cab', L: 44, roofC: '#ffcf30', signC: '#ffcf30' }, { c: '#e8455a', c2: '#fff', k: 'bus', L: 64, stripe: '#fff', text: '506' }],
-  souv: ['copihue', () => { L(2, 0, 8, 2, '#3f9a52'); R(5, 1, 1, 3, '#3f9a52'); PG([[3, 3], [8, 3], [10, 11], [1, 11]], '#e03a4a'); PG([[4, 4], [6, 4], [5, 10], [3, 10]], '#ff7a8a'); R(1, 11, 2, 1, '#b82a3a'); R(5, 11, 2, 1, '#b82a3a'); R(8, 11, 2, 1, '#b82a3a'); PG([[8, 1], [11, 0], [10, 3]], '#5ab86a'); }]
+  souv: ['copihue']
 });
 /* ============ 41 · CUZCO ============ */
 theme(41, {
@@ -64,7 +64,7 @@ theme(41, {
   haz: { low: ['piedra', 'anfora', 'maceta'], move: ['alpaca', 'cuy'], air: ['condor'], hang: ['teja'], door: ['cholita'], veh: ['llamaAndina', 'mototaxi'], plat: ['gatoDormido', 'anfora'] },
   drop: { who: { hair: '#2b2440', top: '#e8453a', hat: ['top', '#8a5a3c', '#2b2440'], skin: SKINS[2] }, items: ['agua', 'maceta', 'ropaC'], sh: '#3f66c4' },
   traffic: [{ c: '#3f66c4', c2: '#ffd23a', k: 'beetle', L: 34 }, { c: '#fff', c2: '#e8453a', k: 'van', L: 44 }],
-  souv: ['chullo', () => { PG([[5.5, 1], [10, 8], [1, 8]], '#e8453a'); R(1, 5, 9, 1, '#ffd23a'); R(2, 3, 7, 1, '#3f66c4'); R(1, 7, 9, 1, '#3fae6a'); R(0, 8, 3, 3, '#e8453a'); R(8, 8, 3, 3, '#e8453a'); R(1, 11, 1, 1, '#ffd23a'); R(9, 11, 1, 1, '#ffd23a'); EB(4, -1, 3, 3, '#ffd23a'); }]
+  souv: ['chullo']
 });
 /* ============ 42 · MUMBAI ============ */
 theme(42, {
@@ -85,7 +85,7 @@ theme(42, {
   haz: { low: ['caja', 'bolsas', 'maceta', 'barril'], move: ['bici', 'mono', 'pelotaCricket'], air: ['cuervo', 'cotorra'], hang: ['guirnalda', 'ropa'], door: ['chaiwala'], veh: ['rickshaw', 'kaaliPeeli', 'vaca'], plat: ['gatoDormido', 'cuervo'] },
   drop: { who: { hair: '#2b2440', top: '#ff4a8a', skin: SKINS[3], longHair: 1 }, items: ['agua', 'ropaC', 'maceta'], sh: '#5a8a7a' },
   traffic: [{ c: '#2b2440', c2: '#ffcf30', k: 'cab', L: 44, roofC: '#ffcf30', signC: '#ffcf30' }, { c: '#e8453a', c2: '#fff4d8', k: 'bus', L: 64, stripe: '#fff4d8', text: '138' }],
-  souv: ['taza de chai', () => { PG([[1, 3], [9, 3], [8, 12], [2, 12]], '#c8743c'); R(1, 3, 8, 2, '#e09a5a'); R(2, 4, 6, 1, '#b88a5a'); L(3, 2, 4, 0, '#fff'); L(6, 2, 7, 0, '#fff'); for (let i = 3; i < 8; i += 2) P(i, 8, '#ffd23a'); R(2, 11, 6, 1, '#8a4a2a'); }]
+  souv: ['taza de chai']
 });
 /* ============ 43 · ATENAS ============ */
 theme(43, {
@@ -105,7 +105,7 @@ theme(43, {
   haz: { low: ['columna', 'anfora', 'tortugaGr', 'evzone', 'discobolo'], move: ['aceituna', 'paloma', 'vespa'], air: ['lechuza'], door: ['mozo'], plat: ['gatoDormido', 'paloma'] },
   drop: { who: { hair: '#c9c4d6', top: '#2b2440', hat: ['bun', '#c9c4d6'] }, items: ['agua', 'maceta', 'tomate'], sh: '#3f6a9a' },
   traffic: [{ c: '#ffd23a', k: 'cab', L: 44, signC: '#2b2440' }, { c: '#3f6a9a', c2: '#fff', k: 'bus', L: 60, stripe: '#fff' }],
-  souv: ['lechuza', () => { EB(1, 2, 9, 10, '#b89a6a'); PG([[1, 3], [2, 0], [4, 3]], '#b89a6a'); PG([[7, 3], [9, 0], [10, 3]], '#b89a6a'); EB(2, 3, 3, 3, '#fff'); EB(6, 3, 3, 3, '#fff'); P(3, 4, INK); P(7, 4, INK); P(5, 6, '#e8b84a'); EB(3, 7, 5, 4, '#f0dcb0'); R(3, 11, 2, 1, '#e8b84a'); R(6, 11, 2, 1, '#e8b84a'); }]
+  souv: ['lechuza']
 });
 /* ============ 44 · VENECIA ============ */
 theme(44, {
@@ -124,7 +124,7 @@ theme(44, {
   { k: 'deco', spr: () => S(20, 30, (w, h) => { for (const [x, t, c] of [[2, 4, '#c8303a'], [9, 0, '#2f5ad0'], [15, 7, '#c8303a']]) { for (let j = t; j < h; j++) R(x, j, 4, 1, ((j + x) >> 2) % 2 ? '#fff4d8' : c); EB(x, t - 2, 4, 4, GOLD); } }), p: 2 }, { k: 'bench', c: '#8a5a3c', p: 1 }],
   haz: { low: ['palina', 'murano', 'mesa', 'maceta'], move: ['paloma', 'rata'], air: ['mascara', 'gaviota'], pop: ['baldosa'], hang: ['ropa'], door: ['gondolero'], plat: ['paloma', 'gatoDormido', 'murano'] },
   drop: { who: { hair: '#4a3228', top: '#b8323f', longHair: 1 }, items: ['agua', 'ropaC', 'maceta'], sh: '#3a5a4a' },
-  souv: ['máscara', () => { EB(0, 2, 11, 8, '#fff4d8'); PG([[1, 7], [5.5, 12], [10, 7]], '#fff4d8'); R(2, 4, 3, 2, INK); R(6, 4, 3, 2, INK); R(0, 2, 11, 1, GOLD); P(5, 7, GOLD); L(9, 2, 11, -1, '#b84ad0', 2); P(2, 8, '#e8455a'); P(8, 8, '#e8455a'); }]
+  souv: ['máscara']
 });
 /* ============ 45 · ESTAMBUL ============ */
 theme(45, {
@@ -145,7 +145,7 @@ theme(45, {
   haz: { low: ['alfombraR', 'anfora', 'gatoDormido', 'caja'], move: ['paloma', 'simit'], air: ['gaviota'], pop: ['dondurma'], hang: ['nazar'], door: ['simitci'], veh: ['tranviaIst'], plat: ['gatoDormido', 'gatoDormido', 'paloma'] },
   drop: { who: { hair: '#2b2440', top: '#2a7a8a', stache: 1, hat: ['fez', '#b8323f'], skin: SKINS[1] }, items: ['agua', 'pescado', 'ropaC'], sh: '#8a5a3c' },
   traffic: [{ c: '#ffd23a', k: 'cab', L: 44, signC: '#2b2440' }, { c: '#c8303a', c2: '#fff4d8', k: 'bus', L: 56, stripe: '#fff4d8' }],
-  souv: ['ojo turco', () => { R(5, 0, 1, 2, '#d9d4c8'); EB(0, 1, 11, 11, '#2f5ad0'); EB(2, 3, 7, 7, '#fff'); EB(3, 4, 5, 5, '#59c8f0'); EB(4, 5, 3, 3, INK); P(2, 2, '#6a8af0'); }]
+  souv: ['ojo turco']
 });
 /* ============ 46 · DUBÁI ============ */
 theme(46, {
@@ -166,7 +166,7 @@ theme(46, {
   haz: { low: ['lingote', 'cono', 'maceta'], move: ['robotin', 'tumbleweed'], air: ['halcon', 'dron'], pop: ['remolino', 'chorro'], veh: ['camello', 'superauto'], plat: ['gatoDormido', 'lingote'] },
   drop: { who: { hair: '#2b2440', top: '#fff', skin: SKINS[2], stache: 1 }, items: ['agua', 'ropaC'], sh: '#7a4a2a' },
   traffic: [{ c: '#ffd23a', k: 'conv', L: 50, H: 16, seat: '#2b2440' }, { c: '#f4f0f8', k: 'sedan', L: 48 }],
-  souv: ['dallah', () => { EB(2, 4, 8, 8, GOLD); R(4, 1, 4, 4, GOLD); PG([[4, 1], [6, -1], [8, 1]], '#c8962a'); L(2, 6, 0, 2, GOLD, 2); L(9, 5, 11, 8, '#c8962a'); R(3, 11, 6, 1, '#c8962a'); P(4, 6, '#fff8c8'); P(4, 7, '#fff8c8'); }]
+  souv: ['dallah']
 });
 /* ============ 47 · TALLIN ============ */
 theme(47, {
@@ -188,5 +188,5 @@ theme(47, {
   amb: ['leaf', ['#e8a04a', '#c8803a'], 12],
   haz: { low: ['armadura', 'barril', 'caja', 'maceta'], move: ['rueda', 'balaCanon', 'paloma'], air: ['cuervo'], hang: ['teja'], door: ['juglar'], veh: ['almendras'], plat: ['paloma', 'gatoDormido'] },
   drop: { who: { hair: '#e8c060', top: '#3f6a5a', longHair: 1 }, items: ['agua', 'maceta', 'vela'], sh: '#7a2f3f' },
-  souv: ['mazapán', () => { EB(1, 3, 9, 9, '#f0b8a0'); EB(2, 4, 4, 4, '#f8d0c0'); R(5, 4, 1, 7, '#d89a88'); R(5, 1, 1, 3, '#8a5a3c'); PG([[6, 2], [10, 0], [9, 4]], '#5ab86a'); P(8, 9, '#e87a6a'); }]
+  souv: ['mazapán']
 });

@@ -3,8 +3,8 @@
 const collectionNotes = `El tanuki es un pariente de los perros con una máscara de pelos oscuros. En los cuentos japoneses puede cambiar de forma. ¿En qué se convertiría para esconderse de Michi?|Estas bolitas de arroz van ensartadas en un palito. En primavera se comen dango de tres colores bajo los cerezos en flor.
 Detrás de esos rulos hay una gran nadadora. Los caniches ayudaban a recuperar aves del agua y su pelo crece en rizos apretados.|En francés, croissant también significa creciente. Miralo de costado y compará sus puntas con las de una luna finita.
 En los cuentos griegos, la Esfinge hacía adivinanzas a los viajeros. La Gran Esfinge de Guiza tiene cuerpo de león, cabeza humana y se talló en una sola colina de piedra.|Para los antiguos egipcios, el escarabajo que empujaba una bola por el suelo recordaba al Sol cruzando el cielo. Usaban su figura como amuleto.
-Las ratas usan los bigotes para explorar túneles oscuros. Al rozar las paredes pueden notar qué tan angosto es un paso.|En los carritos de Nueva York se vende un pan blandito con forma de nudo. Antes de hornearlo se le da un baño que ayuda a dorar la corteza.
-En las laderas de Santorini hay largas escaleras donde antes se transportaban cargas a lomo de burro. Sus orejas pueden girar para seguir los sonidos.|En Grecia se lo conoce como mati, que significa ojo. Según la tradición, este amuleto protege del mal de ojo.
+Las ratas usan los bigotes para explorar túneles oscuros. Al rozar las paredes pueden notar qué tan angosto es un paso.|A Nueva York le dicen la Gran Manzana. Hace unos cien años, un periodista que escribía sobre carreras de caballos hizo famoso ese apodo.
+En las laderas de Santorini hay largas escaleras donde antes se transportaban cargas a lomo de burro. Sus orejas pueden girar para seguir los sonidos.|En Santorini hay capillitas blancas con cúpulas azules. Las paredes blancas reflejan la luz del sol y ayudan a que adentro esté más fresco.
 El artesano mexicano Pedro Linares creó criaturas de papel y cartón que mezclaban partes de distintos animales. ¿Qué tres animales combinarías vos?|Una tortilla envuelve el relleno y también hace de plato. En los tacos al pastor, la carne se corta de un trompo que gira frente al fuego.
 Vespa significa avispa en italiano. El cuerpo redondeado y la cintura angosta de esta moto recuerdan al insecto que le dio nombre.|En una heladería italiana, una paleta plana permite servir el gelato en capas. Al juntar dos sabores en un cono, cada mordisco puede ser distinto.
 Cuenta la leyenda de Barcelos que un gallo asado cantó para demostrar que un viajero era inocente. ¡El de Michi además sabe saltar!|El relleno de crema queda rodeado de finísimas capas de hojaldre. Las manchitas oscuras de arriba aparecen con el calor intenso del horno.
@@ -89,7 +89,7 @@ function collectionGrid(bossPage){
       hidden.append(cv,'???',atlasEl('small','Sin descubrir'));box.append(hidden);continue;
     }
     const b=atlasButton('',()=>collectionDetail(i,bossPage),'seen albumTile');
-    const cv=bigCanvas(bossPage?bossFrames(i)[0]:souvSpr(i),bossPage?1:3);
+    const cv=bigCanvas(bossPage?bossFrames(i)[0]:souvSpr(i),bossPage?1:3);if(!bossPage)cv.className='souvArt';
     b.append(cv,atlasEl('b',albumTitle(i,bossPage)),atlasEl('small',TH[i].name),atlasEl('strong','Ver ficha ›'));box.append(b);
   }
   box.closest('article').scrollTop=0;
@@ -109,8 +109,8 @@ function collectionDetail(i,bossPage,scroll){
     b.setAttribute('aria-label',step<0?'Ficha anterior':'Ficha siguiente');actions.append(b);
   }
   const page=atlasEl('section','','paper albumPage');
-  const scene=atlasEl('section','','albumScene'),art=bigCanvas(bossPage?bossFrames(i)[0]:souvSpr(i),1);
-  art.className=bossPage?'portrait':'keepsake';
+  const scene=atlasEl('section','','albumScene'),art=bigCanvas(bossPage?bossFrames(i)[0]:souvSpr(i),bossPage?1:4);
+  art.className=bossPage?'portrait':'souvArt';
   scene.append(cityThumb(i,true),art);
   page.append(scene,atlasEl('h3',albumTitle(i,bossPage)),atlasEl('small',(bossPage?'🏆 Jefe vencido':'🎁 Souvenir encontrado')+' · '+TH[i].name));
   function note(title,content){

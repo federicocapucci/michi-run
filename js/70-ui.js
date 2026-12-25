@@ -2,7 +2,7 @@
 /* ============ Guardado, sonido, música, menús, controles y bucle principal ============ */
 
 /* ---- guardado (se conserva lo del juego original: clave michiRun1) ---- */
-const fresh = () => ({ balance289:true, routes: [], offered: [], graphics:"auto", rumble:false, rich: 0, hits: 0, fruit: 0, watches: 0, skins: Array(NAMES[0].length).fill(0), visits: {}, quizWon: [], visited: [], lastStart: -1, recentStarts: [], runs: [], top: [], games: 0, bestDate: 0, best: 0, money: 0, owned: [], plv: {}, splitLife: true, splitRain: true, bosses: [], bossWins: 0, earned: 0, wear: [0, 0, 0, 1, 0], mute: false, musicOff: false, souv: [], legacySecrets: [] });
+const fresh = () => ({ balance289:true, routes: [], offered: [], graphics:"auto", rumble:false, rich: 0, hits: 0, fruit: 0, watches: 0, skins: Array(NAMES[0].length).fill(0), visits: {}, quizWon: [], visited: [], lastStart: -1, recentStarts: [], runs: [], top: [], games: 0, bestDate: 0, best: 0, money: 0, owned: [], plv: {}, splitLife: true, splitRain: true, bosses: [], bossWins: 0, earned: 0, wear: [0, 0, 0, 1, 0], mute: false, musicOff: false, souv: [], legacySecrets: [], cards: {} });
 let save = fresh(), local = true, pendingWear = null;
 function normalizeSave(o) {
   o = o && typeof o === 'object' && !Array.isArray(o) ? o : {};
@@ -79,6 +79,7 @@ function normalizeSave(o) {
   clean.bossLog = o.bossLog && typeof o.bossLog === 'object' && !Array.isArray(o.bossLog) ? Object.fromEntries(Object.entries(o.bossLog).filter(([k, v]) => TH[k] && v && typeof v === 'object').map(([k, v]) => [k, { n: fl(num(v.n, 99999)), t: num(v.t, 9999) }])) : {}; // cuántas veces lo venció y mejor tiempo
   clean.ach = Array.isArray(o.ach) ? [...new Set(o.ach.filter(v => typeof v === 'string' && v.length < 60))] : [];
   clean.st = o.st && typeof o.st === 'object' && !Array.isArray(o.st) ? Object.fromEntries(Object.entries(o.st).filter(([k]) => k.length < 20).map(([k, v]) => [k, fl(num(v))])) : {};
+  clean.cards = o.cards && typeof o.cards === 'object' && !Array.isArray(o.cards) ? Object.fromEntries(Object.entries(o.cards).filter(([k]) => /^[a-z]{2,12}$/.test(k)).map(([k, v]) => [k, fl(num(v, 99999))]).filter(q => q[1])) : {}; // cartas que ya eligió
   const oneRun = q => {
     if (!q || typeof q !== 'object') return null;
     const animal = min(fl(num(q.animal)), NAMES[0].length - 1);
@@ -563,8 +564,8 @@ function cityThumb(i, seen) {
 function bookTabs(cur) {
   $('cityTools')?.remove();
   const nav = $('bookTabs'); nav.replaceChildren();
-  [['Ciudades', bookCities], ['Jefes', bookBosses], ['Souvenirs', bookSouv], ['Secretos', bookSecrets], ['Logros', bookAch], ['Trivia', startTrivia]].forEach(([n, f], i) => { const b = document.createElement('button');  b.textContent = n; b.className = i === cur ? 'gold' : ''; b.onclick = () => { sfx('ui'); f(); }; nav.append(b); });
-  $('stamps').replaceChildren(); $('stamps').scrollTop = 0; $('stamps').className = ['cities', 'souv', 'souv', 'secrets', 'ach'][cur];
+  [['Ciudades', bookCities], ['Jefes', bookBosses], ['Souvenirs', bookSouv], ['Tarjetas', bookCards, 6], ['Secretos', bookSecrets, 3], ['Logros', bookAch, 4], ['Trivia', startTrivia, 5]].forEach(([n, f, k], j) => { const i = k ?? j; const b = document.createElement('button');  b.textContent = n; b.className = i === cur ? 'gold' : ''; b.onclick = () => { sfx('ui'); f(); }; nav.append(b); });
+  $('stamps').replaceChildren(); $('stamps').scrollTop = 0; $('stamps').className = ['cities', 'souv', 'souv', 'secrets', 'ach', '', 'cards'][cur];
 }
 // lo que todavía no se descubrió aparece como ???, sin pistas
 const mystery = (w, h, sc) => bigCanvas(draw(w, h, () => { R(0, 0, w, h, '#3b2a5e'); txt('?', w / 2, fl(h / 2) - fl(2.5 * sc), '#8a74a8', sc, .5); }), 1);
@@ -652,6 +653,7 @@ function bookSecrets() {
 /* ---- desafíos del día: tres tareas que cambian cada día, con premio en monedas y racha ---- */
 const today = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 // [id, texto (N = meta), metas posibles, premio, 'sum' = se cuenta desde que empezó el día | 'max' = mejor marca del día, de dónde sale el número]
+const enPartida = () => !demo && ['run', 'pause', 'pick'].includes(state);
 const DTASK = [
   ['coins', 'Juntá N monedas', [120, 200], 50, 'sum', () => (save.st && save.st.coins) || 0],
   ['kos', 'Derrotá a N enemigos', [20, 35], 50, 'sum', () => save.hits || 0],
@@ -660,12 +662,22 @@ const DTASK = [
   ['pows', 'Agarrá N mejoras', [5, 8], 40, 'sum', () => (save.st && save.st.pows) || 0],
   ['clean', 'Cruzá N ciudades seguidas sin golpes', [2], 60, 'max', () => cleanRun],
   ['score', 'Hacé N puntos en una Vuelta al mundo', [1500, 2500], 60, 'max', () => state === 'run' && gmode === 'tour' ? fl(score) : 0],
-  ['endless', 'Aguantá N segundos en Sin fin', [90, 150], 50, 'max', () => state === 'run' && gmode === 'endless' ? fl(elapsed) : 0]
+  ['endless', 'Aguantá N segundos en Sin fin', [90, 150], 50, 'max', () => state === 'run' && gmode === 'endless' ? fl(elapsed) : 0],
+  /* agregar siempre al final: el desafío guardado se busca por su lugar en la lista */
+  ['fruit', 'Comé N sandías', [2, 4], 40, 'sum', () => save.fruit || 0],
+  ['cards', 'Elegí N tarjetas', [3, 5], 50, 'sum', () => (save.st && save.st.cartas) || 0],
+  ['souvs', 'Encontrá N souvenirs', [2, 3], 50, 'sum', () => (save.st && save.st.souvs) || 0],
+  ['quiz', 'Acertá N preguntas de trivia', [3, 5], 40, 'sum', () => (save.st && save.st.trivia) || 0],
+  ['combo', 'Encadená N golpes seguidos', [4, 6], 60, 'max', () => enPartida() || state === 'over' ? comboTop : 0],
+  ['near', 'Esquivá N peligros por un pelo', [5, 10], 50, 'sum', () => (save.st && save.st.uff) || 0],
+  ['purse', 'Juntá N monedas en una sola partida', [60, 90], 50, 'max', () => enPartida() ? money : 0],
+  ['zen', 'Paseá N segundos en modo zen', [90, 150], 30, 'sum', () => fl(save.zenT || 0)]
 ];
 function dailyRoll() { // las tareas salen de la fecha: son las mismas durante todo el día
   const d = today(); if (save.daily && save.daily.day === d && save.daily.tasks.every(q => DTASK[q.i])) return save.daily;
   const prev = save.daily, yest = today(new Date(Date.now() - 864e5)), streak = prev && prev.all && prev.day === yest ? prev.streak || 0 : 0; /* la racha sigue solo si ayer se cumplieron las tres */
   const r = RNG(+d.replace(/-/g, '') * 7 + 3), ids = DTASK.map((q, i) => i); for (let j = ids.length - 1; j > 0; j--) { const k = r.i(0, j);[ids[j], ids[k]] = [ids[k], ids[j]]; }
+  if (!save.owned.includes('pw-life') && !save.plv['pw-life']) ids.splice(ids.findIndex(i => DTASK[i][0] === 'fruit'), 1); /* sin la mejora comprada casi no hay sandías */
   save.daily = { day: d, streak, all: false, tasks: ids.slice(0, 3).map(i => { const q = DTASK[i]; return { i, goal: q[2][r.i(0, q[2].length - 1)], base: q[4] === 'sum' ? q[5]() : 0, best: 0, done: false }; }) };
   write(); return save.daily;
 }
@@ -673,10 +685,10 @@ const dailyProg = tk => { const q = DTASK[tk.i]; if (q[4] === 'sum') return q[5]
 const dailyBonus = D => 60 + min(100, ((D.streak || 0) + (D.all ? 0 : 1)) * 10);
 function dailyLabel() { const D = dailyRoll(), b = $('dailyCount'); if (b) b.textContent = D.tasks.filter(q => q.done).length + '/3'; }
 function dailyCheck() {
-  const D = dailyRoll(); let msg = null;
-  for (const tk of D.tasks) if (!tk.done && dailyProg(tk) >= tk.goal) { tk.done = true; const prize = DTASK[tk.i][3]; save.money += prize; save.earned = (save.earned || 0) + prize; msg = 'Desafío cumplido · +' + prize; }
+  const D = dailyRoll(); let msg = null, hechos = 0;
+  for (const tk of D.tasks) if (!tk.done && dailyProg(tk) >= tk.goal) { tk.done = true; hechos++; const prize = DTASK[tk.i][3]; save.money += prize; save.earned = (save.earned || 0) + prize; msg = 'Desafío cumplido · +' + prize; }
   if (!D.all && D.tasks.every(q => q.done)) { const bonus = dailyBonus(D); D.all = true; D.streak = (D.streak || 0) + 1; save.money += bonus; save.earned = (save.earned || 0) + bonus; msg = 'Los 3 desafíos · Racha de ' + D.streak + ' · +' + bonus; }
-  if (!msg) return;
+  if (!msg) return; tope('racha', D.streak || 0); save.st.retos = (save.st.retos || 0) + hechos;
   if (!$('store').hidden) store();
   write(); hudTop(); sfx('souv'); dailyLabel(); if (state === 'run' || state === 'pause') say('✦ ' + msg.toUpperCase() + ' ✦', 3.4); if (!$('daily').hidden) openDaily();
 }
@@ -713,7 +725,21 @@ const ACH = [
   ['puntos', 'Maratonista', 'Hacé 5000 puntos en una Vuelta al mundo.', 5000, () => fl(max(save.best || 0, state === 'run' && gmode === 'tour' ? score : 0)), 150],
   ['moda', 'A la moda', 'Comprá 10 accesorios o trajes.', 10, () => save.owned.filter(id => /^[1-4]-/.test(id)).length, 100],
   ['secretos', 'Explorador secreto', 'Abrí 3 mundos secretos.', 3, () => keyCount(), 200],
-  ['zen', 'Alma zen', 'Paseá 5 minutos en modo zen.', 300, () => fl(save.zenT || 0), 50]
+  ['zen', 'Alma zen', 'Paseá 5 minutos en modo zen.', 300, () => fl(save.zenT || 0), 50],
+  ['mano', 'Buena mano', 'Probá 10 tarjetas distintas.', 10, () => Object.keys(save.cards || {}).length, 100],
+  ['mazo', 'Mazo completo', 'Probá todas las tarjetas.', 25, () => Object.keys(save.cards || {}).length, 300],
+  ['souv50', 'Valija llena', 'Juntá 40 souvenirs.', 40, () => save.souv.length, 300],
+  ['jefes20', 'Terror de los jefes', 'Vencé a 20 jefes distintos.', 20, () => (save.bosses || []).length, 300],
+  ['jefeLimpio', 'Pelea perfecta', 'Vencé a un jefe sin recibir un golpe.', 1, () => (save.st && save.st.jefeLimpio) || 0, 120],
+  ['combo', 'Imparable', 'Encadená 12 golpes seguidos.', 12, () => (save.st && save.st.combo) || 0, 120],
+  ['uff', 'Por un pelo', 'Esquivá 50 peligros por un pelo.', 50, () => (save.st && save.st.uff) || 0, 100],
+  ['pata500', 'Pata de acero', 'Derrotá a 500 enemigos.', 500, () => save.hits || 0, 250],
+  ['sandia', 'Fanático de la sandía', 'Comé 50 sandías.', 50, () => save.fruit || 0, 100],
+  ['techos', 'Gato de techo', 'Subí 15 veces a los caminos de arriba.', 15, () => (save.st && save.st.techos) || 0, 100],
+  ['sinfin', 'Aguante', 'Aguantá 3 minutos en Sin fin.', 180, () => tope('sinfin', state === 'run' && gmode === 'endless' ? fl(elapsed) : 0), 120],
+  ['sabio', 'Michi sabio', 'Acertá 50 preguntas de trivia.', 50, () => (save.st && save.st.trivia) || 0, 120],
+  ['racha', 'Racha de 3 días', 'Completá los tres desafíos 3 días seguidos.', 3, () => max((save.st && save.st.racha) || 0, (save.daily && save.daily.streak) || 0), 150],
+  ['retos', 'Cumplidor', 'Completá 25 desafíos del día.', 25, () => (save.st && save.st.retos) || 0, 200]
 ];
 function checkAch() {
   dailyCheck();
@@ -721,7 +747,7 @@ function checkAch() {
   for (const a of ACH) if (!save.ach.includes(a[0]) && a[4]() >= a[3]) { save.ach.push(a[0]); save.money += a[5]; save.earned = (save.earned || 0) + a[5]; got = a; n++; }
   if (!got) return;
   write(); hudTop(); sfx('souv');
-  const msg = n > 1 ? n + ' logros nuevos' : 'Logro: ' + got[1] + ' · +' + got[5];
+  const msg = n > 1 ? n + ' logros nuevos' : 'Logro: ' + tr(got[1]) + ' · +' + got[5];
   if (state === 'run' || state === 'pause') say('✦ ' + msg.toUpperCase() + ' ✦', 3.4);
   else if (!$('store').hidden) { store(); michSay('confetti', n > 1 ? '¡' + msg + '!' : '¡' + msg + ' monedas!', 3.2); }
 }

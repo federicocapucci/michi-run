@@ -257,6 +257,7 @@ function roofEnter() {
   lots = []; plats = []; objs = objs.filter(o => o.t === 'coin' && o.mag); terr = []; fires = [];
   routeClean=true; routeOpen=false; routeClock=0; cat.queue=0;
   lastRoofDeco="";roofDeck=[];riseDeck=[];lastRise=0;lastLayout="";
+  if (!demo && gmode !== 'zen') stat('techos');
   roofMode = true; roofH = cfg.h0 ?? 14; roofN = 0; roofLast = ''; roofHigh = false; roofRopeEnd = -1e9; roofClimb = 0; roofDrop = false; genHold = false; genX = dist - CX - 40;
   roofEnd = dist + speedNow() * cfg.secs; roofExitX = null;
   if (gmode !== 'endless') portalX = max(portalX, roofEnd + speedNow() * 6 + 1000 + clearLen()); // la ciudad se alarga lo que dura el tramo de arriba: a la vuelta quedan calle, edificio emblemático y portal

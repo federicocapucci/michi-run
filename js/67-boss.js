@@ -214,6 +214,7 @@ function split(b) { // la muñeca se abre y sale una más chica y más rápida
 const splitFrames = (zz, size) => cache('split' + zz + size, () => bossFrames(zz).map(f => { const k = size === 1 ? .74 : .52, c = mk(f.width * k, f.height * k), x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(f, 0, 0, c.width, c.height); c.ax = rd(f.ax * k); c.ay = c.height - max(0, rd((f.height - f.ay) * k)); c.nw = f.nw * k; c.nh = f.nh * k; return c; }));
 function bossWin() {
   const b = boss, coins = 50 + 20 * b.n;
+  if (!b.golpe) stat('jefeLimpio');
   money += coins; score += 300; life = min(maxLife(), life + 1);
   for (let i = 0; i < 18; i++) fx.push({ coin: 1, x: b.x, h: b.h + 10, vx: rand() * 240 - 150, vy: 120 + rand() * 160, d: .9, g: 460 });
   if (!save.bosses) save.bosses = []; const first = !save.bosses.includes(z), was = rushOpen(); if (first) save.bosses.push(z); save.bossWins = (save.bossWins || 0) + 1;

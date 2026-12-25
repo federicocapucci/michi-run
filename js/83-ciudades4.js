@@ -15,7 +15,7 @@
   MU.vivo[7] = (x, by, n) => { // autos sobre el puente 25 de Abril y, de noche, sus luces y el castillo iluminado
     const w = W + 260, B = puenteLisboa(w, by), l = B.x1 - B.x0;
     for (let i = 0; i < 5; i++) R(x + B.x0 + (i % 2 ? (t * 11 + i * 61) % l : l - (t * 9 + i * 61) % l), B.dy - 2, 4, 2, ['#f0d890', '#f4f0ec', '#9cc8dc', '#e8a8b0', '#c8ccd8'][i]);
-    if (n > .3) { const o = g.globalAlpha; g.globalAlpha = o * n; for (let q = B.x0 + 4; q < B.x1; q += 12) P(x + q, B.cable(q), '#ffe9b0'); for (const q of B.torres) R(x + q, B.top - 3, 1, 2, fl(t * 1.5) % 2 ? '#ff6a5a' : '#a83a3a'); const c = x + rd(w * .2), y = by - 80; for (const d of [-32, -13, 7, 23, 33]) { R(c + d, y - 9, 1, 4, '#ffdc90'); } g.globalAlpha = o * n * .22; R(c - 36, y - 16, 74, 18, '#ffc860'); g.globalAlpha = o; }
+    if (n > .3) { const o = g.globalAlpha; g.globalAlpha = o * n; for (let q = B.x0 + 4; q < B.x1; q += 12) P(x + q, B.cable(q), '#ffe9b0'); for (const q of B.torres) R(x + q, B.top - 3, 1, 2, fl(t * 1.5) % 2 ? '#ff6a5a' : '#a83a3a'); const c = x + rd(w * .2), y = by - CIMA_LISBOA; for (const [d, q] of [[-19, 7], [-7, 10], [5, 13], [16, 8]]) R(c + d, y - q, 1, 3, '#ffdc90'); g.globalAlpha = o * n * .22; R(c - 19, y - 6, 38, 9, '#ffc860'); g.globalAlpha = o; }
   };
   // Elevador de Santa Justa: torre de hierro con arcos en punta, cabina de madera y la pasarela de arriba. Se trepa por los balcones
   TH[7].plaza.push({ k: 'custom', uni: 1, p: 2, w: 48, h: 104, pl: [[1, 35, 30], [1, 48, 62], [0, 36, 92]], d(w, ch) {

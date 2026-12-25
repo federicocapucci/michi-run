@@ -244,7 +244,10 @@ button.canPay::after{content:"";position:absolute;top:4px;right:5px;width:12px;h
 .albumScene{position:relative;overflow:hidden;border-radius:10px;height:126px;background:#643d80}
 #stamps .albumScene canvas{height:100%!important;object-fit:cover;border-radius:0}
 #stamps .albumScene canvas:last-child{position:absolute;width:100%!important;inset:10% 0;margin:auto;height:80%!important;object-fit:contain;filter:drop-shadow(0 3px 1px #29173388)}
-#stamps .albumScene canvas.keepsake{height:62%!important;inset:19% 0}
+/* souvenirs: a escala entera, sin estirar */
+#stamps .albumTile canvas.souvArt{height:auto!important;width:auto!important;max-width:none;align-self:center;object-fit:fill}
+#stamps .albumScene canvas.souvArt:last-child{width:auto!important;height:auto!important;max-width:none;inset:0;margin:auto;object-fit:fill}
+#stamps .quizPage .quizArt.souvArt{width:auto!important;height:auto!important;max-width:none}
 canvas.foto{image-rendering:auto}
 #stamps :is(.paper,.albumScene) canvas.foto{image-rendering:pixelated}
 .albumNav button:first-child{flex:2}
@@ -457,6 +460,7 @@ button:is(#clearAll,#wipe){--rim:#f58aaf;--shine:#ffd0e2;--shade:#bd4d78}
 <script src="js/40-things.js"></script>
 <script src="js/45-haz.js"></script>
 <script src="js/74-viajes.js"></script>
+<script src="js/50-souvenirs.js"></script>
 <script src="js/50-cities.js"></script>
 <script src="js/52-cities2.js"></script>
 <script src="js/53-themes2.js"></script>
@@ -497,8 +501,10 @@ button:is(#clearAll,#wipe){--rim:#f58aaf;--shine:#ffd0e2;--shade:#bd4d78}
 <script src="js/82-ciudades3.js"></script>
 <script src="js/83-ciudades4.js"></script>
 <script src="js/84-mascotas.js"></script>
+<script src="js/84-tarjetas.js"></script>
 <script src="js/85-paisajes.js"></script>
 <script src="js/85-paisajes2.js"></script>
+<script src="js/85-paisajes3.js"></script>
 <script src="js/86-noche.js"></script>
 <script src="js/87-secretos.js"></script>
 <script src="js/88-secretos2.js"></script>

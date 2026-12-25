@@ -32,9 +32,9 @@ const perkText = i => { const p = PERKS[i]; return p ? words280(p.es, p.en, p.pt
   ITEMS.siete =() => S(13, 12, () => { EB(0, 3, 13, 9, '#fff3d9'); PG([[1, 5], [1, 0], [5, 4]], '#ffab52'); PG([[12, 5], [12, 0], [8, 4]], '#fff3d9'); txt('7', 5, 5, '#e8455a'); });
 
   /* ---- cartas: duran toda la partida y se acumulan ---- */
-  const has = k => runMods[k] || 0, give = (k, v) => { runMods[k] = has(k) + v; };
+  const has = k => runMods[k] || 0, give = (k, v) => { runMods[k] = has(k) + v; }, pet = k => (PERKS[save.wear[0]] || PERKS[0]).m[k];
   const CARDS = [
-    { id: 'jump', ic: 'wings', max: 3, n: ['Patas con resorte', 'Springy paws', 'Patas com mola'], d: ['Saltás un 5% más fuerte.', 'Jump 5% stronger.', 'Pula 5% mais forte.'], f: () => give('jump', .05) },
+    { id: 'jump', ic: 'resorte', max: 3, n: ['Patas con resorte', 'Springy paws', 'Patas com mola'], d: ['Saltás un 5% más fuerte.', 'Jump 5% stronger.', 'Pula 5% mais forte.'], f: () => give('jump', .05) },
     { id: 'life', ic: 'hearts', max: 2, n: ['Corazón grande', 'Big heart', 'Coração grande'], d: ['+1 corazón, y viene lleno.', '+1 heart, already full.', '+1 coração, já cheio.'], f: () => { give('life', 1); life++; } },
     { id: 'heal', ic: 'melon', max: 99, ok: () => life < maxLife(), n: ['Siesta', 'Cat nap', 'Soneca'], d: ['Recuperás todos los corazones.', 'Restore all hearts.', 'Recupera todos os corações.'], f: () => { life = maxLife(); } },
     { id: 'magnet', ic: 'magnet', max: 3, n: ['Bigotes imantados', 'Magnetic whiskers', 'Bigodes magnéticos'], d: ['Atraés monedas desde más lejos.', 'Attract coins from farther away.', 'Atrai moedas de mais longe.'], f: () => give('magnet', 14) },
@@ -45,22 +45,37 @@ const perkText = i => { const p = PERKS[i]; return p ? words280(p.es, p.en, p.pt
     { id: 'vamp', ic: 'colmillo', max: 2, ok: () => (PERKS[save.wear[0]] || PERKS[0]).m.vamp == null, n: ['Colmillos', 'Fangs', 'Presas'], d: ['Un corazón cada 10 enemigos.', 'A heart every 10 enemies.', 'Um coração a cada 10 inimigos.'], f: () => { runMods.vamp = has('vamp') ? 5 : 10; } },
     { id: 'orb', ic: 'orbita', max: 3, n: ['Estrella guardiana', 'Guardian star', 'Estrela guardiã'], d: ['Gira a tu alrededor y golpea enemigos.', 'Orbits you and hits enemies.', 'Gira ao seu redor e atinge inimigos.'], f: () => { give('orb', 1); orbCd.push(0); } },
     { id: 'hair', ic: 'pelo', max: 3, n: ['Bola de pelo', 'Hairball', 'Bola de pelo'], d: ['Se lanza sola hacia adelante.', 'Fires forward by itself.', 'É lançada sozinha para a frente.'], f: () => { give('hair', 1); hairT = 1; } },
-    { id: 'slide', ic: 'wings', max: 1, n: ['Panza encerada', 'Waxed belly', 'Barriga encerada'], d: ['Deslizás un 40% más.', 'Slide 40% longer.', 'Desliza 40% mais.'], f: () => give('slide', .4) },
-    { id: 'seven', ic: 'siete', max: 1, n: ['Siete vidas', 'Nine lives', 'Sete vidas'], d: ['Si perdés, revivís una vez.', 'If you lose, revive once.', 'Se perder, revive uma vez.'], f: () => give('seven', 1) }
+    { id: 'slide', ic: 'panza', max: 1, n: ['Panza encerada', 'Waxed belly', 'Barriga encerada'], d: ['Deslizás un 40% más.', 'Slide 40% longer.', 'Desliza 40% mais.'], f: () => give('slide', .4) },
+    { id: 'seven', ic: 'siete', max: 1, n: ['Siete vidas', 'Nine lives', 'Sete vidas'], d: ['Si perdés, revivís una vez.', 'If you lose, revive once.', 'Se perder, revive uma vez.'], f: () => give('seven', 1) },
+    { id: 'air', ic: 'nube', max: 1, ok: () => !pet('air'), n: ['Nube de bolsillo', 'Pocket cloud', 'Nuvem de bolso'], d: ['Un salto más en el aire cada 6 segundos.', 'One more jump in the air every 6 seconds.', 'Um pulo a mais no ar a cada 6 segundos.'], f: () => give('air', 1) },
+    { id: 'shell', ic: 'caparazon', max: 1, ok: () => !pet('shell') && gmode !== 'endless', n: ['Caparazón prestado', 'Borrowed shell', 'Casco emprestado'], d: ['Escudo ahora y otro cada 3 ciudades.', 'A shield now and another every 3 cities.', 'Um escudo agora e outro a cada 3 cidades.'], f: () => { give('shell', 1); suit = true; } },
+    { id: 'regen', ic: 'ronroneo', max: 2, ok: () => !pet('regen') && maxLife() > 1, n: ['Ronroneo', 'Purring', 'Ronronar'], d: ['Recuperás un corazón cada 60 segundos.', 'Restore a heart every 60 seconds.', 'Recupera um coração a cada 60 segundos.'], f: () => { runMods.regen = has('regen') ? 40 : 60; } },
+    { id: 'light', ic: 'burbuja', max: 2, ok: () => gmode !== 'endless', n: ['Burbuja', 'Bubble', 'Bolha'], d: ['Nada te lastima 4 segundos en cada ciudad nueva.', 'Nothing hurts you for 4 seconds in each new city.', 'Nada machuca você por 4 segundos em cada cidade nova.'], f: () => give('light', 1) },
+    { id: 'thorn', ic: 'puas', max: 1, n: ['Pelo erizado', 'Bristled fur', 'Pelo arrepiado'], d: ['Si te pegan, caen todos los enemigos a la vista.', 'When you get hit, every enemy in sight falls.', 'Se você for atingido, todos os inimigos à vista caem.'], f: () => give('thorn', 1) },
+    { id: 'roar', ic: 'rugido', max: 1, ok: () => !pet('roar'), n: ['Rugido', 'Roar', 'Rugido'], d: ['Cada 10 segundos, la patada espanta a todos.', 'Every 10 seconds, a kick scares everyone.', 'A cada 10 segundos, o chute espanta todos.'], f: () => give('roar', 1) },
+    { id: 'combo', ic: 'rayo', max: 2, n: ['Racha eléctrica', 'Electric streak', 'Sequência elétrica'], d: ['Los golpes seguidos aguantan 3 segundos más.', 'Your hit streak lasts 3 more seconds.', 'Os golpes seguidos duram mais 3 segundos.'], f: () => give('combo', 1) },
+    { id: 'rich', ic: 'chanchito', max: 2, n: ['Chanchito', 'Piggy bank', 'Cofrinho'], d: ['Cada enemigo vencido deja 1 moneda.', 'Each defeated enemy drops 1 coin.', 'Cada inimigo vencido deixa 1 moeda.'], f: () => give('rich', 1) },
+    { id: 'bag', ic: 'mochila', max: 2, n: ['Mochila viajera', 'Travel backpack', 'Mochila de viagem'], d: ['Las mejoras aparecen un 15% más seguido.', 'Power-ups show up 15% more often.', 'As melhorias aparecem 15% mais vezes.'], f: () => give('items', .15) },
+    { id: 'gift', ic: 'regalo', max: 99, n: ['Regalo sorpresa', 'Surprise gift', 'Presente surpresa'], d: ['Te llevás 25 monedas ahora.', 'You get 25 coins right now.', 'Você leva 25 moedas agora.'], f: () => { money += 25; stat('coins', 25); sfx('coin'); } },
+    { id: 'fruit', ic: 'frutero', max: 1, ok: () => maxLife() > 2, n: ['Sandía jugosa', 'Juicy watermelon', 'Melancia suculenta'], d: ['Cada sandía cura un corazón más.', 'Each watermelon heals one more heart.', 'Cada melancia cura um coração a mais.'], f: () => give('fruit', 1) },
+    { id: 'spicy', ic: 'aji', max: 99, n: ['Ají picante', 'Hot chili', 'Pimenta ardida'], d: ['Tus próximas 5 patadas lanzan fuego.', 'Your next 5 kicks shoot fire.', 'Seus próximos 5 chutes lançam fogo.'], f: () => { fireShots += 5; } }
   ];
   // qué cambia al subir de nivel (n = nivel que ya tenés): se ve en la carta desde el nivel 2
   const pct = (p, es, en, pt) => n => ['+' + p * n + '% → +' + p * (n + 1) + '% ' + es, '+' + p * n + '% → +' + p * (n + 1) + '% ' + en, '+' + p * n + '% → +' + p * (n + 1) + '% ' + pt], reach = n => ['Alcance extra: ×' + n + ' → ×' + (n + 1), 'Extra reach: ×' + n + ' → ×' + (n + 1), 'Alcance extra: ×' + n + ' → ×' + (n + 1)], HAIR = [0, 6, 4.2, 2.8], num = (v, es) => es ? String(v).replace('.', ',') : String(v);
   const UP = {
     jump: pct(5, 'de salto', 'jump', 'de pulo'), luck: pct(15, 'de chance', 'chance', 'de chance'), score: pct(20, 'de puntos', 'points', 'de pontos'), magnet: reach, kick: reach,
     life: n => ['+' + n + ' → +' + (n + 1) + ' corazones', '+' + n + ' → +' + (n + 1) + ' hearts', '+' + n + ' → +' + (n + 1) + ' corações'],
+    regen: () => ['Cada 60 → 40 segundos', 'Every 60 → 40 seconds', 'A cada 60 → 40 segundos'], light: () => ['4 → 7 segundos', '4 → 7 seconds', '4 → 7 segundos'], combo: () => ['+3 → +6 segundos', '+3 → +6 seconds', '+3 → +6 segundos'],
+    rich: () => ['1 → 2 monedas', '1 → 2 coins', '1 → 2 moedas'], bag: pct(15, 'de mejoras', 'power-ups', 'de melhorias'),
     vamp: () => ['Cada 10 → 5 enemigos', 'Every 10 → 5 enemies', 'A cada 10 → 5 inimigos'],
     orb: n => [n + ' → ' + (n + 1) + ' estrellas', n + ' → ' + (n + 1) + ' stars', n + ' → ' + (n + 1) + ' estrelas'],
     hair: n => ['Una cada ' + num(HAIR[n], 1) + ' s → ' + num(HAIR[n + 1], 1) + ' s', 'One every ' + HAIR[n] + ' s → ' + HAIR[n + 1] + ' s', 'Uma a cada ' + num(HAIR[n], 1) + ' s → ' + num(HAIR[n + 1], 1) + ' s']
   };
   // familia de cada carta: color y nombre de la cinta de arriba
   const KIND = { fight: ['#ff7a96', 'Ataque', 'Attack', 'Ataque'], guard: ['#6fe0a0', 'Defensa', 'Defense', 'Defesa'], move: ['#6fd0ff', 'Movimiento', 'Movement', 'Movimento'], loot: ['#ffc94a', 'Botín', 'Loot', 'Tesouro'] };
-  const KIND_OF = { jump: 'move', slide: 'move', life: 'guard', heal: 'guard', suit: 'guard', vamp: 'guard', seven: 'guard', magnet: 'loot', luck: 'loot', score: 'loot', kick: 'fight', orb: 'fight', hair: 'fight' };
-  let picks = {}, offerT = 0, orbCd = [], hairT = 0, koN = 0, regenT = 0, roarCd = 0, resumeT = 0, openAt = 0, shown = [], sel = 0, endlessStage = 0, seenPicks = [], due = false;
+  const KIND_OF = { jump: 'move', slide: 'move', life: 'guard', heal: 'guard', suit: 'guard', vamp: 'guard', seven: 'guard', magnet: 'loot', luck: 'loot', score: 'loot', kick: 'fight', orb: 'fight', hair: 'fight', air: 'move', shell: 'guard', regen: 'guard', light: 'guard', thorn: 'fight', roar: 'fight', combo: 'fight', rich: 'loot', bag: 'loot', gift: 'loot', fruit: 'guard', spicy: 'fight' };
+  MAZO = { CARDS, KIND, KIND_OF };
+  let picks = {}, offerT = 0, orbCd = [], hairT = 0, koN = 0, regenT = 0, roarCd = 0, resumeT = 0, openAt = 0, shown = [], sel = 0, endlessStage = 0, seenPicks = [], due = false, thornDue = false;
 
   /* ---- pantalla de elección ---- */
   const css = document.createElement('style'); css.textContent = `
@@ -115,7 +130,7 @@ const perkText = i => { const p = PERKS[i]; return p ? words280(p.es, p.en, p.pt
   }
   function take(i) {
     const c = shown[i]; if (!c || box.hidden || performance.now() - openAt < 600) return; // medio segundo de gracia: no se elige sin querer por venir saltando
-    picks[c.id] = (picks[c.id] || 0) + 1; seenPicks.push(c); c.f(); box.hidden = true; state = 'run'; $('controls').hidden = $('pause').hidden = false;
+    picks[c.id] = (picks[c.id] || 0) + 1; seenPicks.push(c); const mz = save.cards || (save.cards = {}); mz[c.id] = (mz[c.id] || 0) + 1; stat('cartas'); c.f(); write(); box.hidden = true; state = 'run'; $('controls').hidden = $('pause').hidden = false;
     resumeT = .9; inv = max(inv, 1.6); say('✦ ' + c.n[LANG === 'en' ? 1 : LANG === 'pt' ? 2 : 0].toUpperCase() + ' ✦', 2); sfx('buy');
   }
   document.addEventListener('keydown', e => {
@@ -131,19 +146,25 @@ const perkText = i => { const p = PERKS[i]; return p ? words280(p.es, p.en, p.pt
   /* ---- arranque y cambio de ciudad ---- */
   const run0 = startRun;
   startRun = function () {
-    picks = {}; seenPicks = []; offerT = 0; orbCd = []; hairT = koN = regenT = roarCd = airCd = resumeT = 0; endlessStage = 0; due = false; box.hidden = true; run0();
+    picks = {}; seenPicks = []; offerT = 0; orbCd = []; hairT = koN = regenT = roarCd = airCd = resumeT = 0; endlessStage = 0; due = thornDue = false; comboTop = 0; box.hidden = true; run0();
     if (mod('shell')) suit = true;
   };
   const next0 = nextCity;
-  nextCity = function () { next0(); if (demo || gmode === 'zen') return; if (mod('shell') && stage % 3 === 0) suit = true; if (!warping) offerT = .001; }; // las cartas salen en el momento de cruzar, antes de que el gato esté en plena carrera
+  nextCity = function () { next0(); if (demo || gmode === 'zen') return; if (has('light')) bless = max(bless, 1 + 3 * has('light')); if (mod('shell') && stage % 3 === 0) suit = true; if (!warping) offerT = .001; }; // las cartas salen en el momento de cruzar, antes de que el gato esté en plena carrera
 
   /* ---- en cada cuadro ---- */
+  // pelo erizado y jefes sin golpes: se anota el golpe acá y los enemigos caen en el cuadro siguiente
+  const damage0 = damage;
+  damage = function (pit, o) { const l0 = life, s0 = suit, v0 = has('seven'), b = boss, r = damage0(pit, o); if (!demo && (life < l0 || suit !== s0 || has('seven') !== v0)) { if (b) b.golpe = true; else if (has('thorn')) thornDue = true; } return r; };
+  const collect0 = collect;
+  collect = function (o) { collect0(o); if (o.k === 'melon' && !demo && has('fruit') && life < maxLife()) { life++; floatTxt('♥ +1', o.x, o.h + 16, '#ff8fab'); } };
   const step0 = step280;
   step280 = function (dt) {
     step0(dt); if (demo || gmode === 'zen') return;
     airCd = max(0, airCd - dt); roarCd = max(0, roarCd - dt);
     if (gmode === 'endless' && stage >= endlessStage + 2) { endlessStage = stage; offerT = .1; } // en Sin fin no hay portales: una carta cada 80 segundos
     if (offerT > 0 && !boss && !roofDown && !wipe && (offerT -= dt) <= 0) { offerT = 0; due = true; }
+    if (thornDue) { thornDue = false; if (!boss) { let n = 0; for (const o of [...objs]) if (o.t === 'hz' && !o.gone && !o.hid && o.d.k && o.x - dist > -40 && o.x - dist < W * .7 && defeat(o, 'kick')) n++; if (n) { shake = .2; for (let i = 0; i < 3; i++) fx.push({ ring: 40 + i * 26, x: dist, h: cat.y + 8, vx: 0, vy: 0, g: 0, d: .4 + i * .08, d0: .4 + i * .08, tint: '#ff9a3a' }); } } }
     const rg = mod('regen'); if (rg && life < maxLife()) { regenT += dt; if (regenT >= rg) { regenT = 0; life++; floatTxt('♥ +1', dist, cat.y + 26, '#ff8fab'); sfx('melon'); } } else regenT = 0;
     if (has('hair') && (hairT -= dt) <= 0) { hairT = HAIR[has('hair')]; fires.push({ x: dist + 8 * face, h: cat.y + 5, vx: face * (speedNow() + 230), vy: 0, left: min(120, W - CX), hair: 1 }); sfx('throw'); } // alcance corto: unos 120 px
     for (let i = 0; i < has('orb'); i++) { // estrellas guardianas
@@ -153,7 +174,7 @@ const perkText = i => { const p = PERKS[i]; return p ? words280(p.es, p.en, p.pt
     for (const o of objs) { // por un pelo: pasar muy cerca de un peligro sin tocarlo
       if (o.t !== 'hz' || o.gone || o.nm || boss) continue; const dx = (o.x + (o.ox || 0) - dist) * face; if (dx > 0 || dx < -14) continue; o.nm = 1;
       const hb = hurtBox(o); if (!hb || inv > 0 || power > 0 || cat.on) continue; const over = cat.y - (hb[2] + hb[1]), under = hb[2] - (cat.y + SLIDE_H);
-      if ((!cat.gr && over >= -1 && over < 6) || (cat.slide > 0 && under >= 0 && under < 7)) { const p = rd(5 * (1 + mod('score'))); score += p; if (comboN) comboLeft = max(comboLeft, 3.5); floatTxt(words280('¡UFF! +', 'PHEW! +', 'UFA! +') + p, dist, cat.y + 24, '#9ff0ff'); }
+      if ((!cat.gr && over >= -1 && over < 6) || (cat.slide > 0 && under >= 0 && under < 7)) { const p = rd(5 * (1 + mod('score'))); score += p; if (comboN) comboLeft = max(comboLeft, 3.5); stat('uff'); floatTxt(words280('¡UFF! +', 'PHEW! +', 'UFA! +') + p, dist, cat.y + 24, '#9ff0ff'); }
     }
   };
   const orbPos = i => { const a = t * 3.1 + i * 6.283 / max(1, has('orb')); return [dist + cos(a) * 25, cat.y + 8 + sin(a) * 19]; };
@@ -164,6 +185,8 @@ const perkText = i => { const p = PERKS[i]; return p ? words280(p.es, p.en, p.pt
   const defeat0 = defeat;
   defeat = function (o, how) {
     const s0 = score, r = defeat0(o, how); if (!r || demo || gmode === 'zen') return r; score += (score - s0) * mod('score');
+    if (has('combo')) comboLeft = 6 + 3 * has('combo'); if (comboN > comboTop) tope('combo', comboTop = comboN);
+    if (has('rich')) { money += has('rich'); stat('coins', has('rich')); fx.push({ coin: 1, x: o.x + (o.ox || 0), h: o.h + 10, vx: 20, vy: 130, d: .6, g: 460 }); }
     const v = mod('vamp'); if (v && ++koN >= v) { koN = 0; if (life < maxLife()) { life++; floatTxt('♥ +1', dist, cat.y + 28, '#ff5a9a'); sfx('melon'); } }
     return r;
   };
@@ -177,6 +200,7 @@ const perkText = i => { const p = PERKS[i]; return p ? words280(p.es, p.en, p.pt
   const over0 = gameOver;
   gameOver = function () {
     if (has('seven') > 0) { runMods.seven = 0; life = 1; inv = 3; bless = 3; floatTxt(words280('¡OTRA VIDA!', 'ONE MORE LIFE!', 'MAIS UMA VIDA!'), dist, cat.y + 34, '#7dff8a'); burst(dist, cat.y + 10, ['#7dff8a', '#fff', GOLD], 22); flash = .5; sfx('star'); return; }
+    if (!demo) checkAch(); // lo que se cumplió en el último segundo también cuenta
     over0();
   };
 

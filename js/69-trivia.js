@@ -17,8 +17,8 @@ function capitalFact(i){
 const souvenirQuiz=`¿De qué están hechas las bolitas de dango?|Arroz|Manzana|Papa
 ¿A qué se parece la forma del croissant?|Una luna creciente|Una estrella|Un corazón
 ¿Qué recordaba el escarabajo a los antiguos egipcios al empujar su bola?|El Sol cruzando el cielo|Un árbol creciendo|Una vela encendida
-¿Qué forma tiene el pretzel?|Un nudo|Un cubo|Una flecha
-¿Qué significa mati en griego?|Ojo|Mano|Pie
+¿Sobre qué escribía el periodista que hizo famosa a «la Gran Manzana»?|Carreras de caballos|Recetas de cocina|Viajes en barco
+¿Para qué ayudan las paredes blancas de Santorini?|Para que adentro esté más fresco|Para que no entre el viento|Para que crezcan flores
 ¿Qué envuelve el relleno de un taco?|Una tortilla|Una hoja de lechuga|Un pan de hamburguesa
 ¿Con qué se puede servir el gelato italiano en capas?|Una paleta plana|Una pajita|Un tenedor
 ¿Qué masa rodea la crema del pastel de nata?|Hojaldre|Pan de molde|Masa de pizza
@@ -133,14 +133,14 @@ function quizAnswer(card,choice,now=Date.now()){
   if(card.done||q.until||!card.options.includes(choice))return null;
   card.done=true;
   const ok=choice===card.answer;
-  let coins=0;
+  let coins=0;if(ok)stat('trivia');
   if(!ok){
     if(++q.errors===3){q.until=now+quizBreak;q.errors=0;}
   }else if(q.rewards.length<quizLimit&&!save.quizWon.includes(card.id)){
     coins=5;q.rewards.push(now);save.quizWon.push(card.id);
     save.money+=coins;save.earned+=coins;
   }
-  write();return {ok,coins,locked:!!q.until};
+  write();if(ok)checkAch();return {ok,coins,locked:!!q.until};
 }
 function quizTime(ms){
   const seconds=Math.max(0,Math.ceil(ms/1000));
@@ -189,7 +189,7 @@ function startTrivia(){
     }
     if(card.art){
       const {boss,i}=card.art;
-      const icon=bigCanvas(boss?bossFrames(i)[0]:souvSpr(i),1);icon.className='quizArt';page.append(icon);
+      const icon=bigCanvas(boss?bossFrames(i)[0]:souvSpr(i),boss?1:4);icon.className=boss?'quizArt':'quizArt souvArt';page.append(icon);
     }
     if(card.clue)page.append(atlasEl('p',card.clue));
     function update(){

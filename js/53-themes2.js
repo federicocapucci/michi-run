@@ -22,7 +22,7 @@ theme(31, {
   haz: { low: ['cactus', 'barril', 'armadillo', 'cono'], move: ['tumbleweed', 'armadillo'], air: ['stetson', 'cuervo'], pop: ['petroleo'], veh: ['toro', 'pickup'], plat: ['gatoDormido', 'cuervo'] },
   drop: { who: { hair: '#c8a060', top: '#b8323f', hat: ['sombrero', '#c9a070'] }, items: ['agua', 'maceta'], sh: '#5a3a2a' },
   traffic: [{ c: '#c8453a', k: 'classic', L: 50 }, { c: '#e9e6ef', k: 'van', L: 46 }],
-  souv: ['bota texana', () => { R(3, 0, 5, 9, '#8a5a3c'); R(3, 0, 5, 1, '#c9a070'); PG([[3, 8], [10, 8], [11, 11], [3, 11]], '#8a5a3c'); R(3, 11, 8, 1, '#4a2a18'); R(3, 10, 2, 2, '#4a2a18'); P(5, 4, GOLD); P(6, 3, GOLD); P(6, 5, GOLD); P(7, 4, GOLD); R(4, 2, 3, 1, '#c9a070'); }]
+  souv: ['bota texana']
 });
 /* ============ 32 · BERLÍN ============ */
 theme(32, {
@@ -44,7 +44,7 @@ theme(32, {
   haz: { low: ['osoBerlin', 'caja', 'bolsas', 'cono'], move: ['bici', 'paloma'], air: ['brezel', 'cuervo'], rope: ['bolaEspejos'], veh: ['trabi', 'tranviaAmarillo'], plat: ['paloma', 'gatoDormido'] },
   drop: { who: { hair: '#e8c060', top: '#2b2440' }, items: ['maceta', 'agua'], sh: '#5a6a7a' },
   traffic: [{ c: '#ffd23a', c2: '#2b2440', k: 'bus', L: 60, stripe: '#2b2440', text: '100' }, { c: '#8fd0c0', k: 'beetle', L: 38 }],
-  souv: ['brezel', () => { EB(0, 1, 11, 10, '#c8843a'); EB(2, 3, 3, 4, '#00000000'); EB(6, 3, 3, 4, '#00000000'); R(5, 6, 1, 5, '#c8843a'); L(2, 9, 8, 4, '#a86a2a'); L(8, 9, 2, 4, '#a86a2a'); P(2, 2, '#fff'); P(8, 2, '#fff'); P(5, 1, '#fff'); }]
+  souv: ['brezel']
 });
 /* ============ 33 · SEÚL ============ */
 theme(33, {
@@ -63,7 +63,7 @@ theme(33, {
   haz: { low: ['onggi', 'leon', 'cono'], move: ['repartidor', 'temari'], air: ['lotoFarol', 'dron', 'urraca'], hang: ['teja'], door: ['kpop'], veh: ['expendedora'], plat: ['onggi', 'gatoDormido'] },
   drop: { who: { hair: '#2b2440', top: '#ff9ad0' }, items: ['futon', 'agua'], sh: '#5a3a2a' },
   traffic: [{ c: '#f08a2a', c2: '#fff', k: 'cab', L: 44, signC: '#fff' }, { c: '#3f8ad0', c2: '#fff', k: 'bus', L: 60, stripe: '#fff' }],
-  souv: ['abanico', () => { for (let q = 0; q < 7; q++) { const an = PI + q * PI / 6; PG([[5.5, 10], [5.5 + cos(an) * 7, 10 + sin(an) * 9], [5.5 + cos(an + PI / 6) * 7, 10 + sin(an + PI / 6) * 9]], q % 2 ? '#ff5aa0' : '#fff4d8'); } R(5, 9, 2, 3, '#8a5a3c'); P(5, 5, '#3f8ad0'); P(2, 7, '#3f8ad0'); P(8, 7, '#3f8ad0'); }]
+  souv: ['abanico']
 });
 /* ============ 34 · BANGKOK ============ */
 theme(34, {
@@ -83,7 +83,7 @@ theme(34, {
   haz: { low: ['caja', 'maceta', 'mono'], move: ['durian', 'mono'], air: ['farolPapel', 'cotorra'], pop: ['wok'], veh: ['tuktuk', 'elefante'], plat: ['gatoDormido', 'maceta'] },
   drop: { who: { hair: '#2b2440', top: '#ff8a2a', skin: SKINS[2] }, items: ['agua', 'coco', 'ropaC'], sh: '#3f8a6a' },
   traffic: [{ c: '#ff5aa0', c2: '#fff', k: 'cab', L: 44, signC: '#fff' }, { c: '#3fae6a', c2: '#ffd23a', k: 'cab', L: 44, signC: '#ffd23a' }],
-  souv: ['flor de loto', () => { EB(0, 7, 11, 5, '#3f9a52'); for (const [x, c] of [[0, '#ff9ad0'], [7, '#ff9ad0'], [2, '#ffc4dc'], [5, '#ffc4dc']]) PG([[x, 8], [x + 2, 2], [x + 4, 8]], c); PG([[3, 8], [5.5, 0], [8, 8]], '#fff0f4'); P(5, 6, '#ffd23a'); }]
+  souv: ['flor de loto']
 });
 /* ============ 35 · AUCKLAND ============ */
 theme(35, {
@@ -103,7 +103,7 @@ theme(35, {
   haz: { low: ['oveja', 'cono', 'caja'], move: ['kiwi', 'rugby', 'oveja'], air: ['gaviota'], rope: ['bungy'], plat: ['gatoDormido', 'caja'] },
   drop: { who: { hair: '#c8a060', top: '#2b2440' }, items: ['agua', 'maceta'], sh: '#fff' },
   traffic: [{ c: '#fff', c2: '#3f8ad0', k: 'van', L: 46 }, { c: '#3fae6a', k: 'sedan', L: 42 }],
-  souv: ['kiwi', () => { EB(0, 1, 11, 10, '#8a6a3a'); EB(1, 2, 9, 8, '#8fd060'); EB(4, 4, 3, 4, '#f4f0d0'); for (const [x, y] of [[3, 3], [7, 3], [2, 6], [8, 6], [4, 8], [6, 8], [5, 2]]) P(x, y, INK); }]
+  souv: ['kiwi']
 });
 /* ============ 36 · FLORENCIA ============ */
 theme(36, {
@@ -124,7 +124,7 @@ theme(36, {
   haz: { low: ['david', 'porcellino', 'maceta', 'mesa'], move: ['vespa', 'queso', 'paloma'], air: ['golondrina'], hang: ['teja', 'ropa'], door: ['mozo'], veh: ['gelatiere'], plat: ['paloma', 'gatoDormido'] },
   drop: { who: { hair: '#4a3228', top: '#3f7a5a', longHair: 1 }, items: ['agua', 'tomate', 'maceta'], sh: '#4a6a4a' },
   traffic: [{ c: '#7fd0c0', k: 'beetle', L: 36 }, { c: '#e8455a', k: 'beetle', L: 36 }],
-  souv: ['giglio', () => { const r = '#c8303a'; EB(4, 0, 3, 8, r); PG([[5, 7], [0, 2], [0, 6], [3, 8]], r); PG([[6, 7], [11, 2], [11, 6], [8, 8]], r); R(2, 8, 7, 1, GOLD); PG([[3, 9], [5.5, 12], [8, 9]], r); P(0, 2, r); P(10, 2, r); }]
+  souv: ['giglio']
 });
 /* ============ 37 · LONDRES ============ */
 theme(37, {
@@ -147,7 +147,7 @@ theme(37, {
   haz: { low: ['buzon', 'guardia', 'cono', 'bolsas'], move: ['corgi', 'ardilla', 'paloma'], air: ['cuervo', 'paraguas'], veh: ['busRojo', 'cabNegro', 'cabinaRoja'], plat: ['paloma', 'gatoDormido'] },
   drop: { who: { hair: '#c9c4d6', top: '#5a7a9a', hat: ['bun', '#c9c4d6'] }, items: ['agua', 'maceta'], sh: '#2b2440' },
   traffic: [{ c: '#d02a2a', k: 'bus', L: 60, stripe: '#fff4d8', text: '11' }, { c: '#2b2440', k: 'cab', L: 44, signC: '#ffd23a' }],
-  souv: ['tetera', () => { EB(1, 3, 8, 9, '#fff4f0'); R(3, 2, 4, 2, '#fff4f0'); P(5, 1, '#e8455a'); L(9, 6, 11, 4, '#fff4f0', 2); EB(-2, 5, 5, 5, '#fff4f0'); EB(-1, 6, 3, 3, '#00000000'); for (const [x, y] of [[3, 6], [6, 8], [4, 9]]) P(x, y, '#e8455a'); P(5, 6, '#3f9a52'); R(2, 11, 6, 1, '#d8c8c0'); }]
+  souv: ['tetera']
 });
 /* ============ 38 · HAWÁI ============ */
 theme(38, {
@@ -167,5 +167,5 @@ theme(38, {
   amb: ['petal', ['#ff8fab', '#fff', '#ffd23a'], 12],
   haz: { low: ['tiki', 'tabla', 'hula'], move: ['coco', 'honu', 'gallo', 'pina'], air: ['cotorra', 'gaviota'], pop: ['ola', 'lava'], plat: ['gatoDormido', 'tiki'] },
   drop: { who: { hair: '#2b2440', top: '#e8455a', hat: ['flower', '#ffd23a'], skin: SKINS[2] }, items: ['coco', 'agua'], sh: '#8a5a3c' },
-  souv: ['lei', () => { for (let q = 0; q < 10; q++) { const an = q * PI / 5; EB(4 + cos(an) * 4, 4.5 + sin(an) * 4.5, 3, 3, ['#ff8fab', '#ffd23a', '#fff'][q % 3]); } }]
+  souv: ['lei']
 });

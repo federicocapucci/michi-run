@@ -37,7 +37,7 @@ theme(0, {
   amb: ['petal', ['#ffb0c8', '#ffd0e0', '#fff'], 30],
   haz: { hang: ['teja'], low: ['daruma', 'tanuki', 'maceta'], move: ['temari', 'grulla'], air: ['farolPapel'], plat: ['gatoDormido', 'daruma'] },
   drop: { who: { hair: '#2b2440', top: '#b8323f', hat: ['bun', '#2b2440'] }, items: ['agua', 'futon'], sh: '#6a4a36' },
-  souv: ['dango', () => { R(5, 0, 1, 11, '#c9a070'); EB(2, 0, 7, 4, '#ff9ac0'); EB(2, 3, 7, 4, '#fff'); EB(2, 6, 7, 4, '#8fd070'); }]
+  souv: ['dango']
 });
 /* ============ 1 · PARÍS ============ */
 theme(1, {
@@ -52,7 +52,7 @@ theme(1, {
   haz: { low: ['mesa', 'caballete', 'maceta'], move: ['paloma', 'caniche', 'queso'], air: ['boina'], door: ['mozo'], plat: ['paloma', 'gatoDormido'] },
   drop: { who: { hair: '#c8a060', top: '#33407a', top2: '#fff', hat: ['beret', '#b8323f'] }, items: ['maceta', 'agua', 'ropaC'], sh: '#7a9ab8' },
   traffic: [{ c: '#8ab0c8', k: 'beetle', L: 38 }, { c: '#e9e2d0', k: 'van', L: 44 }],
-  souv: ['croissant', () => { EB(0, 3, 11, 7, '#e0a04a'); EB(2, 6, 7, 5, null || '#00000000'); for (let i = 1; i < 10; i += 2) R(i, 4 + abs(5 - i) * .3, 1, 4, '#c07a2a'); P(0, 8, '#e0a04a'); P(10, 8, '#e0a04a'); }]
+  souv: ['croissant']
 });
 /* ============ 2 · EL CAIRO ============ */
 theme(2, {
@@ -66,7 +66,7 @@ theme(2, {
   amb: ['dust', ['#f8dca0', '#e8c078'], 16],
   haz: { low: ['anfora', 'caja', 'barril'], move: ['escarabajo'], pop: ['cobra'], veh: ['camello', 'alfombra'], plat: ['anfora', 'gatoDormido'] },
   drop: { who: { skin: SKINS[2], top: '#fff', hat: ['fez', '#b8323f'], stache: 1 }, items: ['agua', 'ropaC'], sh: '#7a4a2a' },
-  souv: ['escarabajo', () => { EB(1, 2, 9, 9, '#2a9aa8'); R(5, 3, 1, 8, '#1a6a78'); EB(3, 0, 5, 4, GOLD); P(0, 4, GOLD); P(10, 4, GOLD); P(0, 8, GOLD); P(10, 8, GOLD); P(3, 5, '#7ae0e8'); }]
+  souv: ['escarabajo']
 });
 /* ============ 3 · NUEVA YORK ============ */
 theme(3, {
@@ -80,7 +80,7 @@ theme(3, {
   haz: { low: ['hidrante', 'bolsas', 'cono'], move: ['rata', 'paloma', 'basquet'], air: ['diario'], pop: ['vapor'], veh: ['taxi', 'carrito'], plat: ['paloma', 'caja'] },
   drop: { who: { hair: '#3a2a25', top: '#3fae6a', hat: ['cap', '#3f66c4'] }, items: ['maceta', 'agua'], sh: '#3a3348' },
   traffic: [{ c: '#ffcf30', k: 'cab', L: 46 }, { c: '#ffcf30', k: 'cab', L: 46 }, { c: '#3a4a7a', k: 'van', L: 46 }],
-  souv: ['pretzel', () => { EB(0, 1, 11, 10, '#c0782a'); EB(2, 3, 3, 4, '#00000000'); R(2, 4, 3, 3, '#3a2a48'); R(6, 4, 3, 3, '#3a2a48'); R(4, 8, 3, 1, '#3a2a48'); P(1, 3, '#fff'); P(9, 6, '#fff'); P(5, 2, '#fff'); }]
+  souv: ['gran manzana']
 });
 /* ============ 4 · SANTORINI ============ */
 theme(4, {
@@ -94,7 +94,7 @@ theme(4, {
   plaza: [{ k: 'tree', c: ['#e04fa0', '#f07ab8', '#4fa05a'], trunk: '#8a6a52', p: 2 }, { k: 'umbrella', c: ['#fff', '#2f6fd0'], chair: '#2f6fd0', p: 2 }, { k: 'tree', tk: 'cone', c: ['#3f7a5a', '#4f8a6a'], h: 44, p: 1 }, { k: 'bench', c: '#2f6fd0', p: 1 }],
   haz: { low: ['anfora', 'gatoDormido', 'maceta'], air: ['gaviota'], hang: ['pulpo'], veh: ['burro'], plat: ['gatoDormido', 'anfora'] },
   drop: { who: { hair: '#2b2440', top: '#fff', longHair: 1 }, items: ['agua', 'ropaC'], sh: '#2f6fd0' },
-  souv: ['ojo azul', () => { EB(0, 0, 11, 11, '#1f4ab8'); EB(2, 2, 7, 7, '#fff'); EB(3, 3, 5, 5, '#59c0f0'); EB(4, 4, 3, 3, '#1a1a3a'); }]
+  souv: ['capillita']
 });
 /* ============ 5 · CIUDAD DE MÉXICO ============ */
 theme(5, {
@@ -108,7 +108,7 @@ theme(5, {
   haz: { low: ['cactus', 'caja', 'maceta'], move: ['alebrije', 'paloma'], air: ['sombreroV'], pend: ['pinata'], veh: ['vocho'], plat: ['paloma', 'maceta'] },
   drop: { who: { skin: SKINS[2], hair: '#2b2440', top: '#ff5a9a', longHair: 1, hat: ['flower', '#ffe94d'] }, items: ['dulces', 'agua', 'maceta'], sh: '#3fa8d8' },
   traffic: [{ c: '#f08fb0', c2: '#fff', k: 'beetle', L: 40 }, { c: '#3fae6a', c2: '#fff', k: 'beetle', L: 40 }],
-  souv: ['taco', () => { EB(0, 1, 11, 16, (i, j) => j < 8 ? '#f0c060' : null); R(1, 1, 9, 2, '#5aa85a'); P(2, 0, '#e8455a'); P(5, 0, '#fff'); P(8, 0, '#e8455a'); P(4, 5, '#d8a040'); P(7, 6, '#d8a040'); }]
+  souv: ['taco']
 });
 /* ============ 6 · ROMA ============ */
 theme(6, {
@@ -121,7 +121,7 @@ theme(6, {
   haz: { hang: ['teja'], low: ['mesa', 'maceta', 'gatoDormido', 'anfora'], move: ['vespa', 'paloma'], air: ['pizza'], pop: ['chorro'], veh: ['columna'], plat: ['gatoDormido', 'paloma'] },
   drop: { who: { hair: '#8a8a98', top: '#3a3348', hat: ['bun', '#8a8a98'], skin: SKINS[0] }, items: ['maceta', 'tomate', 'ropaC', 'agua'], sh: '#4a7a5a' },
   traffic: [{ c: '#e8455a', k: 'beetle', L: 34 }, { c: '#7fd0c0', k: 'beetle', L: 34 }],
-  souv: ['helado', () => { PG([[2, 5], [9, 5], [5.5, 12]], '#e0a85a'); EB(1, 0, 9, 7, '#ff8fb0'); EB(3, -2, 5, 5, '#fff4d8'); P(3, 2, '#ffc0d0'); P(5, 8, '#c08a42'); }]
+  souv: ['helado']
 });
 /* ============ 7 · LISBOA ============ */
 // medidas del puente: las usan el dibujo del fondo y los autos y luces que se mueven encima (83-ciudades4.js)
@@ -129,6 +129,7 @@ const puenteLisboa = (w, by) => {
   const x0 = rd(w * .36), x1 = rd(w * .92), a = x0 + 46, b = x1 - 46, dy = by - 68, top = by - 116;
   return { x0, x1, dy, top, torres: [a, b], cable: x => { const u = (x - a) / (b - a); return min(dy, rd(u < 0 ? top + (a - x) * 1.05 : u > 1 ? top + (x - b) * 1.05 : top + 43 * (1 - (2 * u - 1) ** 2))); } };
 };
+const CIMA_LISBOA = 72; // alto de la colina del castillo, también para sus luces de noche
 theme(7, {
   hills: { p: .34, max: 46, step: [8, 18], k: [3.6, 5], deco: { k: 'wall', h: 15, c: ['#f4f0e4', '#c8c0b0', '#e9c46a'], tile: ['#3f6fc0', '#f4f0e4', '#6a9ae0', '#f4f0e4', '#2f4f9a'] } }, // colinas suaves y largas, con azulejos
   sun: [.18, .5, 13, '#fffbe8'],
@@ -146,14 +147,14 @@ theme(7, {
       for (let y = B.top + 2; y < by - 24; y += 12) { if (y + 11 > B.dy - 2 && y < B.dy + 7) continue; L(x - 4, y + 1, x + 4, y + 10, red); L(x + 4, y + 1, x - 4, y + 10, red); R(x - 4, y + 11, 9, 1, red); }
       R(x - 6, B.top, 2, by - 24 - B.top, pata); R(x + 5, B.top, 2, by - 24 - B.top, pata); R(x - 7, B.top - 1, 15, 2, pata);
     }
-    // colina del castillo
-    const alto = x => 84 * Math.exp(-(((x - cx) / 58) ** 2) * .9) - 2 * sin(x / 7);
+    // colina del castillo: la cima es plana (unos 48 px) y más ancha que el castillo, así nada queda en el aire
+    const alto = x => min(CIMA_LISBOA, 84 * Math.exp(-(((x - cx) / 58) ** 2) * .9) - (abs(x - cx) > 24 ? 2 * sin(x / 7) : 0));
     for (let x = max(0, cx - 118); x < cx + 118; x++) { const y = by - alto(x); R(x, y, 1, by - y + 6, gr); if ((x * 7) % 5 < 2) R(x, y + 3 + (x * 13) % 9, 2, 2, gd); }
     const r = RNG(77); for (let n = 0; n < 46; n++) { const x = cx - 84 + r.i(0, 168), y0 = by - alto(x) + r.i(12, 46), ww = r.i(6, 10); if (y0 > by - 6) continue; R(x, y0, ww, 9, ['#f0e6d6', '#f0d9a8', '#ecc8c0', '#e4e8ec'][n % 4]); R(x - 1, y0 - 2, ww + 2, 3, '#cc8468'); P(x + 2, y0 + 3, '#8a90a8'); P(x + ww - 3, y0 + 3, '#8a90a8'); }
-    { const y = by - 80; for (let k = -40; k < 40; k += 7) EB(cx + k, y - 5 + (k * k) / 190, 9, 9, k % 2 ? gd : '#5f8672');
+    { const y = by - CIMA_LISBOA; for (let k = -25; k < 21; k += 5) EB(cx + k, y - 3, 6, 6, k % 2 ? gd : '#5f8672');
       const muro = (x, ww, hh, c) => { R(x, y - hh, ww, hh + 3, c); R(x + ww - 2, y - hh, 2, hh + 3, sd); for (let q = 0; q < ww - 1; q += 4) R(x + q, y - hh - 2, 2, 2, c); };
-      muro(cx - 33, 66, 9, st); for (const [d, ww, hh] of [[-36, 9, 14], [-17, 9, 18], [3, 10, 22], [20, 8, 15], [30, 8, 13]]) { muro(cx + d, ww, hh, st); R(cx + d + 3, y - hh + 4, 1, 4, '#8a7a68'); }
-      R(cx - 5, y - 5, 5, 8, '#8a7a68'); R(cx + 7, y - 33, 1, 10, '#8a8078'); R(cx + 8, y - 33, 3, 4, '#5a9a6a'); R(cx + 11, y - 33, 4, 4, '#cc5a5a'); }
+      muro(cx - 19, 38, 6, st); for (const [d, ww, hh] of [[-21, 7, 10], [-9, 7, 13], [3, 7, 16], [14, 7, 11]]) { muro(cx + d, ww, hh, st); R(cx + d + 2, y - hh + 3, 1, 3, '#8a7a68'); }
+      R(cx - 1, y - 2, 3, 5, '#8a7a68'); R(cx + 6, y - 25, 1, 8, '#8a8078'); R(cx + 7, y - 25, 2, 3, '#5a9a6a'); R(cx + 9, y - 25, 3, 3, '#cc5a5a'); }
   },
   mid: { k: 'hills', houses: '#f4e8d8' }, near: { k: 'low', h: 56 },
   walk: ['wave', '#f0ece0', '#3a3a48'], road: ['tram', '#5a5868'],
@@ -163,7 +164,7 @@ theme(7, {
   haz: { low: ['maceta', 'caja', 'barril'], move: ['naranja', 'gallo', 'paloma'], air: ['gaviota'], hang: ['teja', 'ropa'], veh: ['tranvia'], plat: ['paloma', 'gatoDormido'] },
   drop: { who: { hair: '#8a8a98', top: '#2b2440', hat: ['hood', '#2b2440'] }, items: ['pescado', 'agua', 'ropaC', 'maceta'], sh: '#3f8a6a' },
   traffic: [{ c: '#ffcf30', c2: '#fff4d8', k: 'tram', L: 60, stripe: '#fff4d8', text: '28', textC: '#2b2440' }],
-  souv: ['pastel de nata', () => { EB(0, 2, 11, 9, '#c88a3a'); EB(1, 2, 9, 6, '#ffd860'); P(3, 4, '#a85a1a'); P(6, 5, '#a85a1a'); P(7, 3, '#c07a2a'); R(1, 9, 9, 1, '#a86a2a'); }]
+  souv: ['pastel de nata']
 });
 /* ============ 8 · BUENOS AIRES ============ */
 theme(8, {
@@ -179,7 +180,7 @@ theme(8, {
   haz: { low: ['mesa', 'caja', 'maceta', 'tanguero'], move: ['paseaperros', 'futbol', 'paloma'], air: ['cotorra'], pop: ['baldosa'], veh: ['colectivo'], plat: ['paloma', 'gatoDormido'] },
   drop: { who: { hair: '#c8c0d0', top: '#ff8fab', hat: ['bun', '#c8c0d0'], skin: SKINS[0] }, items: ['agua', 'maceta', 'alfajor'], sh: '#3f7a5a' },
   traffic: [{ c: '#2b2440', c2: '#ffcf30', k: 'cab', L: 44, signC: '#ffcf30' }, { c: '#e8455a', c2: '#2b6fd0', k: 'bus', L: 64, stripe: '#ffe94d', text: '152' }],
-  souv: ['mate', () => { EB(1, 3, 9, 9, '#8a5a3c'); R(1, 3, 9, 2, '#c9c4d6'); R(2, 4, 7, 1, '#5aa85a'); L(7, 4, 10, -2, '#c9c4d6'); P(3, 7, '#a8744a'); R(3, 11, 5, 1, '#6a4028'); }]
+  souv: ['mate']
 });
 /* ============ 9 · SÍDNEY ============ */
 theme(9, {
@@ -192,7 +193,7 @@ theme(9, {
   plaza: [{ k: 'tree', tk: 'palm', c: ['#3f8a4a', '#5aa85a'], p: 2 }, { k: 'tower', c: '#ffd23a', c2: '#e8455a', p: 2 }, { k: 'umbrella', c: ['#ffd23a', '#e8455a'], chair: '#59c8d8', p: 2 }, { k: 'deco', spr: () => prop('surf'), p: 1 }],
   haz: { low: ['cono', 'maceta', 'caja'], move: ['canguro', 'ibis', 'pelotaplaya'], air: ['urraca', 'bumeran'], plat: ['ibis', 'gatoDormido'] },
   drop: { who: { hair: '#e8c060', top: '#59c8d8', hat: ['straw', '#e9c46a'] }, items: ['agua', 'ropaC'], sh: '#fff' },
-  souv: ['búmeran', () => { TL([[1, 9], [5, 2], [10, 9]], '#c98a5c', 3); P(1, 9, '#e8455a'); P(10, 9, '#e8455a'); P(5, 2, '#fff'); P(3, 6, '#ffd23a'); P(8, 6, '#ffd23a'); }]
+  souv: ['búmeran']
 });
 /* ============ 10 · CIUDAD DEL CABO ============ */
 theme(10, {
@@ -205,7 +206,7 @@ theme(10, {
   haz: { low: ['protea', 'caja', 'barril'], move: ['pinguino', 'babuino'], air: ['gaviota'], veh: ['combi'], plat: ['pinguino', 'protea'] },
   drop: { who: { skin: SKINS[3], hair: '#2b2440', top: '#ffd23a', hat: ['bandana', '#ff5a9a'] }, items: ['agua', 'maceta'], sh: '#fff' },
   traffic: [{ c: '#fff', c2: '#3fae6a', k: 'van', L: 48 }, { c: '#ffd23a', k: 'sedan', L: 42 }],
-  souv: ['protea', () => { R(5, 6, 1, 6, '#3f9a52'); for (let i = 0; i < 5; i++) PG([[5.5, 7], [1 + i * 2, 1 + abs(i - 2)], [3 + i * 2, 0 + abs(i - 2)]], i % 2 ? '#ff8fb8' : '#ff5a9a'); EB(3, 3, 5, 4, '#fff0f4'); P(7, 9, '#3f9a52'); }]
+  souv: ['protea']
 });
 /* ============ 11 · PEKÍN ============ */
 theme(11, {
@@ -219,7 +220,7 @@ theme(11, {
   haz: { low: ['caja', 'maceta', 'barril'], move: ['bici'], air: ['cometa'], pend: ['farolillo'], pop: ['petardos'], veh: ['dragon', 'leon'], plat: ['gatoDormido', 'paloma'] },
   drop: { who: { hair: '#2b2440', top: '#3f6ac8', hat: ['cone', '#e9c46a'] }, items: ['agua', 'maceta'], sh: '#c8404a' },
   traffic: [{ c: '#c8404a', k: 'sedan', L: 40 }, { c: '#e9e6ef', k: 'van', L: 44 }],
-  souv: ['tanghulu', () => { R(5, 0, 1, 12, '#c9a070'); for (let i = 0; i < 4; i++) { EB(2, i * 3 - 1, 7, 4, '#e03a3a'); P(3, i * 3, '#ff9a8a'); } }]
+  souv: ['tanghulu']
 });
 /* ============ 12 · MOSCÚ ============ */
 theme(12, {
@@ -234,7 +235,7 @@ theme(12, {
   haz: { low: ['nieveMono', 'matrioska', 'caja'], move: ['nieveBola', 'trineo'], air: ['cuervo'], door: ['babushka'], hang: ['carambano'], plat: ['matrioska', 'cuervo'] },
   drop: { who: { hair: '#c8c0d0', top: '#8a3a5a', hat: ['ushanka', '#6a4a3a'] }, items: ['nieve', 'agua'], sh: '#fff' },
   traffic: [{ c: '#b8323f', c2: '#fff', k: 'tram', L: 60, stripe: '#fff' }],
-  souv: ['matrioska', () => { g.drawImage(prop('matry'), -1, -3); }]
+  souv: ['matrioska']
 });
 /* ============ 13 · CÓRDOBA ============ */
 theme(13, {
@@ -248,7 +249,7 @@ theme(13, {
   haz: { hang: ['teja'], low: ['fernet', 'mesa', 'maceta', 'cuartetero'], move: ['cabrito', 'futbol', 'paloma'], air: ['cotorra'], pop: ['chorro', 'baldosa'], veh: ['trole'], plat: ['paloma', 'gatoDormido'] },
   drop: { who: { hair: '#3a2a25', top: '#74c5f4', top2: '#fff', skin: SKINS[1] }, items: ['agua', 'alfajor', 'maceta'], sh: '#3f7a5a' },
   traffic: [{ c: '#3fae6a', c2: '#fff4d8', k: 'tram', L: 62, stripe: '#fff4d8', text: 'A' }, { c: '#ffcf30', k: 'cab', L: 42 }],
-  souv: ['alfajor', () => { EB(0, 2, 11, 9, '#6a4028'); R(0, 5, 11, 3, '#fff4d8'); EB(1, 2, 9, 4, '#8a5a3c'); P(3, 3, '#a8744a'); P(7, 3, '#a8744a'); }]
+  souv: ['alfajor']
 });
 /* ============ 14 · RÍO DE JANEIRO ============ */
 // Cristo Redentor: x = centro, y = a los pies. Cabeza con pelo y barba, mangas anchas que cuelgan, manos y túnica con pliegues
@@ -272,7 +273,7 @@ theme(14, {
   amb: ['confetti', ['#3fae6a', '#ffd23a', '#3f8ad0', '#fff'], 12],
   haz: { low: ['bailarina', 'caja', 'cono'], move: ['futbol', 'coco', 'cangrejo', 'pelotaplaya'], air: ['tucan'], veh: ['carpincho'], plat: ['tucan', 'gatoDormido'] },
   drop: { who: { skin: SKINS[3], hair: '#2b2440', top: '#ffd23a', top2: '#3fae6a' }, items: ['coco', 'agua'], sh: '#3f8ad0' },
-  souv: ['agua de coco', () => { EB(0, 2, 11, 10, '#5aa85a'); EB(2, 2, 7, 4, '#f4f0e0'); L(6, 4, 9, -2, '#ff5a9a'); P(2, 7, '#7ac86a'); R(3, 11, 5, 1, '#3f8a4a'); }]
+  souv: ['agua de coco']
 });
 /* ============ 15 · MIAMI ============ */
 theme(15, {
@@ -285,7 +286,7 @@ theme(15, {
   haz: { low: ['flamenco', 'cono'], move: ['patinador', 'pelotaplaya'], air: ['pelicano'], pop: ['caiman'], veh: ['descapotable'], plat: ['gatoDormido', 'paloma'] },
   drop: { who: { hair: '#e8c060', top: '#ff5a9a', hat: ['cap', '#27c8d8'] }, items: ['agua', 'coco'], sh: '#fff' },
   traffic: [{ c: '#ff6f9a', k: 'conv', L: 48, H: 18, seat: '#fff' }, { c: '#27c8d8', k: 'classic', L: 48 }],
-  souv: ['flamenco', () => { EB(1, 5, 8, 6, '#ff8fb0'); R(8, 1, 2, 6, '#ff8fb0'); EB(6, 0, 4, 3, '#ff8fb0'); P(5, 1, '#2b2440'); R(4, 11, 1, 2, '#ff8fb0'); EB(3, 7, 4, 3, '#ffc0d0'); }]
+  souv: ['flamenco']
 });
 /* ============ 16 · SAN FRANCISCO ============ */
 theme(16, {
@@ -299,7 +300,7 @@ theme(16, {
   haz: { low: ['hidrante', 'loboMarino', 'cono', 'caja'], move: ['skater', 'masamadre'], air: ['gaviota'], veh: ['cablecar'], plat: ['gatoDormido', 'paloma'] },
   drop: { who: { hair: '#8a5a3c', top: '#8a5ad0', hat: ['beanie', '#e8455a'] }, items: ['maceta', 'agua'], sh: '#fff' },
   traffic: [{ c: '#a8323f', c2: '#e9c46a', k: 'cable', L: 58, roofC: '#e9c46a', stripe: '#e9c46a' }, { c: '#59a8d8', k: 'sedan', L: 42 }],
-  souv: ['campanita', () => { EB(1, 1, 9, 14, (i, j) => j < 8 ? GOLD : null); R(0, 8, 11, 2, '#e8a82a'); EB(4, 9, 3, 3, '#8a5a3c'); R(4, 0, 3, 2, '#e8a82a'); P(3, 3, '#fff8c8'); }]
+  souv: ['campanita']
 });
 /* ============ 17 · MADRID ============ */
 theme(17, {
@@ -313,7 +314,7 @@ theme(17, {
   haz: { hang: ['teja'], low: ['mesa', 'maceta', 'bailaora'], move: ['paloma', 'futbol'], air: ['abanico'], pop: ['chorro'], veh: ['oso'], plat: ['paloma', 'maceta'] },
   drop: { who: { hair: '#2b2440', top: '#e8455a', hat: ['flower', '#e8455a'], longHair: 1 }, items: ['maceta', 'agua', 'tomate'], sh: '#3a6a5a' },
   traffic: [{ c: '#fff', c2: '#e8455a', k: 'cab', L: 44, signC: '#3fae6a' }, { c: '#3f66c4', c2: '#fff', k: 'bus', L: 62, stripe: '#fff' }],
-  souv: ['churros', () => { R(1, 6, 9, 6, '#6a3a22'); R(1, 6, 9, 1, '#fff'); R(0, 8, 1, 2, '#fff'); for (let i = 0; i < 3; i++) { L(3 + i * 2, 7, 4 + i * 2, 0, '#e0a04a', 2); P(4 + i * 2, 2, '#f0c070'); } }]
+  souv: ['churros']
 });
 /* ============ 18 · BARCELONA ============ */
 theme(18, {
@@ -327,7 +328,7 @@ theme(18, {
   haz: { hang: ['teja'], low: ['estatua', 'mesa', 'maceta'], move: ['skater', 'futbol', 'paloma'], air: ['cotorra'], pop: ['lagarto'], plat: ['paloma', 'gatoDormido'] },
   drop: { who: { hair: '#3a2a25', top: '#a8003a', top2: '#00448a' }, items: ['agua', 'maceta'], sh: '#3a6a5a' },
   traffic: [{ c: '#2b2440', c2: '#ffd23a', k: 'cab', L: 44, signC: '#3fae6a' }, { c: '#e8455a', k: 'beetle', L: 34 }],
-  souv: ['lagarto', () => { EB(0, 3, 9, 6, (i, j) => ['#3f8ad0', '#ffd23a', '#3fae6a', '#ff8a3a'][(i * 3 + j * 5) % 4]); EB(6, 1, 5, 5, '#3fae6a'); P(9, 2, INK); R(1, 9, 2, 2, '#3f8ad0'); R(6, 9, 2, 2, '#3f8ad0'); }]
+  souv: ['lagarto']
 });
 /* ============ 19 · TORONTO ============ */
 theme(19, {
@@ -342,7 +343,7 @@ theme(19, {
   haz: { low: ['caja', 'cono', 'hidrante'], move: ['ganso', 'ardilla', 'disco'], air: ['cuervo'], pop: ['mapacheTacho'], veh: ['tranviaRojo'], plat: ['ardilla', 'paloma'] },
   drop: { who: { hair: '#8a5a3c', top: '#e03a3a', top2: '#2b2440', hat: ['beanie', '#e03a3a'] }, items: ['agua', 'maceta'], sh: '#f0e4d0' },
   traffic: [{ c: '#d03030', c2: '#fff', k: 'tram', L: 62, stripe: '#fff', text: 'TTC' }, { c: '#e9e6ef', k: 'van', L: 44 }],
-  souv: ['hoja de arce', () => { PG([[5.5, 0], [7, 3], [10, 2], [9, 5], [11, 7], [7, 8], [5.5, 10], [4, 8], [0, 7], [2, 5], [1, 2], [4, 3]], '#e03a3a'); R(5, 9, 1, 3, '#8a2a2a'); P(5, 4, '#ff7a6a'); }]
+  souv: ['hoja de arce']
 });
 /* ============ 20 · ÁMSTERDAM ============ */
 theme(20, {
@@ -355,7 +356,7 @@ theme(20, {
   plaza: [{ k: 'tree', c: ['#5a8a4a', '#7aa85a', '#a8c87a'], p: 3 }, { k: 'lamp', p: 2 }, { k: 'stall', c: ['#e88a2a', '#fff4d8'], sign: 'KAAS', goods: ['#ffd23a', '#f0b82a'], p: 1 }, { k: 'stall', c: ['#e8455a', '#fff'], sign: 'TULPEN', goods: ['#e8455a', '#ffd23a', '#ff8fab', '#b84ad0'], tall: 1, p: 1 }, { k: 'bench', p: 1 }],
   haz: { low: ['tulipanes', 'caja', 'garza'], move: ['bici', 'queso', 'paloma'], rope: ['piano'], plat: ['paloma', 'gatoDormido'] },
   drop: { who: { hair: '#e8c060', top: '#e88a2a', longHair: 1 }, items: ['agua', 'maceta'], sh: '#2f5a4a' },
-  souv: ['tulipán', () => { R(5, 5, 1, 7, '#3f9a52'); PG([[5, 9], [1, 6], [5, 11]], '#5ab86a'); EB(2, 0, 7, 7, '#e8455a'); P(3, 0, '#00000000'); R(4, 0, 1, 2, '#ff8a9a'); P(2, 0, '#e8455a'); P(8, 0, '#e8455a'); P(5, 0, '#e8455a'); }]
+  souv: ['tulipán']
 });
 /* ============ 21 · TOKIO ============ */
 theme(21, {
@@ -369,7 +370,7 @@ theme(21, {
   haz: { low: ['sumo', 'maneki', 'cono'], move: ['oficinista', 'robotin'], air: ['dron', 'cuervo'], rope: ['garra'], veh: ['expendedora'], plat: ['maneki', 'cuervo'] },
   drop: { who: { hair: '#2b2440', top: '#ff9ad0' }, items: ['futon', 'agua'], sh: '#23263c' },
   traffic: [{ c: '#3fae6a', c2: '#ffe94d', k: 'cab', L: 44, signC: '#fff' }, { c: '#e9e6ef', c2: '#3f66c4', k: 'bus', L: 60, stripe: '#3f66c4' }],
-  souv: ['onigiri', () => { PG([[5.5, 0], [11, 10], [0, 10]], '#fff'); EB(0, 6, 11, 6, '#fff'); R(3, 7, 5, 5, '#2b3a2a'); P(5, 3, '#e8e8f0'); }]
+  souv: ['onigiri']
 });
 /* ============ 22 · BERGEN ============ */
 theme(22, {
@@ -382,7 +383,7 @@ theme(22, {
   amb: ['rain', ['#a8d8e8', '#d0f0f8'], 70],
   haz: { low: ['barril', 'caja'], move: ['cangrejo', 'barrilPez'], air: ['paraguas', 'gaviota'], pop: ['troll'], hang: ['bacalao'], plat: ['gatoDormido', 'caja'] },
   drop: { who: { hair: '#e8c060', top: '#33407a', top2: '#fff', beard: '#e8c060' }, items: ['pescado', 'agua'], sh: '#5a3a32' },
-  souv: ['trol', () => { EB(1, 3, 9, 9, '#7a9a5a'); for (let i = 1; i < 10; i += 2) R(i, 0 + (i % 4 ? 1 : 0), 1, 4, '#c9a84a'); R(3, 6, 2, 2, '#fff'); R(7, 6, 2, 2, '#fff'); P(4, 7, INK); P(7, 7, INK); EB(4, 8, 3, 3, '#5a7a42'); }]
+  souv: ['trol']
 });
 /* ============ 23 · LA HABANA ============ */
 theme(23, {
@@ -395,7 +396,7 @@ theme(23, {
   haz: { low: ['domino', 'musico', 'caja'], move: ['gallo', 'coco'], pop: ['ola'], rope: ['canasta'], veh: ['almendron', 'almendron2'], plat: ['gallo', 'gatoDormido'] },
   drop: { who: { skin: SKINS[3], hair: '#2b2440', top: '#f8d868', hat: ['bandana', '#e8455a'] }, items: ['agua', 'ropaC', 'coco'], sh: '#3f8a8a' },
   traffic: [{ c: '#59c8e0', c2: '#fff', k: 'classic', L: 50 }, { c: '#ff7a8a', c2: '#fff', k: 'classic', L: 50 }, { c: '#8ad06a', c2: '#fff', k: 'classic', L: 50 }],
-  souv: ['maracas', () => { L(2, 11, 4, 6, '#8a5a3c', 2); L(9, 11, 7, 6, '#8a5a3c', 2); EB(0, 0, 6, 7, '#e8455a'); EB(5, 0, 6, 7, '#ffd23a'); R(1, 3, 4, 1, '#fff'); R(6, 3, 4, 1, '#e8455a'); }]
+  souv: ['maracas']
 });
 
 /* ============ SECRETOS ============ */
@@ -410,7 +411,7 @@ theme(24, {
   plaza: [{ k: 'rock', c: ['#9a8ab8', '#b8a8d0', '#6a5a88'], p: 4 }, { k: 'statue', c: '#8a7aa8', fig: () => { R(0, -22, 1, 22, '#e8e4f4'); R(1, -22, 9, 6, '#e8455a'); R(1, -20, 9, 2, '#fff'); }, p: 1 }, { k: 'lamp', lk: 3, c: '#c8c0e0', p: 1 }],
   amb: ['spark', ['#fff', '#8dfff6', '#ffe94d'], 14],
   haz: { low: ['meteorito'], move: ['marciano'], air: ['asteroide', 'satelite'], veh: ['rover'], plat: ['marciano', 'meteorito'] },
-  souv: ['roca lunar', () => { EB(0, 2, 11, 9, '#b8a8d0'); EB(2, 4, 4, 3, '#8a7aa8'); EB(7, 6, 3, 2, '#8a7aa8'); P(3, 3, '#e8e0f8'); P(9, 1, '#8dfff6'); P(1, 0, '#8dfff6'); }]
+  souv: ['roca lunar']
 });
 /* 25 · BAHÍA CORAL: bajo el agua, se nada */
 theme(25, {
@@ -422,7 +423,7 @@ theme(25, {
   plaza: [{ k: 'rock', c: ['#f06a8a', '#ff9ab0', '#c84a6a'], p: 3 }, { k: 'rock', c: ['#f0a04a', '#ffc87a', '#c8782a'], p: 2 }, { k: 'rock', c: ['#a86ae0', '#c8a0f0', '#7a4ab8'], p: 2 }, { k: 'tree', tk: 'cone', c: ['#3fa86a', '#5ac88a'], wob: 1, trunk: '#3fa86a', h: 50, p: 3 }, { k: 'rock', rk: 'mush', c: ['#ff5a9a'], w: 30, h: 26, bounce: 1, p: 1 }],
   amb: ['bubble', ['#c0f4ff', '#fff'], 30],
   haz: { low: ['erizo'], move: ['cangrejo'], air: ['medusa'], pop: ['almeja', 'pezGlobo'], veh: ['tortuga'], plat: ['erizo', 'cangrejo'] },
-  souv: ['perla', () => { EB(0, 5, 11, 7, '#c08ad0'); EB(0, 1, 11, 7, '#d8a8e8'); EB(3, 3, 5, 5, '#fff'); P(4, 4, '#ffe0f0'); for (let i = 1; i < 10; i += 2) P(i, 10, '#9a6ab0'); }]
+  souv: ['perla']
 });
 /* 26 · ISLAS RESORTE: todo rebota */
 theme(26, {
@@ -434,7 +435,7 @@ theme(26, {
   plaza: [{ k: 'rock', rk: 'mush', c: ['#ff5a6a'], w: 32, h: 26, bounce: 1, p: 3 }, { k: 'rock', rk: 'block', c: ['#59b8ff', '#8ad0ff', '#fff'], letter: 'A', w: 26, h: 26, p: 2 }, { k: 'rock', rk: 'block', c: ['#ffd23a', '#ffe880', '#e8455a'], letter: 'B', w: 26, h: 36, p: 2 }, { k: 'rock', rk: 'cloud', c: ['#d8ecff'], w: 40, h: 50, p: 2 }, { k: 'tree', c: ['#3fae6a', '#6ad86a', '#b8f08a'], p: 1 }],
   amb: ['confetti', ['#fff', '#ffe94d', '#ff9ac0'], 8],
   haz: { low: ['resorte', 'tachuelas'], move: ['slinky', 'pogo'], air: ['globo'], pop: ['cajaSorpresa'], plat: ['resorte', 'slinky'] },
-  souv: ['resorte', () => { for (let j = 0; j < 6; j++) { EB(1, j * 2, 9, 3, ['#ff5a9a', '#ffe94d', '#59d0ff', '#8dff8a'][j % 4]); R(3, j * 2 + 1, 5, 1, '#00000000'); } }]
+  souv: ['resorte']
 });
 /* 27 · PICOS DE HIELO */
 theme(27, {
@@ -449,7 +450,7 @@ theme(27, {
   amb: ['snow', ['#fff', '#d0e8ff'], 34],
   haz: { low: ['nieveMono', 'yeti'], move: ['pinguDesliza', 'nieveBola'], hang: ['carambano'], veh: ['foca'], plat: ['pinguino', 'nieveMono'] },
   drop: { who: { hair: '#fff', top: '#59a8ff', hat: ['hood', '#e8455a'] }, items: ['nieve'], sh: '#8ac8f0' },
-  souv: ['bola de nieve', () => { EB(0, 0, 11, 10, '#bfe8ff'); EB(1, 1, 9, 8, '#e8f8ff'); PG([[3, 8], [5.5, 2], [8, 8]], '#3fae6a'); P(2, 3, '#fff'); P(8, 4, '#fff'); P(5, 1, '#fff'); R(1, 9, 9, 3, '#8a5a3c'); }]
+  souv: ['bola de nieve']
 });
 /* 28 · VALLE DE CARAMELO */
 theme(28, {
@@ -462,7 +463,7 @@ theme(28, {
   amb: ['confetti', ['#ff5a9a', '#59d0ff', '#ffe94d', '#8dff8a'], 16],
   haz: { low: ['cupcake'], move: ['gomita', 'bolaDura', 'dona'], pop: ['geiser'], plat: ['cupcake', 'gomita'] },
   drop: { who: { hair: '#ff8fc0', top: '#8ae0d0', hat: ['chef'] }, items: ['dulces'], sh: '#e8455a' },
-  souv: ['chupetín', () => { R(5, 7, 1, 5, '#fff'); EB(0, 0, 11, 11, (i, j) => (fl(sqrt((i - 5) ** 2 + (j - 5) ** 2)) % 2) ? '#ff5a9a' : '#fff'); }]
+  souv: ['chupetín']
 });
 /* 29 · MANSIÓN DEL SUSTO */
 theme(29, {
@@ -476,7 +477,7 @@ theme(29, {
   amb: ['firefly', ['#8dff8a', '#ffe94d'], 14],
   haz: { low: ['calabaza'], move: ['calabazaR'], air: ['fantasma', 'murcielago'], pop: ['mano'], rope: ['arana'], pend: ['candelabro'], veh: ['lapida'], plat: ['calabaza', 'gatoDormido'] },
   drop: { who: { skin: '#e8f0e0', hair: '#fff', top: '#3a2c48', hat: ['top', '#2a2040', '#8a3aa8'] }, items: ['vela'], sh: '#2a2040' },
-  souv: ['calabacita', () => { g.drawImage(prop('pumpkin'), -1, 0); }]
+  souv: ['calabacita']
 });
 /* 30 · VILLA NAVIDAD */
 theme(30, {
@@ -489,7 +490,7 @@ theme(30, {
   amb: ['snow', ['#fff', '#e8f0ff'], 42],
   haz: { low: ['regalo', 'nieveMono'], move: ['duende', 'reno', 'nieveBola'], hang: ['carambano'], veh: ['trenJuguete'], plat: ['regalo', 'gatoDormido'] },
   drop: { who: { skin: SKINS[4], top: '#3fae6a', hat: ['elf', '#3fae6a', '#e8455a'] }, items: ['regalo', 'nieve', 'dulces'], sh: '#b8323f' },
-  souv: ['galleta', () => { EB(3, 0, 5, 5, '#c88a4a'); R(4, 4, 3, 5, '#c88a4a'); R(1, 5, 9, 2, '#c88a4a'); R(3, 9, 2, 3, '#c88a4a'); R(6, 9, 2, 3, '#c88a4a'); P(4, 2, INK); P(6, 2, INK); P(5, 6, '#e8455a'); P(5, 8, '#3fae6a'); R(1, 5, 1, 1, '#fff'); R(9, 5, 1, 1, '#fff'); }]
+  souv: ['galleta']
 });
 
 /* ---- secretos: condiciones para desbloquear ---- */
@@ -507,4 +508,3 @@ const NAVIDAD = 30, esNavidad = (d = new Date()) => d.getMonth() === 11 ? d.getD
 function ganado(i) { const m = MYSTERY[SECRETS.indexOf(i)]; return isCity(i) || save.legacySecrets.includes(i) || (i !== NAVIDAD && save.visited.includes(i)) || (!!m && m[2]() >= m[1]); }
 function available(i) { return ganado(i) || (i === NAVIDAD && esNavidad()); }
 function keyCount() { return SECRETS.filter(ganado).length; }
-const souvSpr = i => cache('souv' + i, () => S(11, 12, TH[i].souv[1]));

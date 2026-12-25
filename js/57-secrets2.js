@@ -28,7 +28,7 @@ theme(48, {
   amb: ['firefly', ['#ffd24a', '#c8a0ff'], 16],
   haz: { low: ['armadura', 'sombreroMago', 'caja'], move: ['sombreroMago'], air: ['velaFlot', 'libroVol', 'escoba', 'lechuza'], pop: ['pocion', 'cuadro'], veh: ['escaleraMagica'], pend: ['candelabro'], plat: ['gatoDormido', 'velaFlot'] },
   drop: { who: { hair: '#c9c4d6', top: '#4a3a8a', hat: ['top', '#4a3a8a', '#ffd24a'] }, items: ['vela', 'agua'], sh: '#3a3458' },
-  souv: ['varita', () => { L(1, 11, 8, 3, '#8a5a3c', 2); PG([[8, 0], [9, 2], [11, 2.5], [9.5, 4], [10, 6], [8, 5], [6, 6], [6.5, 4], [5, 2.5], [7, 2]], '#ffe94d'); P(3, 3, '#c8a0ff'); P(1, 6, '#fff'); P(10, 9, '#c8a0ff'); }]
+  souv: ['varita']
 });
 lm(48, {
   n: 'Torre de las Escaleras', w: 110, h: 172, p: [[6, 48, 28], [62, 104, 52], [6, 48, 76], [62, 104, 100], [28, 82, 124], [44, 66, 150]],
@@ -64,7 +64,7 @@ theme(49, {
   amb: ['leaf', ['#5aa84a', '#8ad06a'], 10],
   haz: { low: ['huevoDino', 'raptor'], move: ['raptor', 'amonite', 'coco'], air: ['libelula', 'ptero'], pop: ['carnivora', 'geiser'], veh: ['triceratops'], plat: ['huevoDino', 'gatoDormido'] },
   drop: { who: { hair: '#5a4a3a', top: '#c8a050', skin: SKINS[2] }, items: ['coco', 'agua'], sh: '#4a4a3a' },
-  souv: ['huevo de dino', () => { EB(1, 0, 9, 12, '#f4ecd8'); for (const [x, y] of [[3, 3], [6, 2], [7, 6], [3, 7], [5, 9]]) R(x, y, 2, 1, '#5aa84a'); L(2, 5, 5, 6, '#8a7a62'); L(5, 6, 8, 4, '#8a7a62'); }]
+  souv: ['huevo de dino']
 });
 lm(49, {
   n: 'Esqueleto gigante', w: 184, h: 112, p: [[0, 44, 22], [40, 112, 48], [106, 144, 72], [140, 176, 96]],
