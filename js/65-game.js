@@ -343,7 +343,7 @@ function startWeight(i) {
   return isCity(i) ? weight : weight * .5;
 }
 function randomStart(pool) {
-  const eligible = pool.filter(i => !save.recentStarts.includes(i));
+  const eligible = pool.filter(i => !save.recentStarts.includes(i) && (isCity(i) || save.visited.length > 3)); // quien recién empieza sale siempre desde una ciudad
   if (!eligible.length) return pool[0];
   let ticket = rand() * eligible.reduce((sum, i) => sum + startWeight(i), 0);
   for (const i of eligible) {
@@ -369,7 +369,7 @@ function resetWorld() {
 }
 function startDemo(zz) { demo = true; resetWorld(); stage = 0; enterCity(zz, 0); portalX = 1e9; gen(); }
 function startRun() {
-  demo = false; runMods = {}; resetWorld(); score = money = stage = power = inv = elapsed = hitsRun = 0; life = maxLife(); suit = false; newBest = false; pickI = 0; notice = ''; noteT = 0; cleanRun = 0;
+  demo = false; runMods = {}; culpa = null; borraPend(); resetWorld(); score = money = stage = power = inv = elapsed = hitsRun = 0; life = maxLife(); suit = false; newBest = false; pickI = 0; notice = ''; noteT = 0; cleanRun = 0;
   if (chosen < 0 && (gmode === 'endless' || gmode === 'zen') && modeCity >= 0) chosen = modeCity; // «otra vez» repite la ciudad elegida
   beforeKeys = keyCount();
   if (gmode === 'rush' && !rushOpen()) gmode = 'tour'; // bloqueado hasta vencer a RUSH_NEED jefes distintos
@@ -518,25 +518,41 @@ function floatTxt(s, x, h, c = GOLD) { floats.push({ s, x, h, c, d: .9 }); }
 function fling(spr, x, h, vx, vy, spin = 9) { fx.push({ spr, x, h, vx, vy, d: 1.6, g: 520, rot: 0, spin }); }
 function sprColors(spr) { if (spr._cols) return spr._cols; const d = spr.getContext('2d').getImageData(0, 0, spr.width, spr.height).data, m = {}; for (let i = 0; i < d.length; i += 16) if (d[i + 3] > 200) { const k = hex(d[i], d[i + 1], d[i + 2]); m[k] = (m[k] || 0) + 1; } return spr._cols = Object.keys(m).sort((a, b) => m[b] - m[a]).slice(0, 4); }
 
-function damage(pit) {
+// lo último que lo golpeó: se dibuja en el GAME OVER («Te atrapó»). o = obstáculo; sin él, el jefe de turno o una caída
+let culpa = null;
+const GOLPE_T = .7, OVER_T = 2.8; // vuelo del gato y, después, el cartel de GAME OVER
+function damage(pit, o) {
   if (gmode === 'zen' && !demo) return false; // en zen nada lastima
   if (!pit && (inv > 0 || power > 0 || bless > 0 || boomT > 0)) return false;
   inv = 1.5; shake = .25; cleanRun = 0;
   if (suit && !pit) { suit = false; const lv = plv('pw-shield'); if (lv >= 2) bless = max(bless, 3); if (lv >= 3) { money += 10; score += 50; floatTxt('+10', dist, cat.y + 26, GOLD); for (let i = 0; i < 10; i++) fx.push({ coin: 1, x: dist, h: cat.y + 10, vx: rand() * 120 - 30, vy: 90 + rand() * 90, d: .7, g: 420 }); sfx('coin'); } say(lv >= 3 ? '¡EL ESCUDO TE SALVÓ! +10 MONEDAS' : '¡EL ESCUDO TE SALVÓ!'); sfx('armor'); burst(dist, cat.y + 10, ['#9fd8ff', '#fff']); return true; }
   clearChain();if(roofMode)routeClean=false;rumble(32);life--; burst(dist, cat.y + 10, '#ff5077'); sfx('hit');
-  if (life <= 0) { gameOver(); return true; }
+  if (life <= 0) { culpa = pit ? { pozo: 1 } : o ? { o } : boss ? { jefe: z } : null; if (culpa) culpa.pic = retrato(culpa); gameOver(); return true; }
   return true;
 }
 function gameOver() {
-  const bk = gmode === 'endless' ? 'bestEndless' : gmode === 'rush' ? 'bestRush' : 'best'; // cada modo guarda su propio récord
-  const run = { points: fl(score), earned: money, zone: z, animal: save.wear[0], skin: save.skins[save.wear[0]], time: fl(elapsed), date: Date.now(), record: fl(score) > (save[bk] || 0), mode: gmode };
-  newBest = run.record; if (newBest && bk === 'best') save.previous = save.best;
-  save.money += money; save.earned = (save.earned || 0) + money; save[bk] = max(save[bk] || 0, run.points); save.rich = max(save.rich, money); save.games++;
-  if (gmode === 'tour') { save.runs.unshift(run); save.runs.length = min(save.runs.length, 100); save.top = [...save.top, run].sort((a, b) => b.points - a.points).slice(0, 10); }
-  if (newBest && bk === 'best') save.bestDate = run.date;
+  const run = { points: fl(score), earned: money, zone: z, animal: save.wear[0], skin: save.skins[save.wear[0]], time: fl(elapsed), date: Date.now(), record: false, mode: gmode };
+  newBest = anotaPartida(run);
   // Al dejar de ejecutar tick, el temblor del golpe ya no se extinguiría.
-  shake = 0; finalCamera = viewX(); finalMap = null;
-  overT = 2.8; mode('over'); /* el jefe queda para la imagen final; lo borra resetWorld */ write(); sfx('over');
+  shake = hitStop = 0; finalCamera = viewX(); finalMap = null;
+  overT = OVER_T + (culpa ? GOLPE_T : 0); mode('over'); /* el jefe queda para la imagen final; lo borra resetWorld */ write(); setTimeout(() => { if (state === 'over') sfx('over'); }, culpa ? 450 : 0);
+}
+// suma una partida terminada al guardado: monedas, récord del modo e historial. Devuelve si fue récord
+function anotaPartida(run) {
+  const bk = run.mode === 'endless' ? 'bestEndless' : run.mode === 'rush' ? 'bestRush' : 'best'; // cada modo guarda su propio récord
+  run.record = run.points > (save[bk] || 0); if (run.record && bk === 'best') { save.previous = save.best; save.bestDate = run.date; }
+  save.money += run.earned; save.earned = (save.earned || 0) + run.earned; save[bk] = max(save[bk] || 0, run.points); save.rich = max(save.rich, run.earned); save.games++;
+  if (run.mode === 'tour') { save.runs.unshift(run); save.runs.length = min(save.runs.length, 100); save.top = [...save.top, run].sort((a, b) => b.points - a.points).slice(0, 10); }
+  borraPend(); return run.record;
+}
+// Si el celular cierra el juego con una partida abierta, no se pierde: queda anotada como pendiente y se cobra al volver a abrirlo (ver cobraPend).
+// Va en una clave aparte (michiRun1Pend) para que una pestaña vieja, al cerrarse, no pise el progreso hecho en otra.
+let pendVisto = ''; // lo último que se anotó: no se repite si la partida no avanzó
+function borraPend() { pendVisto = ''; try { localStorage.removeItem(saveKey + 'Pend'); } catch { } }
+function guardaPend() {
+  if (demo || gmode === 'zen' || !['run', 'pause', 'pick'].includes(state) || (!money && fl(score) < 1)) return;
+  const v = fl(score) + '|' + money; if (v === pendVisto) return; pendVisto = v;
+  const p = { points: fl(score), earned: money, zone: z, animal: save.wear[0], skin: save.skins[save.wear[0]], time: fl(elapsed), date: Date.now(), mode: gmode }; try { localStorage[saveKey + 'Pend'] = JSON.stringify(p); } catch { }
 }
 function defeat(o, how) {
   const d = o.d, k = d.k, spr = curSpr(o), sx = o.x + (o.ox || 0), sh = o.h + (o.oy || 0);
@@ -679,7 +695,7 @@ function tick(dt) {
       if (c.on && c.on.o === o) continue;
       if (d.bounce) { c.vy = d.bv || 300; c.gr = false; c.on = null; c.jumps = 1; c.manualJump = false; c.held = true; sfx('boing'); floatTxt(d.bt || '¡BOING!', dist, c.y + 26, '#fff'); if (d.bt) { o.gone = true; fx.push({ frames: frames(d), x: o.x, h: o.h + 4, vx: 120, vy: 150, d: 1.4, g: 420 }); } continue; }
       if (power > 0) { if (!defeat(o, 'kick')) { } continue; }
-      if (damage()) { if (state !== 'run') return; if (d.k && !d.solid) { o.gone = true; burst(o.x, o.h + 6, sprColors(curSpr(o)), 8); } }
+      if (damage(false, o)) { if (state !== 'run') return; if (d.k && !d.solid) { o.gone = true; burst(o.x, o.h + 6, sprColors(curSpr(o)), 8); } }
     }
   }
   objs = objs.filter(o => !o.gone && o.x - viewX() > -CX - 120);
@@ -1055,7 +1071,7 @@ function render(dt) {
   }
   // Congelar sólo el escenario. El título y la mascota tienen su propia animación.
   if (!finalMap) {
-    drawScene(0);
+    noCat = !!culpa; drawScene(0); noCat = false; // con vuelo, el gato se dibuja aparte
     finalMap = mk(W,H);
     finalMap.getContext('2d').drawImage(C,0,0);
   }
@@ -1192,13 +1208,32 @@ function drawIntro(y0) {
   g.globalAlpha = o;
 }
 // pantalla de fin de partida
+// dibujo suelto de quien lo golpeó, recortado a su tamaño; null si fue una caída
+function retrato(q) {
+  if (q.pozo) return null; if (q.jefe != null) return bossFrames(q.jefe)[0];
+  const o = q.o, og = g, N = 200, c = mk(N, N), x = o.x + (o.ox || 0); g = c.getContext('2d');
+  try { drawObj({ ...o, st: o.d.b === 'pp' ? o.st : 0, al: null, em: 0 }, x - 90, 160 - GY + o.h + (o.oy || 0) - EY(x)); } catch { } finally { g = og; }
+  const d = c.getContext('2d').getImageData(0, 0, N, N).data; let x0 = N, x1 = -1, y0 = N, y1 = -1;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (d[(j * N + i) * 4 + 3] > 40) { x0 = min(x0, i); x1 = max(x1, i); y0 = min(y0, j); y1 = max(y1, j); }
+  if (x1 < x0) return null; const r = mk(x1 - x0 + 1, y1 - y0 + 1); r.getContext('2d').drawImage(c, -x0, -y0); return r;
+}
+// el golpe final: un instante quieto y el gato sale volando hacia atrás
+function drawGolpe() {
+  const k = GOLPE_T - (overT - OVER_T), q = max(0, k - .12), camX = finalCamera - CX, cy = rd(camY) + EY(dist), s = petSprite(wearNow(), 'hurt', 0);
+  const x = dist - camX - (culpa.pozo ? 0 : face * 95 * q), y = GY - max(cat.y, culpa.pozo ? -6 : 0) + cy - 210 * q + 520 * q * q;
+  if (k < .12 && !culpa.pozo) { const f = dist - camX + face * 7; for (const [a, b] of [[0, -11], [8, -8], [11, 0], [8, 8], [0, 11], [-8, 8], [-11, 0], [-8, -8]]) L(f + a * .5, y - 7 + b * .5, f + a, y - 7 + b, a && b ? '#ffe94d' : '#fff', 2); }
+  g.save(); g.translate(rd(x), rd(y) - 7); g.rotate(-face * fl(q / .11) * PI / 2); g.drawImage(s, -s.ax, 7 - s.ay); g.restore();
+}
 function drawOver() {
-  const u = min(1, (2.8 - overT) / .5), title = 'GAME OVER', sc = tw(title) * 4 < W - 16 ? 4 : tw(title) * 3 < W - 10 ? 3 : 2, y0 = fl(GY * .14);
+  if (overT > OVER_T) return drawGolpe();
+  const u = min(1, (OVER_T - overT) / .5), title = 'GAME OVER', sc = tw(title) * 4 < W - 16 ? 4 : tw(title) * 3 < W - 10 ? 3 : 2, y0 = fl(GY * .14);
   R(0, 0, W, H, '#140a26' + ['20', '50', '80', 'a8', 'c8'][min(4, fl(u * 4))]);
   if (overT <= 0) return; // El resumen y sus botones ya tienen su propio título.
   let x = fl((W - tw(title, sc)) / 2); for (let i = 0; i < title.length; i++) x = txo(title[i], x, y0 + rd(sin(t * 4 + i * .7) * 2) - rd((1 - u) * 40), i < 4 ? '#ff5a7a' : '#ffd24a', INK, sc, 0, sc > 2 ? 2 : 1);
-  const s2 = petSprite(wearNow(), 'hurt', 0), cy = y0 + 5 * sc + 46; g.drawImage(s2, fl(W / 2) - s2.ax * 2, cy - s2.ay * 2, s2.width * 2, s2.height * 2);
-  for (let i = 0; i < 3; i++) txo('✦', W / 2 - 14 + i * 12 + rd(cos(t * 3 + i * 2) * 3), cy - 40 + rd(sin(t * 3 + i * 2) * 2), '#ffe94d', INK);
+  const pic = culpa && culpa.pic, aviso = culpa ? culpaTxt().toUpperCase() : '', s2 = petSprite(wearNow(), 'hurt', 0), cy = y0 + 5 * sc + (aviso ? 58 : 46), gx = fl(W / 2) - (pic ? 32 : 0); g.drawImage(s2, gx - s2.ax * 2, cy - s2.ay * 2, s2.width * 2, s2.height * 2);
+  if (pic) { const e = pic.width <= 26 && pic.height <= 20 ? 2 : 1, w = pic.width * e, h = pic.height * e; g.drawImage(pic, fl(W / 2) + 32 - fl(min(w, 60) / 2), cy - h, w, h); }
+  if (aviso) txo(aviso, W / 2, y0 + 5 * sc + 9, CREAM, INK, 1, .5);
+  for (let i = 0; i < 3; i++) txo('✦', gx - 14 + i * 12 + rd(cos(t * 3 + i * 2) * 3), cy - 40 + rd(sin(t * 3 + i * 2) * 2), '#ffe94d', INK);
   txo(fl(score) + ' PUNTOS', W / 2, cy + 8, CREAM, INK, 2, .5); txo(money + ' MONEDAS · ' + (gmode === 'rush' ? stage + (stage === 1 ? ' JEFE' : ' JEFES') : gmode === 'endless' ? fl(elapsed) + ' SEGUNDOS' : (stage + 1) + (stage ? ' CIUDADES' : ' CIUDAD')), W / 2, cy + 24, GOLD, INK, 1, .5);
   if (newBest && fl(t * 3) % 2) txo('✦ NUEVO RÉCORD ✦', W / 2, cy + 36, '#7dff8a', INK, 1, .5);
 }

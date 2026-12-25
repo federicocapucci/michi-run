@@ -153,10 +153,13 @@ function resultFact(i){
   return save.lastFact;
 }
 let prizeIds=[],rewardUpdate=0;
+const culpaTxt=()=>culpa&&culpa.pozo?words280('¡Qué caída!','What a fall!','Que tombo!'):words280('¡Te atrapó!','Gotcha!','Te pegou!');
 function resultPanel(){
   const info=$('info'),card=atlasEl('div','','fact288'),title=atlasEl('strong','');
   title.append(isCity(z)?travelFlag(z,.75):'✦',words280(' ¿Sabías que…?',' Did you know?',' Você sabia?'));
-  card.append(title,atlasEl('span',resultFact(z)));info.append(card);
+  card.append(title,atlasEl('span',resultFact(z)));
+  if(culpa){const c=atlasEl('div','','atrapo');c.append(culpaTxt());if(culpa.pic)c.append(bigCanvas(culpa.pic,culpa.pic.height<=20?2:1));info.append(c)} // quién lo atrapó
+  info.append(card);
   prizeIds=[...new Set(quizBank().map(c=>c.id))];
   rewardUpdate=0;refreshPrize();
 }

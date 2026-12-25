@@ -39,7 +39,7 @@ function normalizeSave(o) {
       clean.visited.filter(i => i < 24).length >= 6, clean.rich >= 6, clean.games >= 10, clean.watches >= 3];
     old.forEach((earned, j) => { if (earned) clean.legacySecrets.push(24+j); });
   }
-  clean.legacySecrets = [...new Set(clean.legacySecrets.concat(clean.visited.filter(i => SECRETS.includes(i))))];
+  clean.legacySecrets = [...new Set(clean.legacySecrets.concat(clean.visited.filter(i => SECRETS.includes(i) && i !== NAVIDAD)))];
   while (clean.skins.length < NAMES[0].length) clean.skins.push(0);
   clean.wear = Array.from({length: 5}, (_, i) => {
     const n = clean.wear[i]; return Number.isInteger(n) && n >= 0 && n < NAMES[i].length ? n : fresh().wear[i];
@@ -91,11 +91,15 @@ function normalizeSave(o) {
   clean.daily = D && typeof D === 'object' && typeof D.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(D.day) && Array.isArray(D.tasks) && D.tasks.length === 3 && D.tasks.every(q => q && typeof q === 'object' && Number.isInteger(q.i) && q.i >= 0)
     ? { day: D.day, streak: fl(num(D.streak, 9999)), all: !!D.all, tasks: D.tasks.map(q => ({ i: q.i, goal: fl(num(q.goal)), base: fl(num(q.base)), best: fl(num(q.best)), done: !!q.done })) } : null;
   if (!clean.earned && !removedLevel) clean.earned = clean.money || 0;
+  const P = oneRun(o.pend); if (P && P.mode !== 'zen' && (P.points || P.earned)) clean.pend = P; else delete clean.pend; // partida que quedó abierta
   return clean;
 }
-try { save = normalizeSave(JSON.parse(localStorage.michiRun1 || '{}')); } catch { local = false; }
-if (save.wear[0] === CHUPA && !available(MANSION)) save.wear[0] = 0;
-function write() { try { localStorage.michiRun1 = JSON.stringify(save); } catch { local = false; } }
+// Hasta 3 perfiles por dispositivo (99-perfiles.js): michiRun1 es el de siempre; michiRun2 y michiRun3, los otros. michiPerfiles guarda nombres, avatares y cuál está en uso.
+let saveKey = 'michiRun1';
+try { const q = JSON.parse(localStorage.michiPerfiles || 'null'); if (q && [1, 2, 3].includes(q.act)) saveKey = 'michiRun' + q.act; } catch { }
+function leeSave(key) { const s = normalizeSave(JSON.parse(localStorage[key] || '{}')), v = save; save = s; /* available() mira save */ if (s.wear[0] === CHUPA && !available(MANSION)) s.wear[0] = 0; save = v; return s; }
+try { save = leeSave(saveKey); } catch { local = false; }
+function write() { try { localStorage[saveKey] = JSON.stringify(save); local = true; } catch { local = false; } }
 
 /* ---- sonido ---- */
 let audio = null, band = null;
@@ -198,6 +202,7 @@ function mode(s) {
   $('cover').hidden = s !== 'cover'; $('top').hidden = s === 'cover' || (s === 'over' && overT > 0); $('backCover').hidden = s !== 'home' && !(s === 'over' && overT <= 0) && !(s === 'pause' && gmode === 'zen'); /* en el game over aparece recién con el resto del menú (ver frame) */
   $('controls').hidden = !run || gmode === 'zen'; /* en el paseo no hay botones */ $('pause').hidden = !run; $('record').hidden = $('cash').hidden = $('sound').hidden = $('music').hidden = $('optsBtn').hidden = run;
   if (s === 'pause') $('record').hidden = $('cash').hidden = true; // en pausa tapaban los corazones y las monedas de la partida
+  $('perfilBtn').hidden = s !== 'home' && !(s === 'over' && overT <= 0); if (run) $('aviso').hidden = true;
   $('full').hidden = run || !document.fullscreenEnabled;
   $('main').classList.toggle('results',s === 'over');
   $('main').hidden = run || s === 'cover' || (s === 'over' && overT > 0); $('info').hidden = s === 'home' || s === 'cover'; $('menuRow').hidden = s === 'pause';
@@ -629,13 +634,17 @@ function bookCities({query='',region=''}={}) {
 function bookBosses() { collectionGrid(true); }
 function bookSecrets() {
   bookTabs(3); $('bookName').textContent = 'Mundos secretos · ' + keyCount() + ' / ' + SECRETS.length;
+  $('stamps').append(atlasEl('section', words280('Cada mundo se abre solo cuando llegás a su meta. Las barras muestran cuánto te falta.', 'Each world opens by itself when you reach its goal. The bars show how close you are.', 'Cada mundo se abre sozinho quando você chega à meta. As barras mostram quanto falta.'), 'albumHint'));
   MYSTERY.forEach(([hint, target, get], j) => {
     const i = SECRETS[j], b = document.createElement('button'), ready = available(i); b.className = 'secretCard'; b.disabled = !ready;
     const pic = ready ? cityThumb(i, true) : bigCanvas(draw(88, 50, () => { R(0, 0, 88, 50, '#3b2a5e'); txt('?', 44, 13, CREAM, 5, .5); P(20, 12, GOLD); P(70, 34, CREAM); P(60, 10, GOLD); }), 1);
     pic.style.width = '96px'; pic.style.height = 'auto';
     const tx = document.createElement('span'); tx.textContent = ready ? TH[i].name : 'Secreto ' + (j + 1);
-    const sub = document.createElement('small'); sub.textContent = ready ? '▶ Jugar' : hint + ' · ' + min(get(), target) + '/' + target;
-    b.append(pic, tx, sub); b.onclick = () => { if (!available(i)) return; chosen = i; $('passportBook').hidden = true; play(); };
+    const sub = document.createElement('small'); const fiesta = i === NAVIDAD && get() < target; // Navidad también se abre por fecha
+    sub.textContent = ready ? '▶ Jugar' : hint + ' · ' + min(get(), target) + '/' + target;
+    b.append(pic, tx, sub);
+    if (fiesta && !ganado(i)) b.append(atlasEl('small', ready ? words280('🎄 Abierto por las fiestas, hasta el 6 de enero. Con 25 souvenirs queda para siempre.', '🎄 Open for the holidays, until January 6. With 25 souvenirs it stays open forever.', '🎄 Aberto pelas festas, até 6 de janeiro. Com 25 souvenirs fica para sempre.') : words280('🎄 También se abre del 15 de diciembre al 6 de enero.', '🎄 It also opens from December 15 to January 6.', '🎄 Também abre de 15 de dezembro a 6 de janeiro.'), 'fiesta'));
+    if (!ready) { const bar = document.createElement('i'); bar.style.setProperty('--p', min(100, get() / target * 100) + '%'); b.append(bar); } b.onclick = () => { if (!available(i)) return; chosen = i; $('passportBook').hidden = true; play(); };
     $('stamps').append(b);
     if(ready && visitTotal(i)) secretNotes(i);
   });
@@ -734,6 +743,7 @@ function bookSouv() { collectionGrid(false); }
 let swipe = null;
 /* ---- idioma de la interfaz: cada texto que aparece en la página se traduce al vuelo ---- */
 function trNode(n) {
+  if ((n.nodeType === 3 ? n.parentElement : n)?.closest?.('[translate="no"]')) return; // nombres de los perfiles
   if (n.nodeType === 3) { if (n.__out === n.nodeValue && n.__lang === LANG) return; if (n.__out !== n.nodeValue) n.__es = n.nodeValue; const out = tr(n.__es); n.__out = out; n.__lang = LANG; if (out !== n.nodeValue) n.nodeValue = out; }
   else if (n.nodeType === 1 && n.tagName !== 'SCRIPT' && n.tagName !== 'STYLE') { trAttr(n); for (const c of n.childNodes) trNode(c); }
 }
@@ -745,7 +755,7 @@ function trAttr(n) {
     const es = q && q.out === v ? q.es : v, out = tr(es); o[a] = { es, out, lang: LANG }; if (out !== v) n.setAttribute(a, out);
   }
 }
-function applyLang(l) { setLang(l); save.lang = LANG; document.documentElement.lang = LANG; trNode(document.body); }
+function applyLang(l) { setLang(l); save.lang = LANG; document.documentElement.lang = LANG; trNode(document.body); pintaPerfil(); }
 function optLabels() { graphicsLabels(); $('optSound').textContent = save.mute ? '🔇 Sonido: no' : '🔊 Sonido: sí'; $('optMusic').textContent = save.musicOff ? '♪ Música: no' : '♪ Música: sí'; for (const b of $('optLang').children) b.className = b.dataset.l === LANG ? 'gold' : ''; }
 
 /* ---- modos de juego ---- */
@@ -847,7 +857,7 @@ function bindUI() {
     if(gmode !== 'zen'){
       save.money += money; save.earned += money; save.rich = max(save.rich, money);
     }
-    checkAch();write();
+    borraPend();cleanRun=0;checkAch();write();
     score = money = overT = introT = 0;
     swipe = null; inL = inR = tL = tR = 0;
     chosen = modeCity = -1; forceCity = false; gmode = 'tour';
@@ -857,7 +867,7 @@ function bindUI() {
   $('marks').onclick = $('bestList').onclick = () => stats(true); $('recent').onclick = () => stats(false);
   $('closeScores').onclick = () => $('scores').hidden = true;
   $('wipe').onclick = () => { $('options').hidden = true; $('verify').hidden = false; $('cancel').focus(); }; /* el reinicio vive en Opciones */ $('cancel').onclick = () => $('verify').hidden = true;
-  $('clearAll').onclick = () => { if ($('verify').hidden) return; save = Object.assign(fresh(), { lang: save.lang, mute: save.mute, musicOff: save.musicOff, graphics: save.graphics, rumble: save.rumble, zenStay: save.zenStay, noGuia: save.noGuia }); write(); /* se borra el progreso, no los ajustes */ soundLabel(); musicLabel(); $('scores').hidden = $('verify').hidden = true; score = money = 0; goCover(); mode('home'); };
+  $('clearAll').onclick = () => { if ($('verify').hidden) return; save = Object.assign(fresh(), { lang: save.lang, mute: save.mute, musicOff: save.musicOff, graphics: save.graphics, rumble: save.rumble, zenStay: save.zenStay, noGuia: save.noGuia }); borraPend(); cleanRun = 0; write(); /* se borra el progreso, no los ajustes */ soundLabel(); musicLabel(); $('scores').hidden = $('verify').hidden = true; score = money = 0; goCover(); mode('home'); };
   $('tapSir').onclick = tapSir;
   $('tapBell').onclick = ringBell;
   $('shop').onclick = () => openShop(state==='over'); $('closeShop').onclick = closeShop; $('shopOut').onclick = closeShop;
@@ -914,11 +924,16 @@ function bindUI() {
     if (swipe.jump && (cat.manualJump || cat.queue>0)) releaseJump();
     swipe = null;
   };
-  document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'run') mode('pause'); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (state === 'run') mode('pause'); guardaPend(); if (audio) audio.suspend().catch(() => { }); } // oculto no suena nada, tampoco en el menú
+    else if (audio) { audio.resume().catch(() => { }); musicSync(); }
+  });
+  addEventListener('pagehide', guardaPend);
   onkeydown = e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return; // los atajos del navegador no son del juego
     if ($('quitDialog').open || (e.target === $('quitRun') && ['Enter',' '].includes(e.key))) return;
     if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return; /* escribiendo el código de progreso */
+    if (!$('perfiles').hidden) { if (e.key === 'Escape') $('closePerfiles').click(); return; }
     if (!$('daily').hidden || !$('codeSheet').hidden) { if (e.key === 'Escape') { $('daily').hidden = $('codeSheet').hidden = true; } return; }
     if (e.repeat) return; const k = e.key;
     cheatBuf = (cheatBuf + k.toLowerCase()).slice(-4); if (cheatBuf === 'miau') { cheatBuf = ''; openCheats(); return; }
@@ -962,14 +977,14 @@ function frame(now) {
   samplePerformance(dt);
   if(state==='run'&&hitStop>0){hitStop-=dt;requestAnimationFrame(frame);return}
   if (state !== 'pause') t += dt;
-  if (state === 'over' && overT > 0) { overT -= dt; if (overT <= 0) { overT = 0; if (apuroResumen) { apuroResumen = false; resultsUnlockAt = performance.now() + 1000; } $('main').hidden = $('backCover').hidden = $('top').hidden = false; } }
+  if (state === 'over' && overT > 0) { overT -= dt; if (overT <= 0) { overT = 0; if (apuroResumen) { apuroResumen = false; resultsUnlockAt = performance.now() + 1000; } $('main').hidden = $('backCover').hidden = $('top').hidden = $('perfilBtn').hidden = false; } }
   if(state==='over' && !overT && $('passportBook').hidden)refreshPrize();
   if (state === 'run' || ((state === 'cover' || state === 'home') && demo)) { const steps = max(1, ce(dt * 120)); for (let i = 0; i < steps && (state === 'run' || demo); i++) tick(dt / steps); }
   render(dt);
   requestAnimationFrame(frame);
 }
 function boot() {
-  resize(); bindUI(); setupGraphics(); soundLabel(); musicLabel(); goCover();
+  resize(); bindUI(); setupGraphics(); soundLabel(); musicLabel(); iniciaPerfiles(); goCover(); cobraPend();
   if (!document.fullscreenEnabled) $('full').hidden = true;
   requestAnimationFrame(frame);
 }

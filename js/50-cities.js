@@ -502,6 +502,9 @@ const MYSTERY = [
 const SECRETS = [24, 25, 26, 27, 28, 29, 30, 48, 49]; // mundos ocultos, en el mismo orden que MYSTERY
 const isCity = i => !SECRETS.includes(i);
 const cityIds = () => TH.map((t, i) => i).filter(isCity);
-function available(i) { const m = MYSTERY[SECRETS.indexOf(i)]; return isCity(i) || save.legacySecrets.includes(i) || save.visited.includes(i) || (!!m && m[2]() >= m[1]); }
-function keyCount() { return SECRETS.filter(available).length; }
+const NAVIDAD = 30, esNavidad = (d = new Date()) => d.getMonth() === 11 ? d.getDate() >= 15 : d.getMonth() === 0 && d.getDate() <= 6; // del 15 de diciembre al 6 de enero está abierto para todos; después, solo para quien llegó a la meta
+// ganado = abierto por mérito propio. La visita a Navidad en las fiestas no cuenta: si no, quedaría abierto para siempre
+function ganado(i) { const m = MYSTERY[SECRETS.indexOf(i)]; return isCity(i) || save.legacySecrets.includes(i) || (i !== NAVIDAD && save.visited.includes(i)) || (!!m && m[2]() >= m[1]); }
+function available(i) { return ganado(i) || (i === NAVIDAD && esNavidad()); }
+function keyCount() { return SECRETS.filter(ganado).length; }
 const souvSpr = i => cache('souv' + i, () => S(11, 12, TH[i].souv[1]));
