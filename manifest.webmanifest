@@ -1,0 +1,18 @@
+{
+  "name": "Michi Run",
+  "short_name": "Michi Run",
+  "description": "Corré por las calles de 41 ciudades y 9 mundos secretos, y coleccioná mascotas y souvenirs.",
+  "lang": "es-AR",
+  "id": "./",
+  "scope": "./",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#261637",
+  "theme_color": "#261637",
+  "categories": ["games"],
+  "icons": [
+    {"src": "michi-leap-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "michi-leap-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "michi-leap-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

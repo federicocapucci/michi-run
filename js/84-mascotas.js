@@ -1,0 +1,226 @@
+'use strict';
+/* ============ Habilidades de las mascotas, cartas de mejora al cruzar un portal y comodidades ============
+   PERKS[i].m suma a las cuentas del motor (ver mod() en 65-game.js): life corazones · jump salto · magnet radio del imán · luck chance de moneda
+   extra · items mejoras más seguido · slide deslizada más larga · kick alcance de la patada · score puntos · air doble salto cada 6 s. */
+const PERKS = [
+  { es: 'Equilibrado: 10% más puntos al correr y pegar.', en: 'Balanced: 10% more points for running and hitting.', pt: 'Equilibrado: 10% mais pontos ao correr e bater.', m: { score: .1 } },
+  { es: 'Salta más alto.', en: 'Jumps higher.', pt: 'Pula mais alto.', m: { jump: .1 } },
+  { es: 'Olfato: atrae monedas de lejos.', en: 'Keen nose: attracts coins from afar.', pt: 'Faro: atrai moedas de longe.', m: { magnet: 26 } },
+  { es: 'Ahorrador: 1 de cada 4 monedas vale una más.', en: 'Saver: 1 in 4 coins is worth one more.', pt: 'Poupador: 1 em cada 4 moedas vale uma a mais.', m: { luck: .25 } },
+  { es: 'Doble salto cada 6 segundos.', en: 'Double jump every 6 seconds.', pt: 'Pulo duplo a cada 6 segundos.', m: { air: 1 } },
+  { es: 'Un corazón extra.', en: 'One extra heart.', pt: 'Um coração extra.', m: { life: 1 } },
+  { es: 'Encuentra mejoras un 35% más seguido.', en: 'Finds power-ups 35% more often.', pt: 'Encontra melhorias 35% mais vezes.', m: { items: .35 } },
+  { es: 'Rugido: cada 10 segundos, la patada espanta a todos.', en: 'Roar: every 10 seconds, a kick scares everyone.', pt: 'Rugido: a cada 10 segundos, o chute espanta todos.', m: { roar: 1 } },
+  { es: 'Vampiro: recupera un corazón cada 8 enemigos.', en: 'Vampire: heals a heart every 8 enemies.', pt: 'Vampiro: recupera um coração a cada 8 inimigos.', m: { vamp: 8 } },
+  { es: 'Caparazón: empieza con escudo y lo recupera cada 3 ciudades.', en: 'Shell: starts with a shield, renewed every 3 cities.', pt: 'Casco: começa com escudo, renovado a cada 3 cidades.', m: { shell: 1 } },
+  { es: 'Desliza el doble de tiempo.', en: 'Slides twice as long.', pt: 'Desliza pelo dobro do tempo.', m: { slide: 1 } },
+  { es: 'Se regenera: un corazón cada 45 segundos.', en: 'Regenerates a heart every 45 seconds.', pt: 'Regenera um coração a cada 45 segundos.', m: { regen: 45 } }
+];
+const perkText = i => { const p = PERKS[i]; return p ? words280(p.es, p.en, p.pt) : ''; };
+
+{
+  const tr3 = (es, en, pt) => { I18N.en[es] = en; I18N.pt[es] = pt; };
+  tr3('Tortuguita', 'Little turtle', 'Tartaruguinha'); tr3('Pingüino', 'Penguin', 'Pinguim'); tr3('Ajolote', 'Axolotl', 'Axolote');
+  for (const [es, en, pt] of [['Verde', 'Green', 'Verde'], ['Marina', 'Sea turtle', 'Marinha'], ['Terrestre', 'Tortoise', 'Terrestre'], ['Rubí', 'Ruby', 'Rubi'], ['Real', 'Royal', 'Real'], ['Emperador', 'Emperor', 'Imperador'], ['Azul', 'Blue', 'Azul'], ['Penacho', 'Crested', 'Penacho'], ['Chocolate', 'Chocolate', 'Chocolate'], ['Gris', 'Gray', 'Cinza'], ['Silvestre', 'Wild', 'Selvagem'], ['Dorado', 'Golden', 'Dourado'], ['Rosa', 'Pink', 'Rosa'], ['Melanoide', 'Melanoid', 'Melanoide']]) if (!I18N.en[es]) tr3(es, en, pt);
+
+  /* ---- dibujos de las cartas que no existían ---- */
+  ITEMS.garra = () => S(13, 12, () => { for (const x of [1, 5, 9]) { L(x + 3, 0, x, 11, '#ffffff', 2); L(x + 4, 1, x + 1, 11, '#ff5a7a'); } });
+  ITEMS.colmillo = () => S(13, 11, () => { EB(0, 0, 13, 8, '#8a2a5a'); R(1, 3, 11, 2, '#2b1430'); PG([[2, 4], [5, 4], [3.5, 11]], '#fff'); PG([[8, 4], [11, 4], [9.5, 11]], '#fff'); });
+  ITEMS.orbita = () => S(15, 13, () => { for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; P(7 + cos(a) * 7, 6 + sin(a) * 5, '#8a7ad0'); } EB(4, 3, 7, 7, '#fff3d9'); R(11, 0, 3, 3, '#ffe94d'); P(12, -1, '#ffe94d'); P(12, 3, '#ffe94d'); R(0, 9, 3, 3, '#ffe94d'); });
+  ITEMS.pelo = () => S(12, 12, () => { EB(0, 0, 12, 12, '#ffab52'); for (let i = 0; i < 4; i++) L(1 + i * 2, 2 + i, 6 + i, 10 - i, '#c86a2a'); L(2, 8, 9, 3, '#ffe0b0'); L(10, 10, 12, 12, '#ffab52'); });
+  for (const k of [0, 1]) ITEMS['pelito' + k] = () => S(6, 6, () => { EB(0, 0, 6, 6, '#ffab52'); if (k) { L(1, 1, 4, 4, '#c86a2a'); P(4, 1, '#ffe0b0'); } else { L(4, 1, 1, 4, '#c86a2a'); P(1, 1, '#ffe0b0'); } }); // la que se lanza: chiquita y girando
+  ITEMS.siete =() => S(13, 12, () => { EB(0, 3, 13, 9, '#fff3d9'); PG([[1, 5], [1, 0], [5, 4]], '#ffab52'); PG([[12, 5], [12, 0], [8, 4]], '#fff3d9'); txt('7', 5, 5, '#e8455a'); });
+
+  /* ---- cartas: duran toda la partida y se acumulan ---- */
+  const has = k => runMods[k] || 0, give = (k, v) => { runMods[k] = has(k) + v; };
+  const CARDS = [
+    { id: 'jump', ic: 'wings', max: 3, n: ['Patas con resorte', 'Springy paws', 'Patas com mola'], d: ['Saltás un 5% más fuerte.', 'Jump 5% stronger.', 'Pula 5% mais forte.'], f: () => give('jump', .05) },
+    { id: 'life', ic: 'hearts', max: 2, n: ['Corazón grande', 'Big heart', 'Coração grande'], d: ['+1 corazón, y viene lleno.', '+1 heart, already full.', '+1 coração, já cheio.'], f: () => { give('life', 1); life++; } },
+    { id: 'heal', ic: 'melon', max: 99, ok: () => life < maxLife(), n: ['Siesta', 'Cat nap', 'Soneca'], d: ['Recuperás todos los corazones.', 'Restore all hearts.', 'Recupera todos os corações.'], f: () => { life = maxLife(); } },
+    { id: 'magnet', ic: 'magnet', max: 3, n: ['Bigotes imantados', 'Magnetic whiskers', 'Bigodes magnéticos'], d: ['Atraés monedas desde más lejos.', 'Attract coins from farther away.', 'Atrai moedas de mais longe.'], f: () => give('magnet', 14) },
+    { id: 'luck', ic: 'ruby', max: 3, n: ['Moneda de la suerte', 'Lucky coin', 'Moeda da sorte'], d: ['15% de chance de moneda extra.', '15% chance of an extra coin.', '15% de chance de moeda extra.'], f: () => give('luck', .15) },
+    { id: 'score', ic: 'star', max: 4, n: ['Fama mundial', 'World fame', 'Fama mundial'], d: ['20% más puntos por correr y pegar.', '20% more points for running and hitting.', '20% mais pontos por correr e bater.'], f: () => give('score', .2) },
+    { id: 'kick', ic: 'garra', max: 2, n: ['Garra larga', 'Long claw', 'Garra longa'], d: ['La patada llega más lejos.', 'Your kick reaches farther.', 'O chute alcança mais longe.'], f: () => give('kick', 11) },
+    { id: 'suit', ic: 'armor', max: 99, ok: () => !suit, n: ['Escudo de viaje', 'Travel shield', 'Escudo de viagem'], d: ['Te protege del próximo golpe.', 'Blocks the next hit.', 'Protege do próximo golpe.'], f: () => { suit = true; } },
+    { id: 'vamp', ic: 'colmillo', max: 2, ok: () => (PERKS[save.wear[0]] || PERKS[0]).m.vamp == null, n: ['Colmillos', 'Fangs', 'Presas'], d: ['Un corazón cada 10 enemigos.', 'A heart every 10 enemies.', 'Um coração a cada 10 inimigos.'], f: () => { runMods.vamp = has('vamp') ? 5 : 10; } },
+    { id: 'orb', ic: 'orbita', max: 3, n: ['Estrella guardiana', 'Guardian star', 'Estrela guardiã'], d: ['Gira a tu alrededor y golpea enemigos.', 'Orbits you and hits enemies.', 'Gira ao seu redor e atinge inimigos.'], f: () => { give('orb', 1); orbCd.push(0); } },
+    { id: 'hair', ic: 'pelo', max: 3, n: ['Bola de pelo', 'Hairball', 'Bola de pelo'], d: ['Se lanza sola hacia adelante.', 'Fires forward by itself.', 'É lançada sozinha para a frente.'], f: () => { give('hair', 1); hairT = 1; } },
+    { id: 'slide', ic: 'wings', max: 1, n: ['Panza encerada', 'Waxed belly', 'Barriga encerada'], d: ['Deslizás un 40% más.', 'Slide 40% longer.', 'Desliza 40% mais.'], f: () => give('slide', .4) },
+    { id: 'seven', ic: 'siete', max: 1, n: ['Siete vidas', 'Nine lives', 'Sete vidas'], d: ['Si perdés, revivís una vez.', 'If you lose, revive once.', 'Se perder, revive uma vez.'], f: () => give('seven', 1) }
+  ];
+  // qué cambia al subir de nivel (n = nivel que ya tenés): se ve en la carta desde el nivel 2
+  const pct = (p, es, en, pt) => n => ['+' + p * n + '% → +' + p * (n + 1) + '% ' + es, '+' + p * n + '% → +' + p * (n + 1) + '% ' + en, '+' + p * n + '% → +' + p * (n + 1) + '% ' + pt], reach = n => ['Alcance extra: ×' + n + ' → ×' + (n + 1), 'Extra reach: ×' + n + ' → ×' + (n + 1), 'Alcance extra: ×' + n + ' → ×' + (n + 1)], HAIR = [0, 6, 4.2, 2.8], num = (v, es) => es ? String(v).replace('.', ',') : String(v);
+  const UP = {
+    jump: pct(5, 'de salto', 'jump', 'de pulo'), luck: pct(15, 'de chance', 'chance', 'de chance'), score: pct(20, 'de puntos', 'points', 'de pontos'), magnet: reach, kick: reach,
+    life: n => ['+' + n + ' → +' + (n + 1) + ' corazones', '+' + n + ' → +' + (n + 1) + ' hearts', '+' + n + ' → +' + (n + 1) + ' corações'],
+    vamp: () => ['Cada 10 → 5 enemigos', 'Every 10 → 5 enemies', 'A cada 10 → 5 inimigos'],
+    orb: n => [n + ' → ' + (n + 1) + ' estrellas', n + ' → ' + (n + 1) + ' stars', n + ' → ' + (n + 1) + ' estrelas'],
+    hair: n => ['Una cada ' + num(HAIR[n], 1) + ' s → ' + num(HAIR[n + 1], 1) + ' s', 'One every ' + HAIR[n] + ' s → ' + HAIR[n + 1] + ' s', 'Uma a cada ' + num(HAIR[n], 1) + ' s → ' + num(HAIR[n + 1], 1) + ' s']
+  };
+  // familia de cada carta: color y nombre de la cinta de arriba
+  const KIND = { fight: ['#ff7a96', 'Ataque', 'Attack', 'Ataque'], guard: ['#6fe0a0', 'Defensa', 'Defense', 'Defesa'], move: ['#6fd0ff', 'Movimiento', 'Movement', 'Movimento'], loot: ['#ffc94a', 'Botín', 'Loot', 'Tesouro'] };
+  const KIND_OF = { jump: 'move', slide: 'move', life: 'guard', heal: 'guard', suit: 'guard', vamp: 'guard', seven: 'guard', magnet: 'loot', luck: 'loot', score: 'loot', kick: 'fight', orb: 'fight', hair: 'fight' };
+  let picks = {}, offerT = 0, orbCd = [], hairT = 0, koN = 0, regenT = 0, roarCd = 0, resumeT = 0, openAt = 0, shown = [], sel = 0, endlessStage = 0, seenPicks = [], due = false;
+
+  /* ---- pantalla de elección ---- */
+  const css = document.createElement('style'); css.textContent = `
+#cards{z-index:7;background:#150b28c9}#cards article{width:min(96vw,640px);display:grid;gap:12px;text-align:center;background:none;border:0;box-shadow:none;overflow:visible}
+#cards h2{margin:0;font-size:clamp(19px,4.6vw,27px);color:#ffe07b;text-shadow:0 3px #2b1838}
+#cardRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#cardRow button{--c:#ffbb36;--k:5px;position:relative;display:grid;grid-template-rows:auto auto auto 1fr auto;justify-items:center;align-content:start;gap:8px;padding:0 9px 13px;min-height:218px;white-space:normal;border:0;border-radius:0;box-shadow:none;color:#fff5db;
+ background:linear-gradient(var(--c),var(--c)) top/100% 25px no-repeat,#2f1b4d;
+ clip-path:polygon(0 var(--k),var(--k) var(--k),var(--k) 0,calc(100% - var(--k)) 0,calc(100% - var(--k)) var(--k),100% var(--k),100% calc(100% - var(--k)),calc(100% - var(--k)) calc(100% - var(--k)),calc(100% - var(--k)) 100%,var(--k) 100%,var(--k) calc(100% - var(--k)),0 calc(100% - var(--k)));
+ animation:cardIn .26s backwards;transition:transform .1s}
+#cardRow button::after{content:"";position:absolute;inset:0;pointer-events:none;border:3px solid var(--c);opacity:.55}
+#cardRow button:nth-child(2){animation-delay:.06s}#cardRow button:nth-child(3){animation-delay:.12s}
+#cardRow button.on{transform:translateY(-6px);background:linear-gradient(var(--c),var(--c)) top/100% 25px no-repeat,#4d2f78}
+#cardRow button.on::after{opacity:1;border-color:#fff4d8}
+#cardRow .kind{display:grid;place-items:center;height:25px}#cardRow .kind canvas{image-rendering:pixelated;max-width:100%}
+#cardRow .slot{display:grid;place-items:center;width:74px;height:66px;background:#1c1036;box-shadow:inset 0 3px #0d0620,inset 0 -2px #5a3f86}
+#cardRow b{font-size:clamp(13px,3.3vw,17px);line-height:1.15}
+#cardRow .desc{align-self:start;font-size:clamp(11.5px,2.9vw,14px);line-height:1.3;color:#ddd0f2}
+#cardRow .up{display:block;margin-top:5px;color:#7dffd0}
+#cardRow .lvl{display:grid;gap:4px;width:100%;max-width:132px;font-size:11px;color:#c9b8e6}
+#cardRow .powMeter i.next{background:var(--c);box-shadow:inset 0 2px #ffffff90;animation:cardNext .7s steps(2) infinite}
+@keyframes cardIn{from{transform:translateY(24px);opacity:0}}@keyframes cardNext{50%{opacity:.35}}
+@media(max-height:480px){#cardRow button{min-height:0;gap:5px;padding-bottom:9px}#cardRow .slot{width:56px;height:46px}#cardRow .slot canvas{width:auto!important;height:36px!important}}
+@media(max-width:430px){#cardRow{gap:6px}#cardRow button{padding-inline:6px}#cardRow .slot{width:64px;height:58px}}
+#items .perk{color:#9ff0d8!important;font-size:11px;line-height:1.2}
+.nextGoal{display:block;grid-column:1/-1;white-space:pre-line;margin-top:8px;padding:7px 10px;border-radius:10px;background:#1d1036;color:#9ff0d8;font:700 14px/1.35 system-ui}`;
+  document.head.append(css);
+  const box = document.createElement('div'); box.id = 'cards'; box.className = 'sheet'; box.hidden = true;
+  box.innerHTML = '<article role="dialog" aria-modal="true" aria-labelledby="cardsTitle"><h2 id="cardsTitle"></h2><div id="cardRow"></div></article>';
+  document.body.append(box);
+  const row = box.querySelector('#cardRow');
+  const mark = () => [...row.children].forEach((b, i) => b.classList.toggle('on', i === sel));
+  function openCards() {
+    const pool = CARDS.filter(c => (picks[c.id] || 0) < c.max && (!c.ok || c.ok())); shown = [];
+    while (shown.length < 3 && pool.length) shown.push(pool.splice(fl(rand() * pool.length), 1)[0]);
+    if (!shown.length) return;
+    row.replaceChildren(); sel = 0; openAt = performance.now(); state = 'pick'; cancelDown(); releaseJump(); inL = inR = tL = tR = 0;
+    $('controls').hidden = $('pause').hidden = true; box.querySelector('h2').textContent = words280('Elegí una mejora', 'Choose an upgrade', 'Escolha uma melhoria');
+    const li = LANG === 'en' ? 1 : LANG === 'pt' ? 2 : 0;
+    shown.forEach((c, i) => {
+      const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+      const b = el('button'), n = picks[c.id] || 0, [color, ...kind] = KIND[KIND_OF[c.id]], slot = el('span', 'slot'), lvl = el('span', 'lvl'); b.type = 'button'; b.style.setProperty('--c', color); slot.append(bigCanvas(itemSpr(c.ic), 4));
+      if (c.max < 9) { // barra de niveles, como en la tiendita: lo que ya tenés, y titilando lo que sumaría
+        const m = el('span', 'powMeter'); for (let q = 0; q < c.max; q++) m.append(el('i', q < n ? 'filled' : q === n ? 'next' : '')); lvl.append(m, words280('Nivel ' + (n + 1) + ' de ' + c.max, 'Level ' + (n + 1) + ' of ' + c.max, 'Nível ' + (n + 1) + ' de ' + c.max));
+      } else lvl.append(words280('Efecto inmediato', 'Instant effect', 'Efeito imediato'));
+      const desc = el('span', 'desc', c.d[li]); if (n && UP[c.id]) desc.append(el('span', 'up', UP[c.id](n)[li]));
+      const cinta = el('span', 'kind'), rotulo = kind[li].toUpperCase(); cinta.setAttribute('aria-label', rotulo); cinta.append(bigCanvas(draw(tw(rotulo), 9, () => txt(rotulo, 0, 3, '#2b1838')), 2)); // con las letras de píxeles del juego
+      b.append(cinta, slot, el('b', '', c.n[li]), desc, lvl);
+      b.onpointerenter = () => { sel = i; mark(); }; b.onclick = () => take(i); row.append(b);
+    });
+    mark(); box.hidden = false; sfx('star');
+  }
+  function take(i) {
+    const c = shown[i]; if (!c || box.hidden || performance.now() - openAt < 600) return; // medio segundo de gracia: no se elige sin querer por venir saltando
+    picks[c.id] = (picks[c.id] || 0) + 1; seenPicks.push(c); c.f(); box.hidden = true; state = 'run'; $('controls').hidden = $('pause').hidden = false;
+    resumeT = .9; inv = max(inv, 1.6); say('✦ ' + c.n[LANG === 'en' ? 1 : LANG === 'pt' ? 2 : 0].toUpperCase() + ' ✦', 2); sfx('buy');
+  }
+  document.addEventListener('keydown', e => {
+    if (!box.hidden) {
+      const k = e.key; e.stopImmediatePropagation(); if (e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); if (e.repeat) return;
+      if ('123'.includes(k)) take(+k - 1); else if (k === 'ArrowLeft' || k === 'a') { sel = (sel + shown.length - 1) % shown.length; mark(); } else if (k === 'ArrowRight' || k === 'd') { sel = (sel + 1) % shown.length; mark(); } else if (k === 'Enter' || k === ' ') take(sel);
+      return;
+    }
+    // R: empezar de nuevo desde la pausa o el final, sin pasar por el menú
+    if ((e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat && (state === 'pause' || (state === 'over' && overT <= 0)) && !document.querySelector('.sheet:not([hidden])') && !$('quitDialog').open && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { e.stopImmediatePropagation(); startRun(); mode('run'); sfx('ui'); }
+  }, true);
+
+  /* ---- arranque y cambio de ciudad ---- */
+  const run0 = startRun;
+  startRun = function () {
+    picks = {}; seenPicks = []; offerT = 0; orbCd = []; hairT = koN = regenT = roarCd = airCd = resumeT = 0; endlessStage = 0; due = false; box.hidden = true; run0();
+    if (mod('shell')) suit = true;
+  };
+  const next0 = nextCity;
+  nextCity = function () { next0(); if (demo || gmode === 'zen') return; if (mod('shell') && stage % 3 === 0) suit = true; if (!warping) offerT = .001; }; // las cartas salen en el momento de cruzar, antes de que el gato esté en plena carrera
+
+  /* ---- en cada cuadro ---- */
+  const step0 = step280;
+  step280 = function (dt) {
+    step0(dt); if (demo || gmode === 'zen') return;
+    airCd = max(0, airCd - dt); roarCd = max(0, roarCd - dt);
+    if (gmode === 'endless' && stage >= endlessStage + 2) { endlessStage = stage; offerT = .1; } // en Sin fin no hay portales: una carta cada 80 segundos
+    if (offerT > 0 && !boss && !roofDown && !wipe && (offerT -= dt) <= 0) { offerT = 0; due = true; }
+    const rg = mod('regen'); if (rg && life < maxLife()) { regenT += dt; if (regenT >= rg) { regenT = 0; life++; floatTxt('♥ +1', dist, cat.y + 26, '#ff8fab'); sfx('melon'); } } else regenT = 0;
+    if (has('hair') && (hairT -= dt) <= 0) { hairT = HAIR[has('hair')]; fires.push({ x: dist + 8 * face, h: cat.y + 5, vx: face * (speedNow() + 230), vy: 0, left: min(120, W - CX), hair: 1 }); sfx('throw'); } // alcance corto: unos 120 px
+    for (let i = 0; i < has('orb'); i++) { // estrellas guardianas
+      orbCd[i] = max(0, (orbCd[i] || 0) - dt); if (orbCd[i]) continue; const [ox, oh] = orbPos(i);
+      for (const o of objs) { if ((o.t !== 'hz' && o.t !== 'fall') || o.gone || o.hid || !o.d.k) continue; const hb = hurtBox(o); if (hb && abs(o.x + (o.ox || 0) - ox) < hb[0] / 2 + 5 && oh > hb[2] - 5 && oh < hb[2] + hb[1] + 5 && defeat(o, 'fire')) { orbCd[i] = 2.2; break; } }
+    }
+    for (const o of objs) { // por un pelo: pasar muy cerca de un peligro sin tocarlo
+      if (o.t !== 'hz' || o.gone || o.nm || boss) continue; const dx = (o.x + (o.ox || 0) - dist) * face; if (dx > 0 || dx < -14) continue; o.nm = 1;
+      const hb = hurtBox(o); if (!hb || inv > 0 || power > 0 || cat.on) continue; const over = cat.y - (hb[2] + hb[1]), under = hb[2] - (cat.y + SLIDE_H);
+      if ((!cat.gr && over >= -1 && over < 6) || (cat.slide > 0 && under >= 0 && under < 7)) { const p = rd(5 * (1 + mod('score'))); score += p; if (comboN) comboLeft = max(comboLeft, 3.5); floatTxt(words280('¡UFF! +', 'PHEW! +', 'UFA! +') + p, dist, cat.y + 24, '#9ff0ff'); }
+    }
+  };
+  const orbPos = i => { const a = t * 3.1 + i * 6.283 / max(1, has('orb')); return [dist + cos(a) * 25, cat.y + 8 + sin(a) * 19]; };
+  const tick0 = tick;
+  tick = function (dt) { if (!demo && resumeT > 0) { resumeT -= dt; return; } tick0(dt); if (due) { due = false; if (state === 'run' && !demo) openCards(); } }; // recién al final del cuadro: si justo perdió, no se abre
+
+  /* ---- enemigos vencidos, rugido y segunda vida ---- */
+  const defeat0 = defeat;
+  defeat = function (o, how) {
+    const s0 = score, r = defeat0(o, how); if (!r || demo || gmode === 'zen') return r; score += (score - s0) * mod('score');
+    const v = mod('vamp'); if (v && ++koN >= v) { koN = 0; if (life < maxLife()) { life++; floatTxt('♥ +1', dist, cat.y + 28, '#ff5a9a'); sfx('melon'); } }
+    return r;
+  };
+  const kick0 = doKick;
+  doKick = function () {
+    const before = cat.kcd; kick0(); if (!mod('roar') || roarCd > 0 || cat.kcd <= before) return;
+    const list = objs.filter(o => o.t === 'hz' && !o.gone && !o.hid && o.d.k && o.x - dist > -20 && o.x - dist < W * .62); if (!list.length) return;
+    roarCd = 10; shake = .15; for (let i = 0; i < 3; i++) fx.push({ ring: 46 + i * 26, x: dist, h: cat.y + 8, vx: 0, vy: 0, g: 0, d: .4 + i * .08, d0: .4 + i * .08, tint: '#ffd24a' });
+    floatTxt(words280('¡GRRR!', 'ROAR!', 'GRRR!'), dist, cat.y + 32, '#ffd24a'); sfx('boss'); for (const o of list) defeat(o, 'kick');
+  };
+  const over0 = gameOver;
+  gameOver = function () {
+    if (has('seven') > 0) { runMods.seven = 0; life = 1; inv = 3; bless = 3; floatTxt(words280('¡OTRA VIDA!', 'ONE MORE LIFE!', 'MAIS UMA VIDA!'), dist, cat.y + 34, '#7dff8a'); burst(dist, cat.y + 10, ['#7dff8a', '#fff', GOLD], 22); flash = .5; sfx('star'); return; }
+    over0();
+  };
+
+  /* ---- dibujo: estrellas, cuenta regresiva y estado de la habilidad ---- */
+  const amb0 = sidewalkLife;
+  sidewalkLife = function (camX, cy) {
+    amb0(camX, cy); if (demo || state === 'over') return;
+    for (let i = 0; i < has('orb'); i++) { const [x, h] = orbPos(i), sx = x - camX, sy = GY - h + cy + EY(dist); if (orbCd[i]) { P(sx, sy, '#8a7ad0'); continue; } EB(sx - 5, sy - 5, 11, 11, '#ffe94d30'); R(sx - 3, sy, 7, 1, '#ffe94d'); R(sx, sy - 3, 1, 7, '#ffe94d'); R(sx - 1, sy - 1, 3, 3, '#fff'); }
+  };
+  const hud0 = routeHUD;
+  routeHUD = function (y) {
+    hud0(y); if (demo || gmode === 'zen') return;
+    const cd = mod('roar') ? [roarCd, 10] : mod('air') ? [airCd, 6] : mod('regen') && life < maxLife() ? [mod('regen') - regenT, mod('regen')] : mod('vamp') ? [mod('vamp') - koN, mod('vamp')] : null;
+    if (cd) { const u = 1 - cd[0] / cd[1], x = 5, yy = y + 9; R(x, yy, 24, 3, INK); R(x + 1, yy + 1, rd(22 * clamp(u, 0, 1)), 1, u >= 1 ? (fl(t * 6) % 2 ? '#fff' : '#9ff0d8') : '#5ac8b0'); } // barrita debajo de los corazones
+    if (resumeT > 0) txo(String(ce(resumeT / .3)), W / 2, GY * .42, '#ffe94d', INK, 4, .5, 2);
+  };
+
+  /* ---- volver de la pausa con cuenta regresiva ---- */
+  const espera0 = enEspera; enEspera = () => espera0() || resumeT > 0;
+  const play0 = play;
+  play = function () { const back = state === 'pause' && gmode !== 'zen'; play0(); if (back && !guiaOn) resumeT = .9; }; // con la guía abierta no hace falta: ya espera un toque
+  $('play').onclick = () => play();
+
+  /* ---- tienda: cada mascota muestra su habilidad ---- */
+  const store0 = store;
+  store = function () {
+    store0(); if (tab !== 0) return;
+    [...$('items').children].forEach((b, i) => { if (!PERKS[i] || b.querySelector('.perk') || (i === CHUPA && !available(MANSION))) return; const s = document.createElement('small'); s.className = 'perk'; s.textContent = '✦ ' + perkText(i); b.append(s); });
+    $('notice').textContent = tr(NAMES[0][save.wear[0]]) + ' · ' + perkText(save.wear[0]);
+  };
+
+  /* ---- final de partida: lo que elegiste y qué te falta poco para conseguir ---- */
+  function nextGoal() {
+    const have = save.money, all = [];
+    for (const [id, name, costs] of POWERS) { const c = costs[plv(id)]; if (c) all.push([have / c, words280('Mejora', 'Upgrade', 'Melhoria') + ': ' + tr(name), c]); }
+    COSTS[0].forEach((c, i) => { if (c && !save.owned.includes('0-' + i)) all.push([have / c, words280('Mascota', 'Pet', 'Mascote') + ': ' + tr(NAMES[0][i]), c]); });
+    const ready = all.filter(q => q[0] >= 1).sort((a, b) => b[2] - a[2])[0]; if (ready) return '🎁 ' + words280('¡Ya te alcanza! ', 'You can afford it! ', 'Você já pode comprar! ') + ready[1];
+    const near = all.sort((a, b) => b[0] - a[0])[0]; if (!near) return ''; const n = near[2] - have;
+    return '🎯 ' + words280('Te faltan ' + n + ' monedas · ', n + ' coins to go · ', 'Faltam ' + n + ' moedas · ') + near[1];
+  }
+  const res0 = resultPanel;
+  resultPanel = function () {
+    res0(); const s = document.createElement('span'); s.className = 'nextGoal'; const li = LANG === 'en' ? 1 : LANG === 'pt' ? 2 : 0;
+    const names = [...new Set(seenPicks)].map(c => c.n[li] + (picks[c.id] > 1 ? ' ×' + picks[c.id] : '')); const goal = nextGoal();
+    s.textContent = (names.length ? '✦ ' + names.join(', ') + '\n' : '') + goal; if (s.textContent) $('info').append(s);
+  };
+}

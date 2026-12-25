@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Michi Run</title>
+<meta name="claude:search" content="Michi Run es un juego de carrera sin fin en pixel art: una mascota corre por las calles de 41 ciudades del mundo y 9 mundos secretos, con un jefe cada tres ciudades. Se salta, se desliza y se patea para esquivar obstáculos propios de cada ciudad, trepando por toldos, balcones y techos. Tiene tienda de mascotas y accesorios, pasaporte con sellos y álbum de souvenirs. Endless runner, plataformas, arcade.">
+<meta name="theme-color" content="#261637">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-leap-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-leap-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-leap-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="michi-leap-180.png">
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{height:100%}
+body{margin:0;background:#261637;color:#fff5d6;font:bold 16px system-ui,sans-serif;overflow:hidden;text-align:center}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges}
+#world{position:fixed;left:0;top:0;touch-action:none;display:block}
+[hidden]{display:none!important}
+button,.badge{font:900 16px system-ui,sans-serif;color:#fff5db;border:3px solid #301942;border-radius:12px;background:#503474;box-shadow:inset 0 3px #ffffff40,inset 0 -4px #0003,0 3px #29143e;min-height:44px;padding:6px 12px 9px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+button:active{transform:translateY(3px);filter:brightness(1.2)}
+button:focus-visible{outline:3px solid #ffdd7e;outline-offset:2px}
+svg{width:22px;height:22px;fill:currentColor;flex-shrink:0}
+.gold{background:#ffbb36;color:#47203b;box-shadow:inset 0 4px #ffe980,inset 0 -6px #f0822c,0 4px #32153d}
+.badge{background:#321d51de;font-variant-numeric:tabular-nums;cursor:default;padding:5px 10px}
+small{font-size:13px;color:#ffe07b}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="world"></canvas>
+<div id="safe" style="position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top);pointer-events:none"></div>
+
+<style>
+#top{position:fixed;left:max(3%,env(safe-area-inset-left));right:max(3%,env(safe-area-inset-right));top:max(env(safe-area-inset-top),10px);display:flex;gap:7px;z-index:2;pointer-events:none}
+#top>*{pointer-events:auto}
+#optsBtn{margin-left:auto;font-size:20px}#sound,#music{display:none!important}#top button{width:45px;padding:4px}#record{cursor:pointer}
+#top #pause{margin-left:auto}#pause svg{pointer-events:none}
+@media(max-width:430px){#top{gap:4px}#top button{width:38px}#top .badge{font-size:13px;padding:4px 6px;white-space:nowrap}}
+</style>
+<div id="top" hidden><span class="badge" id="record"></span><span class="badge" id="cash"></span><button id="sound" aria-label="Efectos de sonido"></button><button id="music" aria-label="Música"></button><button id="optsBtn" aria-label="Opciones" title="Opciones">⚙</button><button id="full" aria-label="Pantalla completa"></button><button hidden id="pause" aria-label="Pausa" title="Pausa"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h5v18H5z M14 3h5v18h-5z"/></svg></button></div>
+
+<style>
+#cover{z-index:2;position:fixed;inset:0;pointer-events:none}
+#verTag{position:fixed;z-index:3;left:max(6px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));font:bold 10px/1 monospace;letter-spacing:.5px;color:#fff4d8;background:rgba(26,16,48,.62);padding:3px 5px 3px;border-radius:4px;pointer-events:none}
+#verTag[hidden]{display:none}
+#cover section{position:absolute;left:0;right:0;bottom:max(4%,calc(env(safe-area-inset-bottom) + 10px));display:grid;justify-items:center;gap:12px}
+#cover button{pointer-events:auto;min-width:190px;font-size:18px;letter-spacing:.3px}
+#menuRow #bookBtn{display:grid;justify-items:center;align-content:center;gap:2px;padding:4px 8px}
+#bookBtn small{color:#ffdf89;font-size:12px;line-height:1.1}
+@media(max-height:480px){#cover section{left:32%;bottom:max(10px,env(safe-area-inset-bottom))}}
+#cover #installGame{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));min-width:0;min-height:40px;font-size:14px;background:#352555;color:#ffdd7e;padding:6px 13px 9px}
+#backCover{z-index:2;position:fixed;bottom:max(4%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:14px;background:#332353eb;min-height:38px}
+</style>
+<div id="verTag" aria-hidden="true"></div>
+<div id="cover"><button id="installGame" hidden>↓ Instalar</button><section><button class="gold" id="enter">Toca aquí</button></section></div>
+<button id="backCover" hidden>← Portada</button>
+
+<style>
+#main{position:fixed;top:54%;left:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:12px;z-index:2;width:max-content;max-width:98vw}
+#play{width:clamp(164px,24vw,245px);font-size:clamp(21px,3vw,30px);letter-spacing:1px;min-height:60px;border-width:4px}
+#menuRow{display:flex;gap:8px}#menuRow button{min-width:0;font-size:15px}
+@media(max-width:760px){#menuRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(96vw,660px)}#menuRow button{width:100%;white-space:nowrap}}
+@media(max-width:600px){#menuRow{grid-template-columns:1fr 1fr;width:min(88vw,340px)}}
+#info{white-space:pre-line;font-weight:900;font-size:clamp(16px,3.2vmin,26px);text-shadow:0 3px #351844;background:#321b50ec;border:3px solid #2c163d;border-radius:16px;padding:10px 22px;line-height:1.35}
+@media(max-height:480px){#play{min-height:44px;font-size:19px}#main{gap:7px;top:57%}#menuRow button{min-height:36px;font-size:14px;padding:4px 10px}#info{font-size:14px;padding:4px 12px}}
+#controls{position:fixed;bottom:max(3%,env(safe-area-inset-bottom));left:3%;right:3%;display:flex;justify-content:space-between;z-index:2;pointer-events:none;opacity:.86}
+#controls button{pointer-events:auto;touch-action:none;height:clamp(46px,9vh,74px);width:30%;padding:4px;font-size:clamp(12px,3.25vw,17px)}
+#controls #kick{background:#c93f67;color:#fff}#controls.boss button{width:18.5%}#controls.boss #left,#controls.boss #right{font-size:clamp(20px,6vw,30px);background:#2f6a9a;color:#fff}
+@media(min-aspect-ratio:6/5){#controls{bottom:max(1.2%,env(safe-area-inset-bottom))}#controls button{width:22%;height:clamp(40px,7vh,62px)}}
+@media(hover:hover) and (pointer:fine){#controls{opacity:.5}#controls:hover{opacity:.9}}
+</style>
+<style>
+#quitRun{background:#813658;color:#fff7e1;min-width:164px;gap:9px}
+#quitDialog{margin:auto;border-radius:18px;border:4px solid #27143b;background:#482968;color:#fff2cc;text-align:center;width:min(92vw,360px);padding:18px 14px;box-shadow:inset 0 4px #9257b4}
+#quitDialog::backdrop{background:#1e0b36c9}
+#quitDialog h2{font-size:21px;margin:0 0 8px}
+#quitDialog p{font:600 15px/1.4 system-ui;margin:5px 0 14px}
+#quitDialog form{display:flex;gap:8px;justify-content:center;padding-bottom:4px}
+#quitDialog button{flex:1;font-size:15px;padding:6px 4px}
+</style>
+<dialog id="quitDialog" aria-labelledby="quitTitle" aria-describedby="quitText">
+<h2 id="quitTitle">¿Terminar la partida?</h2>
+<p id="quitText"></p>
+<form method="dialog"><button type="button" id="quitCancel" autofocus>Cancelar</button><button type="button" id="quitYes" class="gold">Salir al menú</button></form>
+</dialog>
+<div id="main" hidden><div id="resultTitle" role="heading" aria-level="1">GAME <span>OVER</span></div><div id="info" hidden></div><div id="runActions"><button class="gold" id="play"></button><button id="resultTrivia"><svg aria-hidden="true" viewBox="0 0 14 14" width="18" height="18" shape-rendering="crispEdges"><path fill="#66f3eb" d="M2 0h10v2h2v10h-2v2H2v-2H0V2h2z"/><path fill="#237db8" d="M2 11h10V2h1v10h-1v1H2z"/><path fill="#301644" d="M4 2h6v4H8v2H6V5h2V4H4zm2 7h2v2H6z"/></svg><span>Jugar Trivia<small id="prize288"></small></span></button></div><button hidden id="quitRun">↩ Salir al menú</button><div id="menuRow">
+<button id="shop"><span>Tiendita</span></button>
+<button id="modesBtn"><span>Modos</span></button>
+<button id="bookBtn"><span>Pasaporte<small id="passportCount"></small></span></button>
+<button id="dailyBtn"><span>Desafíos<small id="dailyCount"></small></span></button>
+</div><div hidden><button id="marks">🏆 Marcas</button><button id="achBtn">🏅 Logros</button></div></div>
+<div id="controls" hidden><button id="left" hidden aria-label="Mover a la izquierda">←</button><button id="right" hidden aria-label="Mover a la derecha">→</button><button id="down">↓ Deslizar</button><button id="kick">→ Patada</button><button id="up" class="gold">↑ Saltar</button></div>
+
+<style>
+.sheet{position:fixed;inset:0;background:#24103cdd;display:grid;place-items:center;z-index:6;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+article{width:min(96vw,580px);max-height:94dvh;display:flex;flex-direction:column;background:#482968;border:4px solid #251332;box-shadow:inset 0 4px #9464ad;border-radius:20px;padding:13px;gap:10px}
+header,nav{display:flex;align-items:center;gap:6px}header{justify-content:space-between;font-size:20px}
+nav{flex-shrink:0;padding-bottom:3px}nav button{flex:1;font-size:14px;padding:6px 6px;min-height:38px}
+#tabs{display:flex}
+#items{overflow:auto;display:grid;grid-auto-rows:max-content;align-content:start;grid-template-columns:repeat(3,1fr);gap:7px;padding-bottom:6px;touch-action:pan-y}
+#items button{flex-direction:column;gap:2px;font-size:13px;padding:5px 0 10px;touch-action:pan-y}
+#items .locked{background:#352948;border-color:#726284}#items .locked canvas{opacity:.95}
+#items .owned{background:#284d81;border-color:#70baff}#items .owned small{color:#bbe3ff}
+#items .using{background:#17645f;border-color:#5dffbd}#items .using small{color:#98ffcd}
+#items .pick{border-color:#ffcc57;background:#704927}
+#shopTop{position:relative;flex-shrink:0;border-radius:12px;overflow:hidden;border:3px solid #251332;line-height:0}
+#shopScene{display:block;width:100%;height:auto}
+#mSay{position:absolute;right:29%;top:7%;max-width:44%;background:#fff4d8;color:#3a2040;font-size:13px;line-height:1.25;padding:5px 9px;border-radius:10px;border:2px solid #251332;text-align:left}
+#mSay::after{content:"";position:absolute;right:-8px;top:10px;border:6px solid transparent;border-left-color:#251332;border-right:0}
+#notice{font-size:14px;min-height:22px;color:#fff4be}
+#buy,#wipe,#cancel,#clearAll{font-size:14px;min-height:38px}#buy{align-self:center}
+@media(min-width:560px){#items{grid-template-columns:repeat(4,1fr)}}
+@media(max-height:560px){#shopTop{display:none}article{gap:5px;padding:8px}nav button{min-height:32px}#notice{font-size:12px;min-height:15px}}
+@media(max-height:560px) and (min-width:560px){#items{grid-template-columns:repeat(5,1fr)}}
+#list{overflow:auto;min-height:56px;touch-action:pan-y;font-size:14px}#list *{touch-action:pan-y}
+.entry{display:grid;grid-template-columns:34px 1fr auto;align-items:center;text-align:left;padding:8px 5px;gap:5px;border-bottom:1px solid #ffffff22}
+.entry b{font-size:18px;color:#ffdb61}.entry span:last-child{text-align:right}.entry small{display:block;color:#dac8f8;font-size:12px}
+#summary{background:#321c51;border-radius:12px;padding:9px;font-size:15px;line-height:1.5}#summary b{color:#ffde75}
+#wipe{background:#46243f;color:#ffb9bd;align-self:center}#clearAll{background:#b82a48}
+#scores article{height:min(650px,93dvh)}#verify{z-index:7}#verify article{max-width:410px;line-height:1.5}#verify h2,#verify p{margin:3px}
+#stamps{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;overflow:auto;touch-action:pan-y;align-content:start}
+#stamps>div{color:#b1a2bf;border:2px dashed #9074ab;border-radius:12px;padding:6px 4px 8px;display:grid;gap:2px;justify-items:center;font-size:13px;touch-action:pan-y}
+#shopExit button{min-height:40px}#modeList{display:grid;gap:7px;overflow:auto;touch-action:pan-y;align-content:start;grid-auto-rows:max-content}#modeList button.mcard{display:grid;gap:2px;text-align:left;justify-items:start;font-size:16px;min-height:58px;padding:8px 14px}#modeList button.mcard small{font-size:12px;color:#eddffc;font-weight:700}#modeList button.mcard{grid-template-columns:1fr;width:100%}#modeList button.mcard>*{justify-self:start;text-align:left}#modeList button.mcard.gold small{color:#4a2a40}#modeList button.mcard .rec{color:#ffe07b}#modeList.pick{grid-template-columns:repeat(3,1fr)}#modeList.pick button{display:grid;gap:2px;justify-items:center;font-size:12px;padding:5px 3px 7px;min-width:0}#modeList.pick canvas{border-radius:7px;max-width:100%}@media(min-aspect-ratio:6/5){#modeList.pick{grid-template-columns:repeat(5,1fr)}}#optList{display:grid;gap:8px;overflow-y:auto;touch-action:pan-y;grid-auto-rows:max-content}#optList>button{min-height:44px;font-size:16px}#optList>#wipe{font-size:14px;min-height:38px;justify-self:center;margin-top:10px;padding:6px 16px}.optRow{display:grid;gap:5px;color:#eddffc;font-size:14px}#menuRow{flex-wrap:wrap}#cheatList{display:grid;gap:6px;overflow:auto}#cheatList button{font-size:15px;min-height:40px}#cheatNote{font-size:12px;color:#eddffc;text-align:center}#stamps>div{min-width:0}#stamps>div canvas{border-radius:7px;max-width:100%}
+#stamps .seen{color:#352046;background:#ffedc1;border:2px solid #e6b457}
+#stamps small{color:inherit;opacity:.75;font-size:11px}
+#stamps.souv{grid-template-columns:repeat(4,1fr)}#stamps.souv>div{padding:10px 2px}
+#stamps.secrets{grid-template-columns:1fr}
+#items button.poor{filter:grayscale(1);opacity:.62}
+#dailyList{display:grid;gap:7px;overflow:auto;touch-action:pan-y;align-content:start}#dailyList>div{border:2px dashed #9074ab;border-radius:12px;display:grid}
+#dailyList .seen{background:#ffedc1;border:2px solid #e6b457}#dailyList small{color:inherit;font-size:11px}#dailyNote,#codeNote{font-size:13px;color:#eddffc;text-align:center;min-height:17px}
+#codeBox{width:100%;height:110px;resize:none;border-radius:10px;border:3px solid #251332;background:#2a184a;color:#ffe9a8;font:12px/1.3 monospace;padding:8px;word-break:break-all;user-select:text;-webkit-user-select:text}#codeWarn{color:#ffb9bd;text-align:center;font-size:12px}#optList>#codeBtn{font-size:14px;min-height:40px}
+:is(#stamps.ach,#dailyList){grid-template-columns:1fr}
+:is(#stamps.ach,#dailyList)>div{grid-template-columns:44px 1fr;justify-items:start;text-align:left;gap:1px 10px;padding:8px 10px;align-items:center;color:#eddffc}
+:is(#stamps.ach,#dailyList)>div.seen{color:#352046}
+:is(#stamps.ach,#dailyList) canvas{grid-row:span 4;align-self:center;justify-self:center}
+:is(#stamps.ach,#dailyList) span{font-weight:900;font-size:15px}
+:is(#stamps.ach,#dailyList) small.prog{opacity:1;font-weight:800}
+:is(#stamps.ach,#dailyList) i{display:block;width:100%;height:6px;border-radius:3px;background:linear-gradient(90deg,#ffc94a var(--p),#00000038 var(--p));margin-top:3px}
+#bookTabs button{min-width:0;padding:6px 3px}
+@media(max-width:430px){#bookTabs button{font-size:12px}}
+#stamps button.secretCard{display:grid;grid-template-columns:96px 1fr;justify-items:start;gap:2px 12px;min-height:68px;text-align:left;font-size:15px;background:#166265;touch-action:pan-y}
+#stamps .secretCard:disabled{background:#3b2a5e;color:#eddffc;cursor:default}
+#stamps .secretCard canvas{grid-row:span 2;border-radius:7px}
+@media(min-aspect-ratio:6/5){:is(#stamps.ach,#dailyList){grid-template-columns:1fr 1fr}#stamps.cities{grid-template-columns:repeat(5,1fr)}#stamps.souv{grid-template-columns:repeat(7,1fr)}#stamps.secrets{grid-template-columns:1fr 1fr}}
+</style>
+<style>
+.sheet{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.sheet article{max-width:100%;min-width:0;max-height:min(94dvh,100%);overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+.sheet article>*,.sheet nav button,.sheet header>*,#items button,#items .ptx,#stamps>*,#modeList>*{min-width:0}
+.sheet nav button,.sheet button,.sheet small,#notice,#menuRow button{white-space:normal;overflow-wrap:anywhere;line-height:1.22}
+#items{grid-template-columns:repeat(auto-fit,minmax(min(100%,98px),1fr));min-height:94px;padding:2px 1px 7px}
+#items button:not(.pow){padding:4px 3px 9px}
+#items button canvas,#stamps canvas,#modeList canvas,#dailyList canvas{max-width:100%;height:auto!important;flex-shrink:0}
+#notice,#buy,.sheet header{flex-shrink:0}
+#stamps:not(.ach):not(.secrets){grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr))}
+#stamps.souv{grid-template-columns:repeat(auto-fit,minmax(min(100%,76px),1fr))!important}
+#modeList.pick{grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr))}
+#modeList button.mcard{grid-auto-rows:auto;min-height:max-content}
+#bookTabs{display:flex;flex-wrap:wrap}
+#bookTabs button{flex:1 0 auto;padding-inline:5px}
+#main{max-height:82dvh;overflow-y:auto;touch-action:pan-y;padding-bottom:6px}
+@media(max-width:480px){
+.sheet article{padding:10px 8px;gap:7px}
+.sheet nav{gap:4px}
+.sheet nav button{padding:6px 2px;font-size:clamp(11px,3.35vw,14px)}
+#items{gap:5px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#items small,#notice{font-size:12px}
+#items button:not(.pow){font-size:12px}
+#items button:not(.pow) canvas{width:min(100%,100px)!important}
+#tabs:has(button:nth-child(4)){display:grid;grid-template-columns:1fr 1fr}
+#bookTabs button{flex-basis:28%}
+#mSay{max-width:52%;font-size:11px;right:30%;padding:4px}
+#controls.boss button{font-size:11px;padding:1px;overflow-wrap:anywhere}
+}
+@media(max-width:349px){#items{grid-template-columns:repeat(2,minmax(0,1fr))}#wallet{padding:4px;font-size:14px}.sheet header{font-size:17px}}
+@media(max-height:650px){#shopTop{display:none}.sheet article{gap:5px;padding:7px}#notice{font-size:11px}}
+@media(max-height:440px){#store article{display:block}#store article>*{margin-bottom:6px}#items{overflow:visible}#store header{position:sticky;top:-7px;background:#482968;z-index:2}#store #buy{position:sticky;bottom:0;width:100%}#main{max-height:76dvh}}
+</style>
+<style>
+#store button[data-symbol]::before{content:attr(data-symbol);display:block;line-height:1.1;font-size:19px}
+#store button[data-symbol]{flex-direction:column;gap:3px;min-width:0;padding:6px 2px 8px}
+#store #buy::after{content:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2024%2024%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23ffd34f%22%20fill-rule%3D%22evenodd%22%20d%3D%22M7%201h10v2h3v4h2v10h-2v4h-3v2H7v-2H4v-4H2V7h2V3h3z%20M10%206v12h4V6z%22%2F%3E%3C%2Fsvg%3E");line-height:0;flex:none;order:-1}
+#shopOut::after{content:"🚪";flex:none;order:-1}
+#store #shopExit button{gap:4px}
+@media(max-width:480px){#store #tabs:has(button:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}#store #tabs button{font-size:clamp(10px,3vw,13px)}}
+@media(max-height:560px) and (min-width:520px){#store button[data-symbol]{flex-direction:row;gap:5px}}
+</style>
+<style>
+.shopTitle{display:grid;text-align:left;gap:2px}
+#afford{font-size:12px;color:#ffda81;line-height:1.1}
+button.canPay{position:relative}
+button.canPay::after{content:"";position:absolute;top:4px;right:5px;width:12px;height:12px;pointer-events:none;
+ clip-path:polygon(25% 0,75% 0,75% 17%,100% 17%,100% 83%,75% 83%,75% 100%,25% 100%,25% 83%,0 83%,0 17%,25% 17%);
+ background:linear-gradient(#fffbce,#fffbce) 3px 3px/3px 2px no-repeat,linear-gradient(#ff6a80 0 30%,#fa254d 30% 67%,#ac103c 67%);
+ box-shadow:inset 0 0 0 1px #ffceaa}
+
+#bookName{font-size:clamp(15px,4.3vw,20px)}
+#cityTools{display:grid;grid-template-columns:1.2fr 1fr;gap:6px;flex:none;margin-bottom:3px}
+#cityTools>*{min-width:0;background:#28173f;color:#fff0c3;border:2px solid #9874be;border-radius:6px;font:inherit;font-size:14px;padding:7px 5px}
+#cityTools input{user-select:text;-webkit-user-select:text;font-size:16px}
+#cityTools input::placeholder{color:#d9c6ed}
+#cityTools select{color:#ffda73}
+.atlasRegion,.atlasEmpty{grid-column:1/-1;margin:5px 0 0;font-size:15px}
+.atlasRegion{display:flex;align-items:center;gap:8px;color:#ffda73}
+.atlasRegion:before{content:'';width:6px;height:6px;background:#ffda73;box-shadow:0 -3px #ffda73,0 3px #ffda73,3px 0 #ffda73,-3px 0 #ffda73;margin-left:4px}
+.atlasRegion:after{content:'';flex:1;border-top:3px dotted #976ab2}
+.atlasRegion b{order:1;background:#301946;padding:3px 7px;color:#fff1ca;font-size:13px}
+#stamps .atlasBar{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;color:#fff1c3;gap:5px;font-size:14px;text-align:left;background:#321c50;border-radius:12px;padding:10px 12px}
+#stamps .atlasBar small,#stamps .atlasBar progress{grid-column:1/-1;width:100%;opacity:1;font-size:12px}
+.atlasBar progress{height:9px;accent-color:#ffbd36}
+#stamps .atlasCard{cursor:pointer;box-shadow:0 3px #9d573c;gap:4px;margin-bottom:3px}
+.atlasCard b{font-size:11px;background:#f7d697;padding:4px;border-radius:6px}
+#stamps.reader{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:max-content;display:grid;overscroll-behavior:contain}
+#stamps.reader *,#stamps .atlasSecret button{touch-action:pan-y}
+.atlasActions{display:flex;justify-content:space-between;gap:6px;padding-bottom:5px}
+.atlasActions button,.atlasSecret button{font-size:14px;padding:6px;flex:1;min-height:40px}
+.atlasSecret{display:grid;gap:6px;padding-bottom:6px}
+.paper,.quizPage{background:#fff2cf;color:#372350;padding:10px;border-radius:14px;font-size:15px;font-weight:600;text-shadow:none;display:grid;gap:8px;text-align:left}
+#stamps .paper canvas{width:100%;image-rendering:pixelated;border-radius:9px}
+#stamps .paper small,#stamps .quizPage small{font-size:13px;text-align:center;opacity:1;color:#644161}
+.paper h3,.quizPage h3{font-size:17px;margin:3px 0;text-align:center}
+.fact{padding:11px;border-radius:10px;background:#fffaf0;line-height:1.35;border:1px solid #edce99}
+.fact b{color:#723466}
+.fact p,.quizPage p{margin:4px 0 0;font-size:15px;font-weight:500;line-height:1.4}
+.fact.closed{background:#f2e3ce;padding:8px;font-size:13px}
+.fact.closed p{font-size:13px}
+.paper a{color:#663c72;font-size:12px;text-align:center;padding:8px}
+.quizPage{padding:15px;gap:11px;text-align:center}
+.quizPage button{font-size:16px;min-height:45px}
+.quizPage button.right,.quizPage button.wrong{opacity:1;background:#136855;color:white}
+.quizPage button.wrong{background:#a52e50}
+.quizFlag{font:48px/1.1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}#stamps .quizPage .quizArt{justify-self:center;width:92px!important;height:65px!important;image-rendering:pixelated;object-fit:contain}.quizPage small:first-child{font-weight:850}.quizPage:has(.quizArt),.quizPage:has(.quizFlag){gap:7px;padding:11px}
+@media(max-height:460px){#passportBook article{display:block}#stamps{overflow:visible}#passportBook header{position:sticky;top:-8px;z-index:2;background:#482968}#bookTabs{margin:5px 0}}
+#stamps.souv{grid-template-columns:repeat(auto-fit,minmax(min(100%,96px),1fr))!important;padding-bottom:5px}
+.albumHint{grid-column:1/-1;color:#ffe5a7;font-size:13px;padding:4px 0}
+#stamps .albumTile{display:grid;grid-template-rows:46px auto auto 16px;justify-items:center;min-height:139px;height:auto;white-space:normal;gap:4px;padding:7px 3px;font-size:13px;touch-action:pan-y;box-shadow:0 3px #985830;margin-bottom:3px;text-shadow:none}
+#stamps .albumTile canvas{height:46px!important;width:85%!important;object-fit:contain;image-rendering:pixelated}
+#stamps .albumTile strong{margin-top:auto;color:#77315c;font-size:12px}
+#stamps .albumTile small{font-size:12px;opacity:1}
+.albumScene{position:relative;overflow:hidden;border-radius:10px;height:126px;background:#643d80}
+#stamps .albumScene canvas{height:100%!important;object-fit:cover;border-radius:0}
+#stamps .albumScene canvas:last-child{position:absolute;width:100%!important;inset:10% 0;margin:auto;height:80%!important;object-fit:contain;filter:drop-shadow(0 3px 1px #29173388)}
+#stamps .albumScene canvas.keepsake{height:62%!important;inset:19% 0}
+canvas.foto{image-rendering:auto}
+#stamps :is(.paper,.albumScene) canvas.foto{image-rendering:pixelated}
+.albumNav button:first-child{flex:2}
+.albumPage h3{margin:3px 0 0;font-size:20px}
+.albumPage small{margin-bottom:3px}
+@font-face{font-family:Michi;src:url('michi.ttf') format('truetype');font-weight:100 900;font-display:swap}
+body,body *:not(.quizFlag){font-family:Michi,system-ui,sans-serif!important;font-synthesis:none}
+#optList details img{display:block;width:min(100%,330px,49vh);height:auto;margin:8px auto 12px;border-radius:8px}
+#shopTop :is(#tapSir,#tapBell){position:absolute;inset:0 0 0 auto;width:33%;height:100%;border:0;padding:0;background:transparent;box-shadow:none;cursor:pointer;touch-action:manipulation}
+#shopTop #tapBell{top:46%;bottom:auto;right:0;width:13%;height:39%;min-height:0;min-width:0}
+#shopTop :is(#tapSir,#tapBell):focus-visible{outline-offset:-4px}
+#mSay{pointer-events:none;right:32%;max-width:54%}
+@media(max-height:650px){
+ #store #shopTop{display:block;width:min(100%,232px);margin-inline:auto;place-self:center}
+ #store #mSay{font-size:11px;padding:3px;max-width:65%;top:2px}
+}
+#main button,#quitDialog button,#shopExit button,#enter,#buy,#cancel,#codeCopy,#codeLoad,#clearAll,#wipe,#stamps button.gold{position:relative}
+#main #quitRun{--rim:#f58aaf;--shine:#ffd0e2;--shade:#bd4d78}
+/* Botones de acción. La capa de atrás deja libre ::after para el indicador de la tienda. */
+:is(#cover,#main,#quitDialog,#shopExit) button,button:is(#backCover,#buy,#cancel,#codeCopy,#codeLoad,#clearAll,#wipe),#stamps button.gold{
+  --edge:3px;
+  --step:0 9px, 4px 9px, 4px 5px, 8px 5px, 8px 0,
+    calc(100% - 8px) 0, calc(100% - 8px) 5px, calc(100% - 4px) 5px, calc(100% - 4px) 9px, 100% 9px,
+    100% calc(100% - 9px), calc(100% - 4px) calc(100% - 9px), calc(100% - 4px) calc(100% - 5px), calc(100% - 8px) calc(100% - 5px), calc(100% - 8px) 100%,
+    8px 100%, 8px calc(100% - 5px), 4px calc(100% - 5px), 4px calc(100% - 9px), 0 calc(100% - 9px), 0 9px;
+  --corners:polygon(var(--step));
+  --rim:#ffbf40;--shine:#fff195;--shade:#e98a30;
+  isolation:isolate;clip-path:var(--corners);border:0;border-radius:0;
+  background:#2e1546b5;box-shadow:none;color:#fff6d3;text-transform:uppercase;
+  text-shadow:0 2px #2d153e,1px 0 #2d153e,-1px 0 #2d153e,0 -1px #2d153e;
+  line-height:1.25;letter-spacing:.4px;
+  padding:10px 14px 13px;
+}
+:is(#cover,#main,#quitDialog,#shopExit) button::before,button:is(#backCover,#buy,#cancel,#codeCopy,#codeLoad,#clearAll,#wipe)::before,#stamps button.gold::before{
+  content:"";position:absolute;pointer-events:none;z-index:-1;inset:2px 2px 4px;
+  --e:var(--edge);--r:calc(100% - var(--e));
+  clip-path:polygon(evenodd,var(--step),
+    var(--e) 10px, 9px 10px, 9px var(--e),calc(100% - 9px) var(--e),calc(100% - 9px) 10px,var(--r) 10px,
+    var(--r) calc(100% - 10px),calc(100% - 9px) calc(100% - 10px),calc(100% - 9px) var(--r),9px var(--r),9px calc(100% - 10px),var(--e) calc(100% - 10px),var(--e) 10px);
+  background:linear-gradient(var(--shine) 0 2px,var(--rim) 2px calc(100% - 5px),var(--shade) calc(100% - 5px));
+}
+#cover #enter,#main #play{
+  font-size:22px;letter-spacing:1px;line-height:1.2;padding:16px 23px 19px;
+  min-width:min(190px,90vw);width:max-content;max-width:90vw;
+}
+#cover #enter::before,#main #play::before{
+  inset:3px 3px 5px;--edge:5px;
+}
+#main #menuRow button,#main #quitRun,#quitDialog button,#shopExit button{
+  padding:10px 12px 13px;font-size:14px;gap:4px;
+}
+#menuRow #shop.canPay::after{top:7px;right:8px}
+#main #menuRow button{min-height:54px}
+#main #play svg{color:var(--rim);filter:drop-shadow(0 2px #28143d)}
+#shopExit #shopAgain{flex:2}
+button:is(#clearAll,#wipe){--rim:#f58aaf;--shine:#ffd0e2;--shade:#bd4d78}
+:is(#cover,#main,#quitDialog,#shopExit) button:is(:hover,:focus-visible),button:is(#backCover,#buy,#cancel,#codeCopy,#codeLoad,#clearAll,#wipe):is(:hover,:focus-visible),#stamps button.gold:is(:hover,:focus-visible){
+  background:#331543ed;color:#ffde68;--shine:white;--rim:#fff09e;
+}
+@media(max-width:760px){
+ #main #menuRow button{font-size:clamp(11px,3.65vw,13px);padding-inline:8px;letter-spacing:0}
+}
+@media(max-height:480px){
+ #cover #enter,#main #play{min-width:150px;min-height:46px;font-size:18px;padding:11px 16px 14px}
+ #main #menuRow button{min-height:40px;font-size:12px;padding:8px 10px 10px}
+}
+@media(max-height:480px) and (min-width:540px){
+ #main{top:51%}
+ #main #menuRow{grid-template-columns:repeat(4,minmax(0,1fr));width:min(96vw,660px)}
+ #main #menuRow button{padding-inline:7px;font-size:clamp(10px,1.9vw,13px)}
+ button#backCover{bottom:max(2px,env(safe-area-inset-bottom));min-height:32px;font-size:11px;padding:7px 13px 10px}
+}
+#main:not(.results) #resultTitle{display:none}
+#main.results{
+  top:max(64px,calc(env(safe-area-inset-top) + 54px));
+  bottom:max(calc(4dvh + 50px),calc(env(safe-area-inset-bottom) + 50px));
+  transform:translateX(-50%);max-height:none;align-content:safe center;
+  grid-auto-rows:max-content;max-width:96vw;
+}
+#resultTitle{font-size:clamp(24px,min(9vw,7dvh),60px);line-height:1.22;color:#ff5a7a;letter-spacing:2px;
+  text-shadow:0 4px #281935,2px 0 #281935,-2px 0 #281935,0 -2px #281935}
+#resultTitle span{color:#ffd24a}
+#main.results #info{max-width:94vw;overflow-wrap:anywhere}
+@media(max-height:480px){
+  #main.results{top:max(10px,env(safe-area-inset-top));bottom:max(39px,calc(env(safe-area-inset-bottom) + 39px));gap:6px}
+  #main.results #info{font-size:13px;line-height:1.25}
+}
+@media(max-height:480px) and (max-width:539px){#main.results{top:60px;bottom:72px}}
+#items .pow{grid-column:1/-1;display:grid;grid-template-columns:46px minmax(0,1fr) 86px;align-items:center;gap:10px;padding:10px;text-align:left;min-width:0;border:2px solid #726284;border-radius:8px;box-shadow:inset 0 2px #ffffff18,0 2px #221332;touch-action:pan-y}
+#items .pow.using{border-color:#51cba6}
+#items .pow.owned{border-color:#72afe7}
+#items .pow .ptx{display:grid;gap:4px;min-width:0;line-height:1.3;overflow-wrap:anywhere}
+#items .pow b{font-size:15px;color:#fff5db}
+#items .pow small{font-size:13px;color:#e7d9ff}
+#items .pow .pst{color:#ffe39a}
+.powArt{display:grid;justify-items:center;align-items:center;gap:7px}
+#items .powArt canvas{width:auto;max-width:100%;max-height:44px;object-fit:contain}
+.powMeter{display:flex;width:100%;padding:2px;gap:2px;background:#1a102b;box-shadow:0 1px #ffffff40}
+.powMeter i{height:8px;flex:1;background:#524369;box-shadow:inset 0 2px #38294a}
+.powMeter i.filled{background:#50f4bf;box-shadow:inset 0 2px #baffdf,inset 0 -2px #129489}
+#items .pow button.powBuy{display:flex;align-items:center;justify-content:center;gap:3px;min-height:54px;width:100%;padding:6px 2px 8px;font-size:13px;color:#422036;background:#ffbc39;border-radius:0;border:2px solid #20132f;box-shadow:inset 0 3px #ffe981,inset 0 -4px #e77b29;touch-action:pan-y}
+#items .pow button.powBuy.short{background:#49375f;color:#e1d6f2;box-shadow:inset 0 3px #665384,inset 0 -4px #302040}
+.powPrice{display:flex;align-items:center;gap:4px;font-size:15px}
+.powPrice svg{width:16px;height:16px;filter:drop-shadow(1px 1px #65321e) drop-shadow(-1px -1px #a34f23)}
+.powMax{color:#a6ffcf;text-align:center;font-size:13px}
+@media(max-width:420px){
+ #items .pow{grid-template-columns:36px minmax(0,1fr) 72px;padding:8px 6px;gap:7px}
+ #items .pow button.powBuy{font-size:12px}
+ #items .pow b{font-size:14px}
+ #items .pow small{font-size:12px}
+}
+#items .pow .powBuy.canPay::after{right:-4px;top:-5px}
+
+#main #menuRow button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:62px;padding:9px 14px 12px;letter-spacing:0;background:#28133fdf}
+#menuRow canvas{width:36px;height:36px;flex:none;pointer-events:none;filter:drop-shadow(0 2px #180c2b);image-rendering:pixelated}
+#menuRow small{display:block;color:#ffe28c;line-height:1.1;font-size:12px;margin-top:2px}
+#main #menuRow #shop{padding-right:19px}
+@media(prefers-reduced-motion:no-preference){
+  #menuRow button:is(:hover,:focus-visible) canvas{transform:translateY(-2px) scale(1.1);filter:drop-shadow(0 0 4px #ffdb8277)}
+}
+@media(max-width:760px){
+  #main #menuRow button{padding-inline:7px;font-size:12px;gap:4px}
+  #main #menuRow #shop{padding-right:14px}
+}
+@media(max-width:350px),(max-height:480px){
+  #main #menuRow button{min-height:45px;padding:7px 5px 10px;gap:3px;font-size:11px}
+  #menuRow canvas{width:27px;height:27px}
+  #menuRow small{font-size:10px}
+  #menuRow #shop.canPay::after{width:9px;height:9px;right:6px}
+}
+@media(max-height:480px) and (min-width:540px) and (max-width:620px){
+  #main #menuRow button{font-size:10px}
+}
+#main:not(.results) #resultTrivia{display:none}
+#runActions{display:flex;justify-content:center;gap:6px;align-items:stretch;max-width:95vw}
+#main.results #play{min-width:0;max-width:54vw;padding-inline:14px;font-size:clamp(14px,4vw,20px);overflow-wrap:anywhere}
+#main #resultTrivia,#store #shopTrivia{--rim:#58dfe8;--shine:#ceffff;--shade:#247ca4;background:#212453ee;gap:5px}
+#main #resultTrivia{font-size:clamp(12px,3.5vw,16px);padding-inline:12px}
+#store #shopExit{gap:4px}
+#store #shopExit button{min-width:0;font-size:clamp(11px,3.2vw,14px);padding-inline:5px;letter-spacing:0;min-height:44px}
+#store #shopExit #shopAgain{flex:1.45}
+#store #shopExit #shopTrivia{flex:1.15}
+#store #shopExit #shopOut{flex:.85}
+#shopOut::after{display:none}
+@media(max-width:350px){#store #shopTrivia svg{width:14px}#main.results #play{padding-inline:9px}}
+
+#main.results #info{width:min(90vw,480px);box-sizing:border-box;padding:10px 14px;font-size:clamp(14px,2.5vmin,21px);border-radius:5px;text-align:center}
+.fact288{border-top:2px dashed #8364a2;margin-top:9px;padding-top:9px;white-space:normal;font-size:clamp(13px,2vmin,17px);font-weight:400;line-height:1.42;text-shadow:0 2px #240d36}
+.fact288 strong{display:block;color:#ffda70;margin-bottom:5px}
+.fact288 span{display:block;color:#fff6df;text-wrap:balance}
+#main.results #resultTrivia{display:flex;align-items:center;gap:6px;line-height:1.2;white-space:normal;min-width:0}
+#prize288{display:block;font-size:.82em;color:#95fff3;margin-top:4px;letter-spacing:0}
+#main.results #runActions{width:min(90vw,480px)}
+#main.results #runActions button{flex:1;min-width:0;padding-inline:9px}
+@media(max-height:570px) and (min-width:540px){
+ #main.results{gap:5px;top:8px;bottom:38px}
+ #main.results #resultTitle{font-size:23px}
+ #main.results #info{display:grid;grid-template-columns:39% 61%;align-items:center;width:min(92vw,660px);font-size:13px;padding:6px;line-height:1.25}
+ .fact288{margin:0 0 0 6px;padding:0 6px 0 10px;border-top:0;border-left:2px dashed #8364a2;font-size:12px;line-height:1.25}
+ .fact288 strong{margin-bottom:3px}
+ #main.results #menuRow{justify-content:center}
+ #main.results #runActions button{padding-block:7px 9px;min-height:44px;font-size:14px}
+ #main.results #menuRow button{min-height:38px;padding-block:5px 8px}
+}
+@media(max-width:370px){
+ #main.results #runActions button{font-size:12px;padding-inline:6px}
+ #main.results #info{padding:7px 9px}
+ #main.results{gap:8px}
+}
+#optLang button{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;white-space:nowrap;padding-inline:4px}
+#optLang svg{margin:0!important;flex:none}
+@media(max-width:480px){#optLang button{flex-direction:column;flex-wrap:nowrap}}
+</style>
+<div id="store" class="sheet" hidden><article><header><span class="shopTitle">Tiendita<small id="afford" aria-live="polite"></small></span><span class="badge" id="wallet"></span><button id="closeShop" aria-label="Cerrar tienda">✕</button></header><div id="shopTop"><canvas id="shopScene" width="132" height="46"></canvas><button id="tapSir" aria-label="Sir Michington" type="button"></button><button id="tapBell" type="button" aria-label="Tocar la campanita"></button><div id="mSay" role="status" hidden></div></div><nav id="sect"></nav><nav id="tabs"></nav><div id="items"></div><div id="notice" role="status"></div><button class="gold" hidden id="buy"></button><nav id="shopExit" hidden><button id="shopAgain" class="gold">▶ Otra vez</button><button id="shopTrivia"><svg aria-hidden="true" viewBox="0 0 14 14" width="18" height="18" shape-rendering="crispEdges"><path fill="#66f3eb" d="M2 0h10v2h2v10h-2v2H2v-2H0V2h2z"/><path fill="#237db8" d="M2 11h10V2h1v10h-1v1H2z"/><path fill="#301644" d="M4 2h6v4H8v2H6V5h2V4H4zm2 7h2v2H6z"/></svg>Trivia</button><button id="shopOut">Salir</button></nav></article></div>
+<div id="scores" class="sheet" hidden><article><header>🏆 Marcas <button id="closeScores" aria-label="Cerrar marcas">✕</button></header><div id="summary"></div><nav><button id="bestList">Mejores 10</button><button id="recent">Historial</button></nav><div id="list"></div></article></div>
+<div id="verify" class="sheet" hidden><article role="alertdialog" aria-modal="true" aria-labelledby="resetTitle"><h2 id="resetTitle">¿Estás seguro?</h2><p>Se borrarán las monedas, las compras, los sellos, los souvenirs, los récords y todas las partidas guardadas en este navegador. No se puede deshacer.</p><button id="cancel" class="gold">Cancelar</button><button id="clearAll">Sí, borrar todo</button></article></div>
+<div id="options" class="sheet" hidden><article><header>⚙ Opciones <button id="closeOpts" aria-label="Cerrar opciones">✕</button></header><div id="optList"><button id="optSound"></button><button id="optMusic"></button><button id="qualityBtn"></button><button id="rumbleBtn" hidden></button><button id="guiaBtn"></button><div class="optRow"><span>Idioma</span><nav id="optLang"><button data-l="es"><svg aria-hidden="true" viewBox="0 0 15 11" width="30" height="22" shape-rendering="crispEdges" style="vertical-align:middle;margin-right:7px"><path fill="#2b1838" d="M0 0h15v11H0z"/><path fill="#6fbfff" d="M1 1h13v9H1z"/><path fill="#fff" d="M1 4h13v3H1z"/><path fill="#ffc42a" d="M7 4h1v3H7zM6 5h3v1H6z"/></svg>Español</button><button data-l="en"><svg aria-hidden="true" viewBox="0 0 15 11" width="30" height="22" shape-rendering="crispEdges" style="vertical-align:middle;margin-right:7px"><path fill="#2b1838" d="M0 0h15v11H0z"/><path fill="#fff" d="M1 1h13v9H1z"/><path fill="#e03a4a" d="M1 1h13v1H1zM1 3h13v1H1zM1 5h13v1H1zM1 7h13v1H1zM1 9h13v1H1z"/><path fill="#2a3a8a" d="M1 1h6v5H1z"/><path fill="#fff" d="M2 2h1v1H2zM5 2h1v1H5zM2 4h1v1H2zM5 4h1v1H5z"/></svg>English</button><button data-l="pt"><svg aria-hidden="true" viewBox="0 0 15 11" width="30" height="22" shape-rendering="crispEdges" style="vertical-align:middle;margin-right:7px"><path fill="#2b1838" d="M0 0h15v11H0z"/><path fill="#1fa050" d="M1 1h13v9H1z"/><path fill="#ffd83a" d="M7 2h1v7H7zM5 3h5v5H5zM3 4h9v3H3zM2 5h11v1H2z"/><path fill="#2a4aa8" d="M6 4h3v3H6z"/><path fill="#fff" d="M6 5h2v1H6z"/></svg>Português</button></nav></div><button id="codeBtn">📲 Pasar mi progreso a otro dispositivo</button><details style="text-align:center;color:#fff1d6;background:#392452;border-radius:12px;padding:10px"><summary style="cursor:pointer;color:#ffd766;font-weight:bold">Sobre el juego</summary><div style="padding:12px 0 5px;font-size:18px;font-weight:bold">Michi Run</div><div style="font-size:14px;color:#ffd766;margin:0 0 9px"><span>Versión</span> <span id="gameVersion"></span></div><img src="familia.webp" width="1024" height="683" alt="Vicky y su papá jugando juntos" loading="lazy"><span>Este juego fue hecho por Vicky y su papá.</span><div style="color:#ff8cad;margin-top:6px">♥</div></details><button id="wipe">Reiniciar todo el progreso</button></div></article></div>
+<div id="modes" class="sheet" hidden><article><header><span id="modesName">Modos de juego</span><button id="closeModes" aria-label="Cerrar modos">✕</button></header><div id="modeList"></div></article></div>
+<div id="cheats" class="sheet" hidden><article><header>🐾 Trucos de prueba <button id="closeCheats" aria-label="Cerrar trucos">✕</button></header><div id="cheatList"></div><div id="cheatNote" role="status">Se abre escribiendo MIAU o con 10 toques seguidos sobre las monedas.</div></article></div>
+<div id="daily" class="sheet" hidden><article><header><span id="dailyName">Desafíos de hoy</span><button id="closeDaily" aria-label="Cerrar desafíos">✕</button></header><div id="dailyList"></div><div id="dailyNote"></div></article></div>
+<div id="codeSheet" class="sheet" hidden><article><header><span>📲 Código de progreso</span><button id="closeCode" aria-label="Cerrar">✕</button></header><textarea id="codeBox" spellcheck="false" autocomplete="off" aria-label="Código de progreso"></textarea><div id="codeNote" role="status"></div><nav><button id="codeCopy" class="gold">Copiar código</button><button id="codeLoad">Cargar el código pegado</button></nav><small id="codeWarn">Cargar un código reemplaza el progreso de este dispositivo.</small></article></div>
+<div id="passportBook" class="sheet" hidden><article><header><span id="bookName">Mi pasaporte</span><button id="closeBook" aria-label="Cerrar pasaporte">✕</button></header><nav id="bookTabs"></nav><div id="stamps"></div></article></div>
+
+<script src="js/version.js"></script>
+<script src="js/00-core.js"></script>
+<script src="js/20-pets.js"></script>
+<script src="js/25-words.js"></script>
+<script src="js/30-build.js"></script>
+<script src="js/40-things.js"></script>
+<script src="js/45-haz.js"></script>
+<script src="js/74-viajes.js"></script>
+<script src="js/50-cities.js"></script>
+<script src="js/52-cities2.js"></script>
+<script src="js/53-themes2.js"></script>
+<script src="js/54-themes3.js"></script>
+<script src="js/55-landmarks.js"></script>
+<script src="js/56-landmarks2.js"></script>
+<script src="js/57-secrets2.js"></script>
+<script src="js/58-identidad.js"></script>
+<script src="js/59-secretos.js"></script>
+<script src="js/60-world.js"></script>
+<script src="js/65-game.js"></script>
+<script src="js/66-techos.js"></script>
+<script src="js/66-techos2.js"></script>
+<script src="js/66-techos3.js"></script>
+<script src="js/66-techos4.js"></script>
+<script src="js/66-techos5.js"></script>
+<script src="js/66-rutas.js"></script>
+<script src="js/66-escenas.js"></script>
+<script src="js/67-boss.js"></script>
+<script src="js/68-boss-art.js"></script>
+<script src="js/68-boss-arte2.js"></script>
+<script src="js/75-i18n.js"></script>
+<script src="js/75-textos.js"></script>
+<script src="js/75-fichas.js"></script>
+<script src="js/69-atlas.js"></script>
+<script src="js/69-collection.js"></script>
+<script src="js/69-trivia.js"></script>
+<script src="js/70-ui.js"></script>
+<script src="js/74-barrios.js"></script>
+<script src="js/73-polish.js"></script>
+<script src="js/72-musica.js"></script>
+<script src="js/76-calidad.js"></script>
+<script src="js/77-kioto.js"></script>
+<script src="js/78-paris.js"></script>
+<script src="js/79-mundo.js"></script>
+<script src="js/80-ciudades.js"></script>
+<script src="js/81-ciudades2.js"></script>
+<script src="js/82-ciudades3.js"></script>
+<script src="js/83-ciudades4.js"></script>
+<script src="js/84-mascotas.js"></script>
+<script src="js/85-paisajes.js"></script>
+<script src="js/86-noche.js"></script>
+<script src="js/87-secretos.js"></script>
+<script src="js/88-secretos2.js"></script>
+<script src="js/89-secretos3.js"></script>
+<script src="js/90-venecia.js"></script>
+<script src="js/91-emblemas.js"></script>
+<script src="js/92-emblemas2.js"></script>
+<script src="js/93-emblemas3.js"></script>
+<script src="js/94-emblemas4.js"></script>
+<script src="js/95-emblemas5.js"></script>
+<script src="js/96-autos.js"></script>
+<script src="js/97-bichos.js"></script>
+<script src="js/98-lejos.js"></script>
+<script src="js/99-plaza.js"></script>
+<script src="js/99-teclado.js"></script>
+<script>document.getElementById('gameVersion').textContent = MICHI_VERSION; document.getElementById('verTag').textContent = 'v' + MICHI_VERSION; boot();</script>
+<script>
+// instalación como app y uso sin conexión (solo cuando se sirve por https, fuera de un marco)
+(function () {
+  if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+  let top = false; try { top = window.top === window; } catch (e) { }
+  if (!top) return;
+  const btn = document.getElementById('installGame'); let promptEvent = null;
+  window.addEventListener('beforeinstallprompt', e => { if (window.matchMedia('(display-mode: standalone)').matches) return; e.preventDefault(); promptEvent = e; btn.hidden = false; });
+  btn.onclick = async () => { if (!promptEvent) return; const d = promptEvent; promptEvent = null; btn.hidden = true; try { await d.prompt(); } catch (e) { } };
+  window.addEventListener('appinstalled', () => { promptEvent = null; btn.hidden = true; });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { });
+})();
+</script>
+</body>
+</html>
