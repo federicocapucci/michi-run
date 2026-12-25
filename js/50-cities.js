@@ -251,14 +251,20 @@ theme(13, {
   souv: ['alfajor', () => { EB(0, 2, 11, 9, '#6a4028'); R(0, 5, 11, 3, '#fff4d8'); EB(1, 2, 9, 4, '#8a5a3c'); P(3, 3, '#a8744a'); P(7, 3, '#a8744a'); }]
 });
 /* ============ 14 · RÍO DE JANEIRO ============ */
+// Cristo Redentor: x = centro, y = a los pies. Cabeza con pelo y barba, mangas anchas que cuelgan, manos y túnica con pliegues
+const cristoRedentor = (x, y) => {
+  const a = '#fbf7ee', b = '#dcd4c6', c = '#b4a898', p = (dx, dy, w, h, k) => R(x + dx, y - dy, w, h, k); // dy = altura de arriba de la pieza
+  p(-4, 0, 9, 2, c); p(-3, 1, 7, 1, b); // pedestal
+  p(-2, 18, 5, 17, a); p(-3, 5, 7, 4, a); // túnica larga y angosta, apenas abierta abajo
+  p(2, 17, 1, 16, b); p(3, 5, 1, 4, b); p(-1, 10, 1, 9, b); p(1, 11, 1, 10, c); // pliegues que alargan las piernas
+  for (let k = 0; k < 4; k++) p(-2 + k, 16 - k, 2, 1, b); // manto cruzado
+  for (const s of [-1, 1]) for (let q = 3; q < 11; q++) { const g0 = q > 8 ? 1 : q > 6 ? 4 : q > 4 ? 3 : 4; p(s * q, 18, 1, g0, a); p(s * q, 18 - g0, 1, 1, q > 8 ? b : c); } // brazos, manga que cuelga en la muñeca y mano
+  p(-3, 19, 7, 1, a); p(3, 19, 1, 1, b); p(-1, 23, 3, 5, c); p(0, 22, 1, 2, a); p(0, 20, 1, 1, b); // hombros, pelo hasta los hombros, cara y barba
+};
 theme(14, {
   hills: { p: .5, max: 84, step: [14, 28], k: [1.5, 2], stairs: 4, deco: { k: 'wall', h: 16, c: ['#e8e0d0', '#b8b0a0', '#ffd23a'], tile: ['#e8455a', '#ffd23a', '#3fae6a', '#3f8ad0', '#e8455a', '#fff'] } }, // escaleras empinadas de mosaicos, como en las favelas
   sun: [.2, .5, 15, '#fff8c8'],
-  far(w, h, a, b, c) { const by = h - 6; FAR.sea(w, by, 20, '#2f9ad0', '#a0e8f0'); const sx = rd(w * .62); EB(sx - 26, by - 86, 52, 150, (i, j) => j < 80 ? a : null); EB(sx + 22, by - 44, 50, 80, (i, j) => j < 40 ? b : null); L(sx + 4, by - 84, sx + 46, by - 42, c); R(sx + 22, by - 66, 6, 4, '#e8455a'); const cx = rd(w * .22); PG([[cx - 70, by], [cx - 10, by - 82], [cx + 4, by - 86], [cx + 60, by]], b); { const X = cx - 3, w1 = '#f4f0e8', w2 = '#cfc8ba'; // Cristo Redentor sobre el Corcovado
-      R(X - 3, by - 89, 7, 4, w2); R(X - 2, by - 91, 5, 2, w2); // pedestal
-      R(X - 2, by - 97, 5, 6, w1); R(X - 1, by - 104, 3, 8, w1); R(X + 1, by - 97, 1, 6, w2); // túnica
-      R(X - 10, by - 104, 21, 2, w1); R(X - 5, by - 102, 4, 1, w1); R(X + 2, by - 102, 4, 1, w1); R(X - 3, by - 101, 2, 1, w1); R(X + 2, by - 101, 2, 1, w1); R(X - 10, by - 104, 1, 2, w2); R(X + 10, by - 104, 1, 2, w2); // brazos abiertos y mangas
-      R(X - 1, by - 108, 3, 3, w1); P(X, by - 105, w2); } for (const px of [.4, .46, .9, .96]) FAR.palm(w * px, by, 24, c); },
+  far(w, h, a, b, c) { const by = h - 6; FAR.sea(w, by, 20, '#2f9ad0', '#a0e8f0'); const sx = rd(w * .62); EB(sx - 26, by - 86, 52, 150, (i, j) => j < 80 ? a : null); EB(sx + 22, by - 44, 50, 80, (i, j) => j < 40 ? b : null); L(sx + 4, by - 84, sx + 46, by - 42, c); R(sx + 22, by - 66, 6, 4, '#e8455a'); const cx = rd(w * .22); PG([[cx - 70, by], [cx - 10, by - 82], [cx + 4, by - 86], [cx + 60, by]], b); cristoRedentor(cx - 3, by - 88); for (const px of [.4, .46, .9, .96]) FAR.palm(w * px, by, 24, c); },
   mid: { k: 'hills', houses: '#f0a878' }, near: { k: 'palms', h: 60 },
   walk: ['wave', '#f4f0e4', '#2b2a38'], road: ['sand', '#f4dca0'],
   bld: [{ p: 3, bay: 15, bays: [2, 4], fl: [2, 4], wall: 'brick', cols: ['#e88a5a', '#f0b04a', '#5ab8d8', '#e86a8a', '#8ad06a', '#f4e8d0', '#b87ad8'], trim: '#fff4d8', ww: 6, wh: 9, frame: '#fff4d8', roof: 'flat', base: ['shop', 'door'], signs: ['SUCOS', 'AÇAÍ', 'BOTECO', 'SAMBA', 'PADARIA', 'LANCHES'], awn: .5, awnC: [['#3fae6a', '#ffd23a'], ['#fff', '#3f8ad0']], tops: ['tank', 'dish', 'line', 'ant'], topP: .7, balc: .6, rail: 'solid', railC: '#fff4d8', pil: 0, skip: .2, ledge: .4, ledgeC: '#5ab8d8' }],

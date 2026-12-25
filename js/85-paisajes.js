@@ -21,7 +21,7 @@ const PAISAJE = {};
       const granito = c0 => (x, y, d, a, v) => { const verde = a < 13 + 4 * sin(x * .3) || (d < 4 && v > 30 && v < 60); return d === 0 ? '#e8d8cc' : verde ? ((x + y) % 5 ? '#4a9a6a' : '#357a56') : (x + fl(sin(y * .2) * 2)) % 7 === 0 ? '#7c6c70' : x < c0 - 8 ? '#b8a49c' : x < c0 + 12 ? '#a08e8a' : '#867678'; };
       sierra(w, h, urca, granito(352)); sierra(w, h, pan, granito(446));
       R(348, h - 51, 9, 4, '#f4ecd8'); R(441, h - 92, 10, 4, '#f4ecd8'); R(441, h - 93, 10, 1, '#e8453a'); // estaciones
-      const X = 112, Y = h - 90, a = '#f8f4ec', b = '#cfc8ba'; R(X - 3, Y - 1, 7, 5, b); R(X - 2, Y - 14, 5, 13, a); R(X + 2, Y - 14, 1, 13, b); R(X - 11, Y - 17, 23, 3, a); R(X - 11, Y - 14, 7, 1, b); R(X + 5, Y - 14, 7, 1, b); R(X - 1, Y - 21, 3, 4, a); // Cristo Redentor
+      cristoRedentor(112, h - 88);
       R(236, h - 6, 250, 6, '#f0d8a0'); R(236, h - 7, 250, 1, '#fff4d8');
     }, vivo(x, y, h) {
       cabina(x + 353, y + h - 51, x + 445, y + h - 91, 2, .3, '#ffd23a');
