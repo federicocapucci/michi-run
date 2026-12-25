@@ -512,7 +512,8 @@ function store() {
     const pw = breed ? [animal, 0, 0, 0, 0, i] : tab === 0 ? [i, 0, 0, 0, 0, save.skins[i]] : [w[0], tab === 1 ? i : 0, tab === 2 ? i : 0, tab === 3 ? i : 0, tab === 4 ? i : 0, save.skins[w[0]]];
     b.append(bigCanvas(tab === 7 && i ? buddySpr(i, 0) : petSprite(pw, 'idle', 0), 4), name);
     const label = document.createElement('small'); label.textContent = name === 'Quitar' ? (on ? 'Sin accesorio' : 'Desequipar') : on ? '✓ En uso' : have ? (cost ? 'Comprado · Usar' : 'Gratis · Usar') : '🔒 ' + cost + ' monedas';
-    b.append(label); b.className = on ? 'using' : have ? 'owned' : save.money < cost ? 'locked poor' : 'locked'; // lo que todavía no alcanza se ve en gris
+    b.append(label); if (tab === 7 && i) { const s = document.createElement('small'); s.className = 'perk'; s.textContent = '✦ ' + budText(i); b.append(s); }
+    b.className = on ? 'using' : have ? 'owned' : save.money < cost ? 'locked poor' : 'locked'; // lo que todavía no alcanza se ve en gris
     b.setAttribute('aria-pressed', String(on));
     const equip = buying => { const pos = $('items').scrollTop; if (breed) save.skins[animal] = i; else save.wear = w; write(); sfx('buy'); store(); hudTop(); $('items').scrollTop = pos; $('notice').textContent = (name === 'Quitar' ? '✓ Sin accesorio' : (buying ? '✓ Compra lista · ' : '✓ En uso · ') + name) + (local ? '' : ' · Solo esta sesión'); if (buying) michSay('cheer', pick(['Una inversión impecable, caballero.', '¡Le sienta de maravilla!', 'Exquisito gusto, si me permite.']), 2.2); };
     b.onclick = () => {
@@ -525,7 +526,7 @@ function store() {
     };
     b.classList.toggle('canPay', !have && cost <= save.money); $('items').append(b);
   });
-  $('notice').textContent = tab === 7 ? 'El compañero te sigue y junta las monedas que se te escapan.' : breed ? NAMES[0][animal] + ' · Elegí tu variante' : 'Verde · En uso    Azul · Disponible    🔒 Por comprar    Gris · Aún no te alcanza';
+  $('notice').textContent = tab === 7 ? words280('Todos juntan las monedas que les quedan cerca. Además, cada uno ayuda a su manera.', 'They all pick up nearby coins. Each one also helps in its own way.', 'Todos juntam as moedas próximas. Além disso, cada um ajuda do seu jeito.') : breed ? NAMES[0][animal] + ' · Elegí tu variante' : 'Verde · En uso    Azul · Disponible    🔒 Por comprar    Gris · Aún no te alcanza';
 }
 
 /* ---- pasaporte: ciudades, secretos y souvenirs ---- */

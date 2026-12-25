@@ -122,7 +122,7 @@ function addPlat(p) {
   plats.push(p); return p;
 }
 let cleanRun = 0, achT = 0, warping = false;
-let bud = { x: 0, h: 20 }; // compañero: sigue a la mascota de atrás y junta monedas
+let bud = { x: 0, h: 20 }; // compañero: lugar y estado (84-companeros.js)
 /* clima y hora del día: la misma ciudad a veces de noche, al atardecer, con lluvia o con nieve. Solo cambia lo que se ve */
 let sky = { name: '', tint: null, rain: 0, snow: 0 }, drops = [];
 const SNOWY = [0, 1, 3, 11, 12, 19, 20, 21, 22, 32, 33, 37, 40, 47], DRY = [2, 46];
@@ -364,7 +364,7 @@ function resetWorld() {
   coinSlot = 0; guiaOn = false;
   clearChain();hitStop=routeReward=0;
   finalMap = finalCamera = null; shake = 0;
-  lots = []; plats = []; objs = []; fx = []; floats = []; terr = []; genX = 0; roofReset(); genHold = false; lastPortalX = -1e9; djUses = fireShots = bless = boomT = 0; djMax = 2; fires = []; boss = null; ring = null; face = 1; bossStage = -1; dist = 0; camY = 0; bud = { x: -16, h: 20 }; hills = []; curE = camE = 0; hillDir = 1; cruce = null; flash = 0;
+  lots = []; plats = []; objs = []; fx = []; floats = []; terr = []; genX = 0; roofReset(); genHold = false; lastPortalX = -1e9; djUses = fireShots = bless = boomT = 0; djMax = 2; fires = []; boss = null; ring = null; face = 1; bossStage = -1; dist = 0; camY = 0; bud = { x: -16, h: save.wear[7] === 5 ? 0 : 20 } /* la ranita espera en el piso */; hills = []; curE = camE = 0; hillDir = 1; cruce = null; flash = 0;
   cat = { y: 0, vy: 0, gr: true, on: null, jumps: 0, slide: 0, kick: 0, kcd: 0, held: false, coy: 0, fast: false, drop: null, lastDown: -9, run: 0 };
 }
 function startDemo(zz) { demo = true; resetWorld(); stage = 0; enterCity(zz, 0); portalX = 1e9; gen(); }
@@ -594,9 +594,9 @@ function tick(dt) {
   /* objetos */
   for (const o of objs) if (o.t === 'hz') updHz(o, wdt, sp); else if (o.t === 'drop') updDrop(o, wdt, sp); else if (o.t === 'fall') updFall(o, wdt); else if (o.ride) { o.x = o.ride.x + o.rx; o.h = o.ride.h + o.ride.top + 9; if (o.ride.gone) o.gone = true; }
   for (const f of fires) {
-    f.x += f.vx * wdt; f.left -= 250 * wdt; if (f.vy) { f.h += f.vy * wdt; if (f.h < 4) { f.h = 4; f.vy = 0; } if (f.h > GY + 40) f.left = 0; }
-    if (f.hair) { // bola de pelo: suelta pelitos y se deshace con lo primero que toca, lo venza o no
-      if (rand() < .25) fx.push({ x: f.x - 3, h: f.h + rand() * 3 - 1, vx: sp - 10, vy: 6 + rand() * 12, c: pick(['#ffab52', '#c86a2a', '#ffe0b0']), d: .25, s: 1, g: 40 });
+    f.x += f.vx * wdt; f.left -= 250 * wdt; if (f.vy) { f.h += f.vy * wdt; if (f.h < 4) { f.h = 4; f.vy = 0; } if (f.h > GY + 40 && !f.draco) f.left = 0; }
+    if (f.hair) { // bola de pelo: suelta pelitos y se deshace con lo primero que toca, lo venza o no. La llama del dragoncito (draco) hace lo mismo
+      if (rand() < .25 && !f.draco) fx.push({ x: f.x - 3, h: f.h + rand() * 3 - 1, vx: sp - 10, vy: 6 + rand() * 12, c: pick(['#ffab52', '#c86a2a', '#ffe0b0']), d: .25, s: 1, g: 40 });
       for (const o of objs) {
         if ((o.t !== 'hz' && o.t !== 'fall') || o.gone || o.hid || o.d.bounce) continue; const hb = hurtBox(o); if (!hb) continue;
         if (abs(o.x + (o.ox || 0) - f.x) < hb[0] / 2 + 4 && f.h + 4 > hb[2] && f.h - 3 < hb[2] + hb[1]) { f.left = 0; burst(f.x, f.h, ['#ffab52', '#c86a2a', '#ffe0b0'], 10); defeat(o, 'fire'); break; }
@@ -664,11 +664,7 @@ function tick(dt) {
     if (!o.mag && dx * dx + dy * dy <= reach * reach + 1e-9) { o.mag = 1; fx.push({ x: o.x, h: o.h, vx: sp, vy: 0, c: '#fff8c0', d: .18, s: 2, g: 0 }); }
     if (o.mag) { const k = min(1, dt * (5 + o.mag * 9)); o.mag = min(2, o.mag + dt * 2); o.x += (dist + face * 3 - o.x) * k + sp * dt * .6 * (boss ? mv : face); o.h += (c.y + 5 - o.h) * k; if (abs(o.x - dist) < 9 && abs(o.h - c.y - 5) < 10) collect(o); }
   }
-  /* compañero: va detrás y un poco arriba; junta las monedas que quedan a su alcance */
-  if (!demo && (save.wear[7] | 0)) {
-    const k = min(1, dt * 4.5); bud.x += (dist - face * 17 - bud.x) * k; bud.h += (c.y + 19 + sin(clock * 4) * 2.5 - bud.h) * k;
-    if (!zenWalk()) for (const o of objs) if (o.t === 'coin' && !o.gone && abs(o.x - bud.x) < 15 && abs(o.h - bud.h) < 15) collect(o);
-  }
+  if (!demo && (save.wear[7] | 0)) moveBud(dt, sp); /* compañero: 84-companeros.js */
   /* colisiones */
   for (const o of objs) {
     if (o.gone) continue; const dx = (o.x + (o.ox || 0) - dist) * face;
@@ -1119,10 +1115,10 @@ function drawScene(dt) {
   for (const o of objs) if (o.t !== 'drop' && !(o.t === 'hz' && (o.d.b === 'vh' || o.d.solid || o.d.b === 'boat'))) drawObj(o, camX, cy);
   if (boss) bossDraw(camX, cy + EY(portalX - 30));
   drawCat(camX, cy);
-  if (!demo && (save.wear[7] | 0)) B(buddySpr(save.wear[7] | 0, fl(t * 8) % 2), bud.x - camX, GY - bud.h + cy + EY(bud.x), face < 0);
+  if (!demo && (save.wear[7] | 0)) drawBud(camX, cy);
   drawPortals(camX, cy, true); // la mitad de adelante tapa al gato mientras cruza
   sidewalkLife(camX,cy);
-  for (const f of fires) B(f.hair ? itemSpr('pelito' + fl(t * 10) % 2) : fireSpr()[fl(t * 14) % 2], f.x - camX, GY - f.h + cy + EY(f.x) + 4);
+  for (const f of fires) B(f.hair && !f.draco ? itemSpr('pelito' + fl(t * 10) % 2) : fireSpr()[fl(t * 14) % 2], f.x - camX, GY - f.h + cy + EY(f.x) + 4);
   for (const p of fx) {
     const x = p.x - camX, y = GY - p.h + cy + EY(p.x);
     if (p.coin) B(coinFrames()[fl(t * 18) % coinFrames().length], x, y);

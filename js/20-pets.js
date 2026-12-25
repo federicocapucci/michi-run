@@ -431,14 +431,26 @@ function petSprite(wear, pose = 'run', f = 0, blink = false) {
   return cache(key, () => S(24, [18, 6], () => drawPet(wear, pose, f, blink), { ax: 9, ay: 18 }));
 }
 
-/* ---- compañeros: un bichito que sigue a la mascota y junta las monedas que se le escapan ---- */
-NAMES[7] = ['Sin compañero', 'Pajarito', 'Mariposa', 'Abejita', 'Fantasmita'];
-COSTS[7] = [0, 150, 180, 220, 300];
+/* ---- compañeros: un bichito que acompaña a la mascota. Acá van los dibujos (una letra por píxel, mirando a la derecha);
+   cómo se mueve y en qué ayuda cada uno está en 84-companeros.js. Agregar siempre al final: el guardado usa el número ---- */
+NAMES[7] = ['Sin compañero', 'Pajarito', 'Mariposa', 'Abejita', 'Fantasmita', 'Ranita', 'Dragoncito'];
+COSTS[7] = [0, 150, 180, 220, 300, 260, 450];
+const BUD_C = { K: INK, w: '#ffffff', W: '#d4dcf4', b: '#59a8ff', d: '#2f6cc0', l: '#d8ecff', o: '#ffa02a', p: '#ff8fc0', P: '#d8559a', y: '#ffd23a', Y: '#d89a1a', c: '#d8f2ff', g: '#6ad05a', G: '#3c9a44', L: '#e4f8b0', r: '#ff6a4a', R: '#c43a3a', a: '#ffb84a', A: '#d8782a' };
+const BUD = [null,
+  [['..dd..........', '..dbd...bbb...', '..dbbd.bbbbb..', '...dbbbbbbKbo.', 'dd..dbbbbbbboo', '.dbbbdbbbppb..', '..dbbbbblll...', '....bblll.....', '......o.o.....'],
+    ['..............', '........bbb...', '.......bbbbb..', '...bbbbbbbKbo.', 'dd.bbbbbbbbboo', '.dbdddbbbppb..', '..ddbbdblll...', '...dbdlll.....', '....d.o.o.....']],
+  [['....K...K....', 'PPP..K.K..PPP', 'PppP.KKK.PppP', 'PpwpPKKKPpwpP', 'PpppPpKpPpppP', '.PPpppKpppPP.', '..YyyyKyyyY..', '.YywyYKYywyY.', '.YyyY.K.YyyY.', '..YY.....YY..'],
+    ['....K...K....', '...P.K.K.P...', '..PpPKKKPpP..', '..PpwKKKwpP..', '..PppPKPppP..', '...PppKppP...', '...YyyKyyY...', '...YywKwyY...', '...YyYKYyY...', '....Y...Y....']],
+  [['...cc.cc.....', '..cwwcwwc..K.', '..cwwcwwc.K..', '...cwwwcyyy..', '..yKyyKyyyyy.', 'KyyKyyKyyyKy.', 'KyyKyyKyyypy.', '..YKYYKYYYY..', '...KYYKYY....'],
+    ['...........K.', '.ccccc....K..', 'cwwwwwcc.yy..', '.ccwwwwcyyyy.', '..yKyyKyyyyy.', 'KyyKyyKyyyKy.', 'KyyKyyKyyypy.', '..YKYYKYYYY..', '...KYYKYY....']],
+  [['....wwww....', '..wwwwwwww..', '.wwwwwwwwwW.', '.wwwwwwwwwW.', '.wwwKwwwKwW.', '.wwwKwwwKwW.', 'wwppwwwwwppW', '.wwwwwKKwwW.', '.wwwwwwwwwW.', '.wwwwwwwwwW.', '.ww.wwww.wW.', '.w...ww...W.'],
+    ['....wwww....', '..wwwwwwww..', '.wwwwwwwwwW.', '.wwwwwwwwwW.', '.wwwKwwwKwW.', '.wwwKwwwKwW.', '.wppwwwwwppW', 'wwwwwwKKwwW.', '.wwwwwwwwwW.', '.wwwwwwwwwW.', '..www.www.W.', '...w...w....']],
+  [['........gg.gg.', '.......gwKgwKg', '......gggggggg', '...ggggggggggg', '..gggggggKKKKK', '.gGGgggLLLLLL.', '.gGGGggLLLLL..', 'ggGGGggLLLL...', '.gggggg.gg....', '.GGG.GG..GG...'],
+    ['.........gg.gg', '........gwKgwK', '......gggggggg', '....gggggggggg', '...ggggggKKKKK', '..gGGgggLLLLL.', '.gGGGgLLLLLg..', 'gGG.ggg....gg.', 'GG..........G.', 'G.............']],
+  [['...AA......y.y.', '..AaaA....yryr.', '..AaaaA..rrrrrr', '...AaaaA.rrrKrr', '....AaaaArrrrrr', 'r....AaarrrrwRr', 'rr....rrrrrr...', '.rrrrrrrraaa...', '..rrrrrraaa....', '...rrrrraaa....', '....rr..rr.....', '....RR..RR.....'],
+    ['...........y.y.', '..........yryr.', '.........rrrrrr', '.........rrrKrr', '........rrrrrrr', 'r......rrrrrwRr', 'rr..AAAArrrr...', '.rrAaaaaAaaa...', '..AaaaaArraa...', '..AaaAArraaa...', '...AA...rr.....', '....RR..RR.....']]
+];
 function buddySpr(i, f) {
-  return cache('bud' + i + f, () => S(9, 9, () => {
-    if (i === 1) { const c = '#59a8ff', d = '#3f7fd0'; EB(1, 3, 7, 5, c); R(3, 6, 3, 1, '#d8ecff'); if (f) R(2, 5, 3, 2, d); else R(2, 1, 3, 2, d); R(7, 4, 2, 1, '#ffb03a'); P(5, 4, INK); P(0, 4, d); }
-    else if (i === 2) { R(4, 2, 1, 5, INK); P(3, 1, INK); P(5, 1, INK); if (f) { R(2, 2, 2, 5, '#ff8fc0'); R(5, 2, 2, 5, '#ff8fc0'); } else { EB(0, 1, 4, 4, '#ff8fc0'); EB(5, 1, 4, 4, '#ff8fc0'); EB(1, 4, 3, 3, '#ffd23a'); EB(5, 4, 3, 3, '#ffd23a'); P(1, 2, '#fff'); P(7, 2, '#fff'); } }
-    else if (i === 3) { EB(1, 3, 7, 5, '#ffd23a'); R(3, 3, 1, 5, INK); R(5, 3, 1, 5, INK); EB(f ? 4 : 2, 0, 3, 3, '#e8f6ff'); P(7, 5, INK); P(0, 5, INK); }
-    else { const c = '#f4f8ff'; EB(1, 0, 7, 7, c); R(1, 3, 7, 5, c); for (let x = 1; x < 8; x += 2) P(x + (f ? 1 : 0), 8, c); P(3, 3, INK); P(5, 3, INK); P(2, 5, '#ffb0c8'); P(6, 5, '#ffb0c8'); }
-  }));
+  const m = (BUD[i] || BUD[1])[f ? 1 : 0];
+  return cache('bud' + i + (f ? 1 : 0), () => S(m[0].length, m.length, () => m.forEach((fila, y) => [...fila].forEach((c, x) => { if (BUD_C[c]) P(x, y, BUD_C[c]); }))));
 }
