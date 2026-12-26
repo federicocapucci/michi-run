@@ -444,7 +444,8 @@ function store() {
   shopCounts();
   const breed = tab === 5;
   if (tab === 6) {
-    POWERS.forEach(([id, name, costs, ic, descs, passive], index) => {
+    const lleno = p => plv(p[0]) >= p[2].length; // los que ya están al máximo van al fondo, sin cambiar el orden del resto
+    [...POWERS.filter(p => !lleno(p)), ...POWERS.filter(lleno)].forEach(([id, name, costs, ic, descs, passive], index) => {
       const lv = plv(id), top = lv >= costs.length, cost = costs[lv];
       const part = (tag, cls, text) => {
         const el = document.createElement(tag);
@@ -487,7 +488,7 @@ function store() {
           }
           const now=performance.now();
           if (now-lastUpgradeAt < 360) return;
-          lastUpgradeAt=now;
+          lastUpgradeAt=now+(lv+1>=costs.length?500:0); // al completarlo, el siguiente sube a su lugar: que un toque de más no lo compre
           const list=$('items'), panel=$('store').querySelector('article');
           const oldY=card.getBoundingClientRect().top;
           save.money -= cost; save.plv[id]=lv+1;
@@ -587,8 +588,8 @@ function cityThumb(i, seen) {
 function bookTabs(cur) {
   $('cityTools')?.remove();
   const nav = $('bookTabs'); nav.replaceChildren();
-  [['Ciudades', bookCities], ['Jefes', bookBosses], ['Souvenirs', bookSouv], ['Tarjetas', bookCards, 6], ['Secretos', bookSecrets, 3], ['Logros', bookAch, 4], ['Trivia', startTrivia, 5]].forEach(([n, f, k], j) => { const i = k ?? j; const b = document.createElement('button');  b.textContent = n; b.className = i === cur ? 'gold' : ''; b.onclick = () => { sfx('ui'); f(); }; nav.append(b); });
-  $('stamps').replaceChildren(); $('stamps').scrollTop = 0; $('stamps').className = ['cities', 'souv', 'souv', 'secrets', 'ach', '', 'cards'][cur];
+  [['Ciudades', bookCities], ['Jefes', bookBosses], ['Souvenirs', bookSouv], ['Tarjetas', bookCards, 6], ['Logros', bookAch, 4], ['Trivia', startTrivia, 5]].forEach(([n, f, k], j) => { const i = k ?? j; const b = document.createElement('button');  b.textContent = n; b.className = i === cur ? 'gold' : ''; b.onclick = () => { sfx('ui'); f(); }; nav.append(b); });
+  $('stamps').replaceChildren(); $('stamps').scrollTop = 0; $('stamps').className = ['cities', 'souv', 'souv', '', 'ach', '', 'cards'][cur];
 }
 // lo que todavía no se descubrió aparece como ???, sin pistas
 const mystery = (w, h, sc) => bigCanvas(draw(w, h, () => { R(0, 0, w, h, '#3b2a5e'); txt('?', w / 2, fl(h / 2) - fl(2.5 * sc), '#8a74a8', sc, .5); }), 1);
@@ -635,6 +636,11 @@ function bookCities({query='',region=''}={}) {
     });
     return {title,cards};
   });
+  { // los mundos secretos, al final de la lista
+    const label=words280('Mundos secretos','Secret worlds','Mundos secretos'),n=keyCount()+'/'+SECRETS.length,title=atlasEl('h3','','atlasRegion');
+    filter.add(new Option(label+' · '+n,SECRETAS)); title.append(atlasEl('span',label),atlasEl('b',n)); box.append(title);
+    rows.push({title,id:SECRETAS,cards:SECRETS.map(i=>{const card=secretCard(i);box.append(card);return{card,keys:available(i)?[TH[i].name,tr(TH[i].name)].map(norm):[]}})});
+  }
   filter.value=region;
   const empty=atlasEl('section',words280('Sin coincidencias entre tus ciudades visitadas.','No matching visited cities.','Nenhuma cidade visitada encontrada.'),'atlasEmpty');
   empty.setAttribute('role','status'); box.append(empty);
@@ -642,8 +648,8 @@ function bookCities({query='',region=''}={}) {
     const q=norm(search.value);
     summary.hidden=!!(q||filter.value);
     let total=0;
-    rows.forEach(({title,cards},j)=>{
-      const active=!filter.value||filter.value===String(j);
+    rows.forEach(({title,cards,id=''},j)=>{
+      const active=!filter.value||filter.value===(id||String(j));
       let count=0;
       for(const {card,keys} of cards){
         card.hidden=!active||!!q&&!keys.some(k=>k.includes(q));
@@ -656,22 +662,15 @@ function bookCities({query='',region=''}={}) {
   search.oninput=filter.onchange=apply;apply();
 }
 function bookBosses() { collectionGrid(true); }
-function bookSecrets() {
-  bookTabs(3); $('bookName').textContent = 'Mundos secretos · ' + keyCount() + ' / ' + SECRETS.length;
-  $('stamps').append(atlasEl('section', words280('Cada mundo se abre solo cuando llegás a su meta. Las barras muestran cuánto te falta.', 'Each world opens by itself when you reach its goal. The bars show how close you are.', 'Cada mundo se abre sozinho quando você chega à meta. As barras mostram quanto falta.'), 'albumHint'));
-  MYSTERY.forEach(([hint, target, get], j) => {
-    const i = SECRETS[j], b = document.createElement('button'), ready = available(i); b.className = 'secretCard'; b.disabled = !ready;
-    const pic = ready ? cityThumb(i, true) : bigCanvas(draw(88, 50, () => { R(0, 0, 88, 50, '#3b2a5e'); txt('?', 44, 13, CREAM, 5, .5); P(20, 12, GOLD); P(70, 34, CREAM); P(60, 10, GOLD); }), 1);
-    pic.style.width = '96px'; pic.style.height = 'auto';
-    const tx = document.createElement('span'); tx.textContent = ready ? TH[i].name : 'Secreto ' + (j + 1);
-    const sub = document.createElement('small'); const fiesta = i === NAVIDAD && get() < target; // Navidad también se abre por fecha
-    sub.textContent = ready ? '▶ Jugar' : hint + ' · ' + min(get(), target) + '/' + target;
-    b.append(pic, tx, sub);
-    if (fiesta && !ganado(i)) b.append(atlasEl('small', ready ? words280('🎄 Abierto por las fiestas, hasta el 6 de enero. Con 25 souvenirs queda para siempre.', '🎄 Open for the holidays, until January 6. With 25 souvenirs it stays open forever.', '🎄 Aberto pelas festas, até 6 de janeiro. Com 25 souvenirs fica para sempre.') : words280('🎄 También se abre del 15 de diciembre al 6 de enero.', '🎄 It also opens from December 15 to January 6.', '🎄 Também abre de 15 de dezembro a 6 de janeiro.'), 'fiesta'));
-    if (!ready) { const bar = document.createElement('i'); bar.style.setProperty('--p', min(100, get() / target * 100) + '%'); b.append(bar); } b.onclick = () => { if (!available(i)) return; chosen = i; $('passportBook').hidden = true; play(); };
-    $('stamps').append(b);
-    if(ready && visitTotal(i)) secretNotes(i);
-  });
+// tarjeta de un mundo secreto en la lista de ciudades: cerrada muestra su meta y cuánto falta; abierta lleva a su ficha, como cualquier ciudad
+const SECRETAS = 'secretas'; // valor del filtro de Ciudades que deja solo los mundos secretos
+function secretCard(i) {
+  const j = SECRETS.indexOf(i), [hint, target, get] = MYSTERY[j], abierto = available(i), visto = save.visited.includes(i), card = document.createElement('div'); card.className = 'secreta' + (abierto ? ' seen' : '');
+  const pic = abierto ? cityThumb(i, true) : mystery(88, 50, 4); pic.style.width = '100%'; pic.style.height = 'auto';
+  card.append(pic, atlasEl('span', abierto ? (save.routes.includes(i) ? '★ ' : visto ? '✓ ' : '✦ ') + TH[i].name : 'Secreto ' + (j + 1)));
+  if (!abierto) { const bar = document.createElement('i'); bar.style.setProperty('--p', min(100, get() / target * 100) + '%'); card.append(atlasEl('small', hint + ' · ' + min(get(), target) + '/' + target), bar); }
+  if (i === NAVIDAD && !ganado(i)) card.append(atlasEl('small', abierto ? words280('🎄 Hasta el 6/1. Con 25 souvenirs, para siempre', '🎄 Until Jan 6. With 25 souvenirs, forever', '🎄 Até 6/1. Com 25 souvenirs, para sempre') : words280('🎄 También del 15/12 al 6/1', '🎄 Also Dec 15 to Jan 6', '🎄 Também de 15/12 a 6/1')));
+  if (abierto) wireCity(card, i); return card;
 }
 /* ---- desafíos del día: tres tareas que cambian cada día, con premio en monedas y racha ---- */
 const today = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -809,7 +808,7 @@ function optLabels() { graphicsLabels(); $('optSound').textContent = save.mute ?
 
 /* ---- modos de juego ---- */
 const MODES = [
-  ['tour', 'Vuelta al mundo', 'El viaje de siempre: ciudad tras ciudad, con un jefe cada tres.', () => 'Récord ' + save.best],
+  ['tour', 'Vuelta al mundo', 'El viaje de siempre: ciudad tras ciudad, con un jefe cada dos.', () => 'Récord ' + save.best],
   ['endless', 'Sin fin', 'Elegí una ciudad y corré sin parar. Cada 40 segundos va más rápido.', () => 'Récord ' + (save.bestEndless || 0)],
   ['zen', 'Zen', 'Un paseo lento por las ciudades que ya conocés. Sin monedas, sin puntos y nadie te toca.', () => 'Para dejarlo corriendo'],
   ['rush', 'Boss rush', 'Los jefes que ya venciste, uno detrás de otro y cada vez más duros.', () => 'Récord ' + (save.bestRush || 0)]
@@ -841,11 +840,8 @@ function pickCity(m, name, all) {
     };
     label();stay.style.gridColumn='1/-1';box.append(stay);
   }
-  if(m==='zen'&&!all)for(const i of save.routes)if(ids.includes(i)){
-    const btn=atlasButton('★ '+TH[i].name+' · '+routeTitle(i),()=>startZenRoute(i),'gold');
-    btn.style.gridColumn='1/-1';box.append(btn);
-  }
-  for (const i of ids) { const b = document.createElement('button'); b.append(cityThumb(i, true), TH[i].name); b.onclick = () => startMode(m, i, all); box.append(b); }
+  const doble = i => m === 'zen' && !all && save.routes.includes(i) && !!TH[i].roofs; // con el sello de la ruta, en Zen también se puede pasear por el camino alternativo
+  for (const i of ids) { const b = document.createElement('button'); b.append(cityThumb(i, true), (doble(i) ? '★ ' : '') + TH[i].name); b.onclick = () => { if (doble(i)) { sfx('ui'); pickCamino(i, name); } else { zenVia = ''; startMode(m, i, all); } }; box.append(b); }
 }
 
 /* ---- trucos para probar: se abren escribiendo MIAU, o con 10 toques seguidos sobre las monedas o el cartel de pausa ---- */
@@ -870,7 +866,7 @@ const CHEATS = [
   ['+500 monedas', () => { save.money += 500; save.earned = (save.earned || 0) + 500; write(); hudTop(); return 'Tenés ' + save.money + ' monedas.'; }],
   ['Elegir la ciudad donde empezar (cualquiera)', () => { $('cheats').hidden = true; pickCity('tour', 'Truco', true); }],
   ['Saltar esta ciudad', () => cheatRun(() => { if (!boss) warpCity(); })],
-  ['Ir directo al jefe', () => cheatRun(() => { if (boss) return; if (stage % 3 !== 2 || bossStage === stage) { stage += (4 - stage % 3) % 3; warpCity(); } portalX = min(portalX, dist + 2 * W + 260); if (hills.length) { const x = dist + 40; objs = objs.filter(o => o.x < x); lots = lots.filter(l => l.x + l.w < x + 30); plats = plats.filter(q => q.x1 < x + 30); terr = terr.filter(q => q.x1 < x + 30); cutHills(x); genX = x; genHold = false; } })],
+  ['Ir directo al jefe', () => cheatRun(() => { if (boss) return; if (!bossCity() || bossStage === stage) { stage += stage % 2; warpCity(); } portalX = min(portalX, dist + 2 * W + 260); if (hills.length) { const x = dist + 40; objs = objs.filter(o => o.x < x); lots = lots.filter(l => l.x + l.w < x + 30); plats = plats.filter(q => q.x1 < x + 30); terr = terr.filter(q => q.x1 < x + 30); cutHills(x); genX = x; genHold = false; } })],
   ['Vencer al jefe que está en pantalla', () => cheatRun(() => { if (boss && !boss.dead) { boss.hp = 1; boss.safe = 0; bossHit(true); } })],
   ['Corazones llenos y 15 segundos invencible', () => cheatRun(() => { life = maxLife(); bless = 15; })],
   ['Dar todas las mejoras en esta partida', () => cheatRun(() => { for (const k of ['wings', 'fire', 'armor', 'star']) collect({ t: 'item', k, x: dist, h: cat.y + 10 }); })],

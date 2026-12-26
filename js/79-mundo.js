@@ -71,7 +71,7 @@ const MU = {
   MU.adorno('vasijas', 26, 13, (w, h) => { for (const [x, y, c] of [[0, 3, '#a8502a'], [9, 0, '#d8a050'], [18, 4, '#3a7a8a']]) { EB(x, y + 2, 8, h - y - 2, c); R(x + 2, y, 4, 3, c); R(x, y + 5, 8, 1, CREAM); } });
   hz('escarabajoRueda', { f: () => mkBall({ r: 6, c: '#9a6a3a', k: 'rock' }), b: 'rl', v: 30, bh: 6, k: 'launch', s: 1 });
   roofCity(2, { p: .6, secs: 26, st: 'piramide', entry: 'pasillo', say: 'LA PIRÁMIDE ↓', h0: 40, back: '#1c1010', lit: ['#ffb84a'] }, {
-    indoor: 1, noFar: 1, loft: 'murciTumba', pHigh: .3, pDeco: .55, hs: { flat: 1, min: 32, max: 58, steps: [8, 12, -8, -12, 0, 6, -6] }, pas: pasGen('PIRAMIDE', B, BL, RJ),
+    indoor: 1, noFar: 1, loft: 'murciTumba', pHigh: .3, pDeco: .55, hs: { flat: 1, min: 32, max: 58, steps: [8, 12, -8, -12, 0, 6, -6] }, pas: pasGen('الهرم', B, BL, RJ),
     hz: { chimenea: 'canope', aireTecho: 'cofreOro', vapor: 'cobra', cablePelado: 'telarana', basquet: 'escarabajoRueda', halconTecho: 'murcielago', dronTecho: 'ojoHorus', rata: 'escorpion', gatoCallejero: 'gatoMomia', vencejo: 'murciTumba', paloma: 'escarabajo' },
     pr: { caseta: 'sarcofago', tanque: 'anubis', cartel: 'dintel', palomar: 'altarGato', toldo: 'sistro', andamio: 'andamioTumba', salida: 'salidaTumba' },
     statics: ['chim', 'aire', 'vapor', 'cable', 'cajas'], cajas: ['anfora', 'canope', 'lingote'], deco: ['antorcha', 'vasijas', 'antorcha'], hh: seg => seg.h + 14,

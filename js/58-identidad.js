@@ -102,9 +102,8 @@
     for (let j = 0; j < 6; j++) R(45, ch - 30 + j * 4, 10, 4, ['#e8455a', '#ff9a2a', '#ffd23a', '#3fae6a', '#3f8ad0', '#8a5ad0'][j]); R(45, ch - 6, 10, 3, cc);
     R(56, ch - 30, 9, 27, '#2b2440'); L(57, ch - 10, 60, ch - 24, '#ff5a9a', 2); L(60, ch - 24, 63, ch - 12, '#7dff8a', 2); for (const [x, y] of [[58, 6], [62, 8], [61, 26]]) P(x, ch - y, '#ffe94d');
     for (let x = 11; x < w; x += 11) R(x, ch - 32, 1, 30, dk(cc, .25));
-  } }, { k: 'custom', p: 1.2, w: 20, h: 36, d(w, ch) { // oso de colores con los brazos en alto
-    R(3, ch - 3, 14, 3, '#8a8a98'); const bc = '#3f8ad0'; EB(5, ch - 22, 10, 16, bc); EB(6, ch - 30, 8, 9, bc); P(6, ch - 31, bc); P(13, ch - 31, bc); R(3, ch - 30, 3, 10, bc); R(14, ch - 30, 3, 10, bc); R(6, ch - 8, 3, 5, bc); R(11, ch - 8, 3, 5, bc);
-    EB(7, ch - 19, 6, 8, '#ffd23a'); R(5, ch - 13, 10, 2, '#e8455a'); P(8, ch - 27, INK); P(11, ch - 27, INK); R(9, ch - 25, 2, 1, INK); R(3, ch - 31, 3, 2, '#e8455a'); R(14, ch - 31, 3, 2, '#3fae6a'); P(7, ch - 21, '#fff');
+  } }, { k: 'custom', p: 1.2, w: 21, h: 28, d(w, ch) { // el mismo oso, de otro color y sobre un pedestal: es adorno, va apagado
+    osoPinta(1, ch - 28, { b: '#7d9c8c', d: '#627f71', l: '#bfd2c2', k: '#46404e', y: '#d8d0cc', r: '#a8626a', s: '#a8a4ac', g: '#a8a4ac' }); R(1, ch - 6, 19, 6, '#a8a4ac'); R(0, ch - 7, 21, 2, '#c0bcc4'); R(0, ch - 1, 21, 1, '#88848c');
   } });
   moreP(32, .2);
 

@@ -129,5 +129,5 @@ function cobraPend() {
 let navidadVista = false;
 function avisaNavidad() {
   if (navidadVista || !esNavidad() || save.visited.includes(NAVIDAD) || !$('aviso').hidden) return; navidadVista = true;
-  avisa(words280('🎄 ¡El mundo Navidad está abierto! Tocá para verlo', '🎄 The Christmas world is open! Tap to see it', '🎄 O mundo Natal está aberto! Toque para ver'), () => { if (state !== 'home') return; wake(); sfx('ui'); $('passportBook').hidden = false; bookSecrets(); });
+  avisa(words280('🎄 ¡El mundo Navidad está abierto! Tocá para verlo', '🎄 The Christmas world is open! Tap to see it', '🎄 O mundo Natal está aberto! Toque para ver'), () => { if (state !== 'home') return; wake(); sfx('ui'); bookCities({ region: SECRETAS }); });
 }

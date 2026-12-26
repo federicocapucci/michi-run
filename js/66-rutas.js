@@ -37,15 +37,15 @@ function mountainTransit(cy){
 {
   // id, nombre, entrada, base, sombra, acento, fondo, altura, escalones
   const routes=[
-    [9,'HARBOUR BRIDGE','BRIDGE','#59788c','#253751','#ffbb51','#556789',32,[12,12,-10,-14]],
+    [9,'PUENTE DE LA BAHÍA','BRIDGE','#59788c','#253751','#ffbb51','#556789',32,[12,12,-10,-14]],
     [17,'EL RETIRO','RETIRO','#ac7457','#584454','#9ed593','#496878',12,[0,4,-4,6,-6]],
-    [19,'PISTA DE HIELO','ICE','#85d6f3','#476796','#fff8ca','#485986',10,[0,0,2,-2]],
+    [19,'PISTA DE HIELO','ICE RINK','#85d6f3','#476796','#fff8ca','#485986',10,[0,0,2,-2]],
     [32,'MURO DE BERLÍN','MAUER','#a599a5','#4d465d','#ffee70','#675a78',22,[10,-12,0,6,-8]],
-    [33,'DISTRITO NEÓN','NEON','#443874','#191834','#52faff','#2c2352',30,[12,8,-14,-8]],
-    [34,'MERCADO FLOTANTE','MARKET','#b47345','#573649','#ffd744','#367c79',10,[2,-2,0]],
-    [35,'PUERTO DEPORTIVO','PORT','#546984','#2e3957','#ffb941','#457ca0',10,[4,-4,0]],
-    [42,'ESTACIÓN','RAIL','#bd7947','#532d45','#ffe694','#724969',22,[6,-6,0]],
-    [47,'MURALLA MEDIEVAL','TORN','#998693','#56455d','#edb15a','#654660',28,[8,10,-12,-8]]
+    [33,'DISTRITO NEÓN','네온','#443874','#191834','#52faff','#2c2352',30,[12,8,-14,-8]],
+    [34,'MERCADO FLOTANTE','ตลาดน้ำ','#b47345','#573649','#ffd744','#367c79',10,[2,-2,0]],
+    [35,'PUERTO DEPORTIVO','MARINA','#546984','#2e3957','#ffb941','#457ca0',10,[4,-4,0]],
+    [42,'ESTACIÓN','स्टेशन','#bd7947','#532d45','#ffe694','#724969',22,[6,-6,0]],
+    [47,'MURALLA MEDIEVAL','LINNAMÜÜR','#998693','#56455d','#edb15a','#654660',28,[8,10,-12,-8]]
   ];
   const snow='#f4fbff', glass='#9fdef0', red='#e64c58', pine='#275758';
   function truss(x,y,w,h,c){

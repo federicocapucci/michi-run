@@ -28,7 +28,7 @@
     R(1, 2, 3, h - 2, T1); R(34, 2, 3, h - 2, T1); R(1, 2, 1, h - 2, T2); R(34, 2, 1, h - 2, T2);
     L(3, 4, 12, 8, T1, 3); L(12, 8, 19, 10, T1, 3); L(19, 10, 26, 8, T1, 3); L(26, 8, 35, 4, T1, 3);
     L(4, 5, 12, 9, T2); L(26, 9, 34, 5, T2); for (const [x, y, d] of [[6, 4, -1], [10, 7, -1], [15, 9, -1], [22, 9, -1], [28, 6, -1], [32, 4, -1], [8, 9, 1], [13, 12, 1], [19, 13, 1], [25, 12, 1], [30, 9, 1]]) { R(x, y + (d < 0 ? -2 : 0), 1, 3, '#fff4d8'); P(x + 1, y + d, '#fff4d8'); P(x, y + d * 2 + (d < 0 ? 0 : 1), '#e8455a'); } /* espinas de palo borracho, con la punta roja */
-  }, { ol: null })], b: 'hg', y: [0, 0], hb: [26, 10], by: 7, k: 0, s: 0 });
+  }, { ol: null })], b: 'hg', y: [0, 0], hb: [14, 8], by: 7, k: 0, s: 0 });
   Object.assign(ROOF_PROPS, {
     tipa: () => ({ tree: 1, pl: [[0, 42, 22], [6, 36, 47]], cv: S(42, 53, (w, h) => { // tipa: una rama baja y una alta
       PG([[17, h], [18, h - 30], [19, h - 47], [23, h - 47], [24, h - 30], [26, h]], T1); R(19, h - 44, 1, 42, T2); EB(19, h - 16, 4, 5, TD);
@@ -153,7 +153,7 @@
   hz('limbo', { f: () => [0, 1].map(k => S(38, 22, (w, h) => { // la vara del limbo: se pasa por abajo
     for (const x of [1, 34]) { R(x, 2, 3, h - 2, '#c8a050'); for (let y = 6; y < h; y += 5) R(x, y, 3, 1, '#8a6a30'); R(x - 1, h - 2, 5, 2, '#8a6a30'); EB(x - 1, 0, 5, 4, k ? '#ffb347' : '#ff8a2a'); P(x + 1, k ? -1 + 1 : 1, '#ffe94d'); }
     R(3, 8, 32, 3, '#e8455a'); for (let x = 5; x < 34; x += 6) R(x, 8, 3, 3, '#ffe94d'); R(3, 8, 32, 1, '#ff8a9a');
-  }, { ol: null })), b: 'hg', y: [0, 0], hb: [26, 10], by: 7, k: 0, s: 0, fps: 6 });
+  }, { ol: null })), b: 'hg', y: [0, 0], hb: [14, 8], by: 7, k: 0, s: 0, fps: 6 });
   hz('frisbee', { f: () => [0, 1].map(k => S(13, 5, () => { EB(0, 0, 13, 5, '#ff6a9a'); EB(k ? 3 : 2, 1, 8, 2, '#ffb0c8'); R(1, 3, 11, 1, '#c84a78'); })), b: 'fl', v: 22, y: [15, 18], ry: 15, hb: [10, 4], amp: 2, k: 'smash', s: 1, coins: 3, fps: 8 });
   Object.assign(ROOF_PROPS, {
     torreBanero: () => ({ pl: [[0, 42, 22], [6, 36, 47]], cv: S(42, 53, (w, h) => { // torre de bañero, con el bañero adentro
@@ -189,7 +189,7 @@
     palmerita: () => ({ pl: [], cv: S(26, 34, (w, h) => { L(13, h, 11, 8, '#8a5a3c', 3); for (let y = 12; y < h; y += 5) R(11, y, 3, 1, '#6a4028'); for (const [a, b] of [[-11, 2], [11, 2], [-9, -5], [9, -5], [-5, 6], [6, 6], [0, -7]]) L(11, 8, 11 + a, 8 + b, a % 2 ? G1 : G2, 2); EB(10, 8, 3, 3, '#8a5a3c'); EB(13, 9, 3, 3, '#6a4028'); }) })
   });
   roofCity(15, { p: .6, secs: 26, st: 'playa', entry: 'pasillo', say: 'LA PLAYA ↓', h0: 10, back: '#2f9ad0', lit: ['#ffffff'] }, {
-    open: 1, loft: 'gaviotaTecho', pHigh: .34, pDeco: .85, hs: { flat: 1, min: 4, max: 20, steps: [4, 6, -4, -6, 0, 0, 8, -8] }, pas: pasGen('PLAYA', '#8ae8d0', '#fff0a0', '#ff6a9a'),
+    open: 1, loft: 'gaviotaTecho', pHigh: .34, pDeco: .85, hs: { flat: 1, min: 4, max: 20, steps: [4, 6, -4, -6, 0, 0, 8, -8] }, pas: pasGen('BEACH', '#8ae8d0', '#fff0a0', '#ff6a9a'),
     hz: { chimenea: 'castilloArena', aireTecho: 'heladerita', vapor: 'castilloArena', cablePelado: 'limbo', paloma: 'gaviotaPie', rata: 'cangrejo', gatoCallejero: 'perroAzotea', basquet: 'pelotaplaya', halconTecho: 'gaviotaTecho', vencejo: 'pelicanoV', dronTecho: 'frisbee' },
     pr: { caseta: 'kioscoPlaya', tanque: 'torreBanero', cartel: 'cartelPlaya', palomar: 'muelle', toldo: 'sombrillon', andamio: 'tiki', salida: 'salidaPlaya' },
     statics: ['chim', 'chim', 'aire', 'cable', 'cable', 'cajas'], high: ['toldo', 'toldo', 'tanque', 'tanque', 'palomar', 'cartel', 'andamio', 'soga'], cajas: ['cono', 'caja', 'cono'], deco: ['toalla', 'toalla', 'tablasSurf', 'baldecito', 'palmerita'],

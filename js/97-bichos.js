@@ -121,6 +121,19 @@ mkBird = function (o) {
 }
 
 /* Todo lo sólido que lastima lleva contorno: esto es lo que se había dibujado sin él (sogas con cosas colgadas, vallas y guirnaldas).
-   Agua, fuego, hielo, luces y telarañas quedan sin contorno a propósito. */
+   Luces, cortinas de hielo y telarañas quedan sin contorno a propósito. */
 for (const id of ['pulpo', 'ropa', 'bacalao', 'nazar', 'guirnalda', 'alfombraVentana', 'mototaxi', 'ramaEspinas', 'limbo', 'shimenawa', 'cordaVe', 'estandartes', 'guirnaldaTul', 'cintaObra', 'alfombrasColg', 'iceGate', 'banderinesParis', 'collarCuentas', 'regalizBarra', 'guirnaldaLuz', 'alabardas', 'lianaHueso'])
   if (HZ[id]) { const f0 = HZ[id].f; HZ[id].f = () => f0().map(s => outline(s)); }
+/* Los chorros y lo demás que brota del piso y lastima también: sin borde negro parecían adorno (pedido de Fede). */
+for (const id of ['chorro', 'vapor', 'baldosa', 'petardos', 'ola', 'petroleo', 'wok', 'lava', 'remolino', 'pocion', 'baldazo', 'chorroPlasma', 'chorroHielo', 'chorroChoco', 'manoTinta', 'vaporTaller', 'chispaMagica', 'chorroLava'])
+  if (HZ[id]) { const f0 = HZ[id].f; HZ[id].f = () => f0().map(s => outline(s)); }
+/* Todo lo que se mueve se dibuja mirando a la DERECHA y el juego lo espeja, porque avanza hacia el gato. Estos se habían dibujado al revés y andaban marcha atrás. */
+for (const id of ['pteroBebe', 'luciernagon', 'compi', 'ciempies', 'pezGloboFiesta', 'ratonCuerda', 'abejaMiel', 'pajaroCuerda', 'dragoncito', 'cometita', 'cometaRas', 'paletaCohete', 'zorroNival', 'morena', 'liebreNieve', 'avionMadera', 'plumaVeloz', 'perroAzotea'])
+  if (HZ[id]) { const f0 = HZ[id].f; HZ[id].f = () => f0().map(flipX); }
+/* Tallin: el escudo suelto en el piso no se entendía (pedido de Fede). Ahora lo lleva un lobo caballero: el lobo es el animal nacional de Estonia. Mira a la izquierda, hacia el gato, porque está quieto. */
+if (HZ.local47) {
+  const CP = ['.........rr.........', '........rrrrr.......', '....g..hhhhrrr......', '....gg.hhhhhgrr.....', '....gwghhhhhgg......', '....ggggghhhgg......', '...gggykggghhH......', 'kkgggggggwwhhH......', 'kwwwwwwggwwwHH......', '.wkkkkwwwwwHH.......', '...wwwwwwwHH........', '.......hhhhH........', '.......hhhhHg.......', '.......hhhhHggg.....', '.......hhhhHH...gg..', '.......rrrrrr..ggG..', '.......rrrrrrgggG...', '.......rrrrrrggG....', '.......gg..gg.......', '.......gg..gg.......', '......bbb.bbb.......'];
+  const ES = ['ooooooo', 'omWWmmo', 'omWWmmo', 'oWWWWWo', 'oWWWWWo', 'omWWmmo', '.omWWo.', '..oWo..', '...o...'], EP = ['.s.', '.s.', '.s.', '.s.', '.s.', '.s.', '.s.', '.s.', 'ooo', '.b.', '.g.'];
+  const co = { r: '#e0364a', g: '#767c90', G: '#5a5f72', y: '#ffd23a', w: '#f0e8e0', k: INK, h: '#d4d7e4', H: '#9ba0b4', b: '#6a4a34', o: '#f2c23c', m: '#a52e54', W: '#fff', s: '#f2f4fc' }, pinta = (F, x0, y0) => F.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (co[r[x]]) P(x0 + x, y0 + y, co[r[x]]); });
+  Object.assign(HZ.local47, { f: () => [0, 1].map(k => S(20, 21, () => { pinta(EP, 14, 3 - k); pinta(CP, 0, 0); pinta(ES, 0, 12 - k); })), k: 'flee', hb: [13, 16], fps: 3 });
+}

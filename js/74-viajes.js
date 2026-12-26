@@ -140,18 +140,8 @@ function travelFlag(i,scale=3){
 // El adelanto no modifica las visitas ni desbloquea fichas.
 function resultFact(i){
   const pool=isCity(i)?[atlasRows[atlasIndex(i)][3],...cityFacts(i).slice(2,6)]:atlasWorlds[i].slice(1);
-  const standAlone={
-    24:[,, 'Desde la Estación Espacial Internacional se ven unos 16 amaneceres en un día terrestre.'],
-    25:[,'Muchos corales viven con algas que les dan alimento y color.','Una colonia de corales puede dar refugio a miles de especies.'],
-    26:[,'Al soltar un resorte comprimido, su energía puede impulsar un objeto hacia arriba.'],
-    27:[,'Cuando un bloque de hielo se separa de un glaciar y flota en el mar se llama iceberg.'],
-    28:[,'En agua caliente se puede disolver más azúcar que en agua fría.','Cuando se evapora el agua de una mezcla con azúcar, pueden volver a formarse cristales.'],
-    29:[,'Los murciélagos escuchan el eco de sus propios sonidos para orientarse.','Al acercarse a un insecto, los murciélagos aceleran sus sonidos para seguirlo mejor.'],
-    49:[,'El estegosaurio tenía las patas traseras más largas que las delanteras.','El tiranosaurio y el estegosaurio vivieron con millones de años de diferencia. ¡Nunca se cruzaron!']
-  };
-  const options=pool.map((s,j)=>standAlone[i]?.[j]||s).filter(Boolean);
-  const others=options.filter(s=>s!==save.lastFact);
-  save.lastFact=pick(others.length?others:options);
+  const others=pool.filter(s=>s!==save.lastFact);
+  save.lastFact=pick(others.length?others:pool);
   return save.lastFact;
 }
 let prizeIds=[],rewardUpdate=0;

@@ -62,25 +62,21 @@
   st.cajas = ['daruma', 'maceta', 'maneki'];
 
   /* ---- 5 · la calle: casas bajas de madera al fondo, una maiko y un jinrikisha ---- */
-  // pagoda de n pisos con aleros curvos: x = centro, by = base, w0 = medio ancho del alero de abajo, dh = alto de cada piso
-  const pagoda = (x, by, n, w0, dh, p) => {
-    R(x - w0 + 3, by - 3, w0 * 2 - 5, 4, p.stone); R(x - w0 + 5, by - 5, w0 * 2 - 9, 2, p.stone);
-    for (let k = 0; k < n; k++) {
-      const y = by - 5 - k * dh, d = rd(w0 - k * w0 * .12), bw = rd(d * .6), h = dh - 5;
-      R(x - bw, y - h, bw * 2 + 1, h, p.wall); for (let q = -bw; q <= bw; q += max(4, rd(bw / 2.2))) R(x + q, y - h, 1, h, p.post); R(x + bw, y - h, 1, h, p.post);
-      for (const q of [-rd(bw * .55), rd(bw * .3)]) R(x + q, y - h + 3, max(2, rd(bw * .28)), max(2, h - 5), p.lit); R(x + bw - 2, y - h, 2, h, p.shade);
-      R(x - bw - 2, y - 2, bw * 2 + 5, 1, p.post); for (let q = -bw - 2; q <= bw + 2; q += 2) R(x + q, y - 2, 1, 2, p.post); // baranda
-      const ey = y - h; R(x - bw - 2, ey, bw * 2 + 5, 1, p.shade); R(x - bw - 4, ey - 1, bw * 2 + 9, 1, p.post); // ménsulas
-      for (let q = -d; q <= d; q++) { const u = abs(q) / d, up = rd(3.4 * u ** 3), top = rd(4 * (1 - u) ** .7); R(x + q, ey - 2 - up - top, 1, top + 1, q % 3 ? p.roof : p.tile); P(x + q, ey - 1 - up, p.edge); } // techo que se levanta en las puntas
-      R(x - d - 1, ey - 6, 1, 2, p.edge); R(x + d + 1, ey - 6, 1, 2, p.edge); P(x - d, ey - 1, p.gold); P(x + d, ey - 1, p.gold); // campanitas
+  // la pagoda del fondo: cinco pisos en pocos colores planos, más baja que el Fuji. x = centro, by = base
+  const pagoda = (x, by, far) => {
+    const muro = mix('#e8c8b8', far, .5), rojo = mix('#b83a34', far, .5), techo = mix('#3a3450', far, .4), luz = mix('#ffd9a0', far, .2);
+    R(x - 14, by - 3, 29, 4, mix('#8a8090', far, .5));
+    for (let k = 0; k < 5; k++) {
+      const y = by - 3 - k * 13, d = 19 - k * 2, bw = 10 - k;
+      R(x - bw, y - 9, bw * 2 + 1, 9, muro); R(x - bw, y - 9, 1, 9, rojo); R(x + bw, y - 9, 1, 9, rojo); R(x - 2, y - 7, 5, 5, luz);
+      R(x - d, y - 10, d * 2 + 1, 2, techo); R(x - d + 4, y - 12, d * 2 - 7, 2, techo); P(x - d, y - 11, techo); P(x + d, y - 11, techo); // alero con las puntas apenas levantadas
     }
-    const ty = by - 5 - n * dh - 1; R(x, ty - 22, 1, 23, p.edge); for (let i = 0; i < 6; i++) R(x - (i < 4 ? 2 : 1), ty - 5 - i * 2, i < 4 ? 5 : 3, 1, p.gold); EB(x - 1, ty - 22, 3, 4, p.gold); R(x - 3, ty - 2, 7, 2, p.roof); // aguja con anillos
+    R(x, by - 78, 1, 11, techo); R(x - 1, by - 74, 3, 1, techo); R(x - 1, by - 71, 3, 1, techo); // aguja
   };
-  const pagTones = (far, k) => ({ stone: mix('#8a8090', far, k), wall: mix('#f4e0c8', far, k), post: mix('#c83a2a', far, k * .8), lit: '#ffd9a0', shade: mix('#5a3050', far, k), roof: mix('#3a3450', far, k * .8), tile: mix('#6a6484', far, k), edge: mix('#251c38', far, k * .7), gold: mix('#ffd24a', far, k * .5) });
   TH[0].far = (w, h, a, b) => { // el Fuji con sombra y nieve, las lomas y la gran pagoda
     const by = h - 6, fx = w * .34; FAR.mount(fx, by, 210, 112, a, '#fff4ea'); PG([[fx + 6, by - 112], [fx + 17, by - 112], [fx + 105, by], [fx + 34, by]], mix(a, b, .35)); PG([[fx + 6, by - 112], [fx + 17, by - 112], [fx + 42, by - 80], [fx + 28, by - 84], [fx + 22, by - 74], [fx + 13, by - 88]], '#e8d0dc');
     for (const [dx, y0, l] of [[-10, 78, 20], [2, 76, 15]]) PG([[fx + dx, by - y0 - 6], [fx + dx + 5, by - y0 - 6], [fx + dx + 1, by - y0 + l]], '#fff4ea');
-    FAR.hills(w, by, b, 26, 5, 1); if (!sinEmblema) pagoda(rd(w * .53), by - 14, 5, 25, 18, pagTones(b, .42));
+    FAR.hills(w, by, b, 26, 5, 1); if (!sinEmblema) pagoda(rd(w * .53), by - 14, b);
   };
   const line0 = districtLine;
   districtLine = function (cy, open) {

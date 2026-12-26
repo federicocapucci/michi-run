@@ -6,7 +6,7 @@
   // fábricas de piezas chicas: todas miden lo mismo que la pieza de Nueva York a la que reemplazan
   const st13 = (id, fn, s) => hz(id, { f: () => [S(13, 14, fn)], b: 'st', k: 0, s: s || 0 });          // se salta (chimenea)
   const st20 = (id, fn) => hz(id, { f: () => [S(20, 13, fn)], b: 'st', k: 0, s: 1 });                  // se salta o se pisa (aire)
-  const barra = (id, fn) => hz(id, { f: () => [S(38, 22, fn, { ol: null })], b: 'hg', y: [0, 0], hb: [26, 10], by: 7, k: 0, s: 0 }); // se pasa deslizando (cable)
+  const barra = (id, fn) => hz(id, { f: () => [S(38, 22, fn, { ol: null })], b: 'hg', y: [0, 0], hb: [14, 8], by: 7, k: 0, s: 0 }); // se pasa deslizando (cable)
   const flota = (id, w, h, fn) => hz(id, { f: () => [0, 1].map(k => S(w, h, () => fn(k))), b: 'fl', v: 22, y: [15, 18], ry: 15, hb: [w - 3, min(4, h - 2)], amp: 2, k: 'smash', s: 1, coins: 3, fps: 4 }); // pasa a la altura de un salto (dron)
   const comba = (c, t) => { L(4, 3, 12, 8, c, t); L(12, 8, 19, 10, c, t); L(19, 10, 26, 8, c, t); L(26, 8, 34, 3, c, t); };
   const postes = (c, d, h) => { for (const x of [1, 34]) { R(x, 2, 3, h - 2, c); R(x + 2, 2, 1, h - 2, d); } };
@@ -34,7 +34,7 @@
     zorroInari: () => ({ pl: [], cv: S(14, 20, (w, h) => { R(1, h - 5, 12, 5, PD); R(1, h - 5, 12, 1, PL); EB(3, 5, 8, 11, PL); EB(4, 0, 6, 7, PL); PG([[4, 2], [4, -2], [6, 1]], PL); PG([[9, 2], [10, -2], [8, 1]], PL); P(5, 3, K); P(8, 3, K); R(4, 8, 6, 3, V); P(7, 6, '#ffd24a'); L(10, 12, 13, 6, PL, 2); }) })
   });
   roofCity(0, { p: .6, secs: 26, st: 'inari', entry: 'pasillo', say: 'FUSHIMI INARI ↓', h0: 44, back: '#16301f', lit: ['#ffb060'] }, {
-    noFar: 1, loft: 'cuervo', pHigh: .3, pDeco: .6, hs: { flat: 1, min: 36, max: 60, steps: [8, 12, -8, -12, 0, 6, -6] }, pas: pasGen('INARI', V, K, K),
+    noFar: 1, loft: 'cuervo', pHigh: .3, pDeco: .6, hs: { flat: 1, min: 36, max: 60, steps: [8, 12, -8, -12, 0, 6, -6] }, pas: pasGen('稲荷', V, K, K),
     hz: { chimenea: 'toroChico', aireTecho: 'barrilesSake', cablePelado: 'shimenawa', basquet: 'temari', halconTecho: 'cuervoTecho', dronTecho: 'farolFlota' },
     pr: { caseta: 'hokora', tanque: 'toriiDoble', cartel: 'emaRack', palomar: 'santuario', toldo: 'toldoInari', salida: 'salidaInari' },
     statics: ['chim', 'chim', 'aire', 'cable', 'cable', 'cajas'], cajas: ['maceta', 'caja', 'cono'], deco: ['toroPiedra', 'zorroInari', 'bonsai', 'toroPiedra'],
@@ -112,7 +112,7 @@
     banderaM: () => ({ pl: [], cv: S(14, 30, (w, h) => { R(1, 0, 1, h, '#6a4028'); R(0, h - 2, 4, 2, '#6a4028'); PG([[2, 1], [14, 3], [12, 8], [14, 13], [2, 15]], '#e03a3a'); R(4, 5, 6, 1, '#ffd24a'); R(4, 9, 6, 1, '#ffd24a'); R(6, 4, 2, 8, '#ffd24a'); }) })
   });
   roofCity(11, { p: .6, secs: 26, st: 'muralla', entry: 'pasillo', say: 'LA GRAN MURALLA ↓', h0: 20, back: '#3f5a44', lit: ['#ffd978'] }, {
-    noFar: 1, loft: 'cuervo', pHigh: .28, pDeco: .55, hs: { flat: 1, min: 8, max: 64, steps: [12, 16, -12, -16, 8, -8, 16, -16, 0] }, pas: pasGen('MURALLA', M1, M3, '#c8282a'),
+    noFar: 1, loft: 'cuervo', pHigh: .28, pDeco: .55, hs: { flat: 1, min: 8, max: 64, steps: [12, 16, -12, -16, 8, -8, 16, -16, 0] }, pas: pasGen('长城', M1, M3, '#c8282a'),
     hz: { chimenea: 'farolRojoM', aireTecho: 'tamborM', vapor: 'farolRojoM', cablePelado: 'estandartes', basquet: 'temari', halconTecho: 'halconTecho', dronTecho: 'cometaDragon' },
     pr: { caseta: 'garitaM', tanque: 'atalaya', cartel: 'puertaM', palomar: 'almenara', toldo: 'toldoM', salida: 'salidaM' },
     statics: ['chim', 'aire', 'aire', 'cable', 'cajas'], cajas: ['caja', 'barril', 'maceta'], deco: ['leonPiedra', 'canonM', 'banderaM'],
@@ -135,7 +135,7 @@
       legs(h, '#5a546e'); R(0, 0, 58, 20, '#2b2440'); R(1, 1, 56, 18, '#1f3a6a'); R(2, 2, 54, 1, '#ffd24a'); R(2, 17, 54, 1, '#ffd24a'); R(0, 0, 58, 1, ed()); txt('МОСКВА', 29, 5, '#ffffff', 1, .5); for (let x = 8; x < 52; x += 6) P(x, 13, '#ffd24a'); R(6, 12, 46, 1, '#c8282a'); }) }),
     salidaMetro: () => salida({ wall: '#2f6ab8', line: '#1f4a88', cap: '#c9c4d6', capS: '#8a8e9c', frame: '#e4e8f0', door: '#8a8e9c', plain: 1 })
   });
-  roofCity(12, { p: .6, secs: 26, st: 'metro', entry: 'pasillo', say: 'МЕТРО ↓', h0: 30, back: '#2a2030', lit: ['#ffe9a8'] }, {
+  roofCity(12, { p: .6, secs: 26, st: 'metro', entry: 'pasillo', say: 'EL METRO ↓', h0: 30, back: '#2a2030', lit: ['#ffe9a8'] }, {
     noFar: 1, indoor: 1, pHigh: .26, pDeco: .4, hs: { flat: 1, min: 26, max: 34, steps: [0, 0, 4, -4], len: (n, sp) => max(270, sp * 3.2) + rand() * 70 }, pas: pasGen('МЕТРО', '#8a2a3a', '#e8dcc8', '#c8282a'),
     hz: { chimenea: 'ventTokio', dronTecho: 'avionPapel' },
     pr: { caseta: 'cajaMetro', tanque: 'equipoMetro', cartel: 'cartelMetro', salida: 'salidaMetro' },

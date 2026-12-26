@@ -79,11 +79,6 @@ function routeBadge(i,paper){
   badge.style.cssText='margin:8px 0;padding:7px;color:'+(ok?'#ffe284':'#d6c5dc')+';background:#362453;border:2px dashed currentColor;text-align:center';
   paper.append(badge);
 }
-function startZenRoute(i){
-  if(!save.routes.includes(i)||!TH[i].roofs)return;
-  startMode('zen',i,true);
-  if(zenWalk()&&z===i){roofEnter();bannerTxt[1]=routeTitle(i).toUpperCase()}
-}
 function chest280(x,y,open){
   R(x-7,y-7,14,8,INK);R(x-6,y-6,12,6,'#b45128');
   for(const dx of [-5,4])R(x+dx,y-6,2,6,GOLD);

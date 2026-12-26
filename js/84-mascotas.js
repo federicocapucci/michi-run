@@ -150,7 +150,7 @@ const perkText = i => { const p = PERKS[i]; return p ? words280(p.es, p.en, p.pt
     if (mod('shell')) suit = true;
   };
   const next0 = nextCity;
-  nextCity = function () { next0(); if (demo || gmode === 'zen') return; if (has('light')) bless = max(bless, 1 + 3 * has('light')); if (mod('shell') && stage % 3 === 0) suit = true; if (!warping) offerT = .001; }; // las cartas salen en el momento de cruzar, antes de que el gato esté en plena carrera
+  nextCity = function () { next0(); if (demo || gmode === 'zen') return; if (has('light')) bless = max(bless, 1 + 3 * has('light')); if (mod('shell') && stage % 3 === 0) suit = true; if (!warping && stage % 2) offerT = .001; }; // una carta cada 2 ciudades (en el 1.er cruce, el 3.º, el 5.º...); las cartas salen en el momento de cruzar, antes de que el gato esté en plena carrera
 
   /* ---- en cada cuadro ---- */
   // pelo erizado y jefes sin golpes: se anota el golpe acá y los enemigos caen en el cuadro siguiente
@@ -158,6 +158,7 @@ const perkText = i => { const p = PERKS[i]; return p ? words280(p.es, p.en, p.pt
   damage = function (pit, o) { const l0 = life, s0 = suit, v0 = has('seven'), b = boss, r = damage0(pit, o); if (!demo && (life < l0 || suit !== s0 || has('seven') !== v0)) { if (b) b.golpe = true; else if (has('thorn')) thornDue = true; } return r; };
   const collect0 = collect;
   collect = function (o) { collect0(o); if (o.k === 'melon' && !demo && has('fruit') && life < maxLife()) { life++; floatTxt('♥ +1', o.x, o.h + 16, '#ff8fab'); } };
+  const UFF = 7; // a cuántos píxeles hay que pasar para que cuente como «por un pelo»
   const step0 = step280;
   step280 = function (dt) {
     step0(dt); if (demo || gmode === 'zen') return;
@@ -171,11 +172,17 @@ const perkText = i => { const p = PERKS[i]; return p ? words280(p.es, p.en, p.pt
       orbCd[i] = max(0, (orbCd[i] || 0) - dt); if (orbCd[i]) continue; const [ox, oh] = orbPos(i);
       for (const o of objs) { if ((o.t !== 'hz' && o.t !== 'fall') || o.gone || o.hid || !o.d.k) continue; const hb = hurtBox(o); if (hb && abs(o.x + (o.ox || 0) - ox) < hb[0] / 2 + 5 && oh > hb[2] - 5 && oh < hb[2] + hb[1] + 5 && defeat(o, 'fire')) { orbCd[i] = 2.2; break; } }
     }
-    for (const o of objs) { // por un pelo: pasar muy cerca de un peligro sin tocarlo
-      if (o.t !== 'hz' || o.gone || o.nm || boss) continue; const dx = (o.x + (o.ox || 0) - dist) * face; if (dx > 0 || dx < -14) continue; o.nm = 1;
-      const hb = hurtBox(o); if (!hb || inv > 0 || power > 0 || cat.on) continue; const over = cat.y - (hb[2] + hb[1]), under = hb[2] - (cat.y + SLIDE_H);
-      if ((!cat.gr && over >= -1 && over < 6) || (cat.slide > 0 && under >= 0 && under < 7)) { const p = rd(5 * (1 + mod('score'))); score += p; if (comboN) comboLeft = max(comboLeft, 3.5); stat('uff'); floatTxt(words280('¡UFF! +', 'PHEW! +', 'UFA! +') + p, dist, cat.y + 24, '#9ff0ff'); }
+    if (!boss) for (const o of objs) { // por un pelo: la distancia más chica al peligro, por arriba, por abajo, adelante o atrás, mientras salta o se desliza
+      if (o.t !== 'hz' || o.gone || o.nm) continue; const dx = (o.x + (o.ox || 0) - dist) * face; if (dx > 60 || dx < -90) continue;
+      const hb = hurtBox(o); if (!hb) continue; const lado = max(0, abs(dx) - hb[0] / 2 - 3), alto = max(0, cat.y - hb[2] - hb[1], hb[2] - cat.y - (cat.slide > 0 && cat.gr ? SLIDE_H : CAT_H));
+      if (lado < 9 && (inv > 0 || power > 0 || cat.on && cat.on.o === o)) o.nm = 1; // lo tocó, lo pisó o no corría peligro
+      else if (!cat.gr || cat.slide > 0) o.hueco = min(o.hueco ?? 99, Math.hypot(lado, alto));
+      if (!o.nm && dx < 0 && lado > UFF) {
+        o.nm = 1; if (!(o.hueco <= UFF)) continue;
+        const p = rd(5 * (1 + mod('score'))); score += p; if (comboN) comboLeft = max(comboLeft, 3.5); stat('uff'); floatTxt(words280('¡UFF! +', 'PHEW! +', 'UFA! +') + p, dist, cat.y + 24, '#9ff0ff');
+      }
     }
+
   };
   const orbPos = i => { const a = t * 3.1 + i * 6.283 / max(1, has('orb')); return [dist + cos(a) * 25, cat.y + 8 + sin(a) * 19]; };
   const tick0 = tick;

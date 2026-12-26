@@ -107,6 +107,16 @@ function outline(cv, col = INK) {
   }
   x.putImageData(d, 0, 0); return cv;
 }
+// copia sin el contorno, para los adornos: el borde negro queda solo en lo que se pisa, se junta o lastima. Lo que no tenía contorno vuelve igual
+function sinBorde(cv, col = INK) {
+  const w = cv.width, h = cv.height, d = cv.getContext('2d').getImageData(0, 0, w, h), a = d.data, [r, gg, b] = rgb(col), fuera = [];
+  const op = (x, y) => x >= 0 && y >= 0 && x < w && y < h && a[(y * w + x) * 4 + 3] > 40; let n = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (op(x, y) && (!op(x - 1, y) || !op(x + 1, y) || !op(x, y - 1) || !op(x, y + 1))) { n++; const i = (y * w + x) * 4; if (a[i] === r && a[i + 1] === gg && a[i + 2] === b) fuera.push(i); }
+  if (!n || fuera.length / n < .6) return cv;
+  for (const i of fuera) a[i + 3] = 0;
+  let piso = true; for (let x = 0; x < w; x++) if (a[((h - 1) * w + x) * 4 + 3]) piso = false; // el contorno ocupaba la fila de abajo: se baja para que siga apoyado
+  const c = mk(w, h); c.getContext('2d').putImageData(d, 0, piso ? 1 : 0); for (const k of ['ax', 'ay', 'nw', 'nh', 'pt']) if (cv[k] !== undefined) c[k] = cv[k]; return c;
+}
 // sprite con contorno automático. fn dibuja en una caja w×h; ancla por defecto: centro de la base.
 function S(w, h, fn, o = {}) {
   // w y h pueden venir como [tamaño, margen extra]: espacio para lo que sobresale (antenas, sombreros, sogas)

@@ -1,6 +1,6 @@
 'use strict';
 /* ============ Jefes ============
-   Cada 3 ciudades, antes del portal, la cámara se traba y aparece el jefe de esa ciudad.
+   Cada 2 ciudades, antes del portal, la cámara se traba y aparece el jefe de esa ciudad.
    Primero hay una presentación de unos 2 segundos (st 'enter' e 'intro') en la que el gato ya se mueve pero nada lastima.
    El gato deja de correr solo: se mueve con izquierda/derecha y además salta, se desliza y patea.
    Cómo se le pega: lo pateado sale derecho hacia donde mira el gato (sin apuntar), pisándolo (salvo los que pinchan),
@@ -117,16 +117,31 @@ const PLAT = {
 };
 const platSpr = (k, w) => cache('bplat' + k + w, () => S([w, 4], [12, 5], () => PLAT[k](w), { ax: 0, ay: 0 }));
 let ring = null; // decorado del escenario: queda en pie después de la pelea, hasta que sale de la pantalla
+const arenaX = (q, cam) => { const w = min(q[2], rd(W * .22)); return [cam + rd(clamp(W * q[0], 14, W - w - 12)), w]; };
+/* Entrada: la arena ya está armada en la calle y se la ve llegar. El gato entra corriendo y la cámara frena con él (frena* en segundos y píxeles),
+   así no hay ningún corte. El tramo de frenado sale de la velocidad: la cámara arranca igual de rápido que venía. */
+const arenaCam = () => portalX - (W - 46), frenaLargo = () => clamp(CX - 18, 12, 46);
+const frenaU = b => b.frT > 0 ? clamp(1 - b.fr0 / b.frT, 0, 1) : 0, frenaX = b => b.frL * frenaU(b) ** 2;
+function arenaCerca() {
+  const cam = arenaCam(); if (roofMode || roofDown || dist - CX + W + 20 < cam || (ring && !ring.pre && ring.cam > dist - CX - W - 20)) return; // la anterior todavía se ve
+  ring = { cam, joy: 0, pre: 1 };
+}
 function arenaPlat(q) {
-  const b = boss, o = q[3] || {}, w = min(q[2], rd(W * .22)), x = b.cam + rd(clamp(W * q[0], 14, W - w - 12)), p = addPlat({ x0: x, x1: x + w, h: q[1], k: o.k ? 'plank' : 'arena' });
+  const b = boss, o = q[3] || {}, [x, w] = arenaX(q, b.cam), p = addPlat({ x0: x, x1: x + w, h: q[1], k: o.k ? 'plank' : 'arena' });
   p.arena = 1; p.skin = b.cfg.p; p.q = o; p.hx = x; p.hb = q[1]; p.wd = w; p.ok = true; if (o.k) p.crumble = 1; return p;
 }
+// dónde va una plataforma según el reloj: [x, altura]
+function arenaPos(q, w, hx, x0, x1, tt) {
+  const o = q[3] || {}; if (!o.m) return [hx, q[1]];
+  const a = tt * (o.m === 'c' ? .8 : 1.15) + (o.ph || 0), am = min(o.a, W * .13);
+  return [clamp(hx + (o.m === 'v' ? 0 : cos(a) * am), x0 - 6, x1 - w + 6), q[1] + (o.m === 'h' ? 0 : o.m === 'v' ? sin(a) * o.a : sin(a) * 20)];
+}
 function platsTick(b, dt) {
-  const c = cat;
+  const c = cat; b.pt += dt; // reloj propio: el del jefe vuelve a cero al presentarse y las haría saltar
   b.lay.forEach((q, i) => {
     const p = b.plats[i];
     if (p.dead) { if (!b.dead) { p.re = (p.re ?? 3.2) - dt; if (p.re <= 0) { b.plats[i] = arenaPlat(q); puff(p.x0 + p.wd / 2, p.h, 6, '#fff'); } } return; }
-    if (!p.q.m) return; const a = b.t * (p.q.m === 'c' ? .8 : 1.15) + (p.q.ph || 0), am = min(p.q.a, W * .13), nx = clamp(p.hx + (p.q.m === 'v' ? 0 : cos(a) * am), b.x0 - 6, b.x1 - p.wd + 6), nh = p.hb + (p.q.m === 'h' ? 0 : p.q.m === 'v' ? sin(a) * p.q.a : sin(a) * 20), dx = nx - p.x0;
+    if (!p.q.m) return; const [nx, nh] = arenaPos(q, p.wd, p.hx, b.x0, b.x1, b.pt), dx = nx - p.x0;
     p.x0 = nx; p.x1 = nx + p.wd; p.h = nh; if (c.on === p && c.gr) { dist += dx; c.y = nh; } if (b.on === p) { b.x += dx; b.base = nh; }
   });
 }
@@ -136,6 +151,7 @@ function drawRing(camX, cy) {
   const r = ring, x0 = r.cam - camX; if (x0 < -W - 20) { ring = null; return; } if (x0 > W + 10) return;
   const y = GY + cy + EY(portalX - 30), cheer = r.joy > t, cs = [T.pal[6], '#fff4d8', '#ff5a7a', '#ffd23a', '#59d0ff'];
   for (let i = 0, x = 8; x < W - 6; x += 12, i++) { const s = fanSpr((i * 7 + z) % 6, cheer ? 1 : 0), j = cheer ? abs(sin(t * 11 + i * 1.7)) * 5 : max(0, sin(t * 2.2 + i * 2.1)) * 1.6; B(s, x0 + x, y - 9 - rd(j)); }
+  if (r.pre) { const cfg = bossExtra(z); for (const q of ARENA[cfg.l] || []) { const [hx, w] = arenaX(q, r.cam), [px, ph] = arenaPos(q, w, hx, r.cam + 12, r.cam + W - 14, 0); B(platSpr(cfg.p, w), rd(px - camX), y - rd(ph)); } } // antes de la pelea, las plataformas son solo dibujo
   R(x0 + 2, y - 11, W - 4, 2, '#fff4d8'); R(x0 + 2, y - 5, W - 4, 2, '#fff4d8'); R(x0 + 2, y - 9, W - 4, 1, INK); R(x0 + 2, y - 3, W - 4, 1, INK);
   for (let x = 2; x < W; x += 24) { R(x0 + x, y - 14, 4, 14, INK); R(x0 + x + 1, y - 13, 2, 13, T.pal[6]); }
   const gy = max(24, GY - 104) + cy; for (let x = 4; x < W - 6; x += 9) { const yy = gy + rd(sin((x / W) * PI * 3) ** 2 * 8), i = (x / 9 | 0); R(x0 + x, yy, 9, 1, INK); PG([[x0 + x + 1, yy + 1], [x0 + x + 8, yy + 1], [x0 + x + 4.5 + sin(t * 3 + i) * 1.2, yy + 8]], cs[i % 5]); }
@@ -144,16 +160,16 @@ function drawRing(camX, cy) {
 
 /* ---------- comienzo ---------- */
 function startBoss() {
-  const cam = portalX - (W - 46), [type, , name] = bossDef(z), fr = bossFrames(z), n = gmode === 'rush' ? stage : fl(stage / 3), kick = [], cfg = bossExtra(z);
+  const cam = portalX - (W - 46), [type, , name] = bossDef(z), fr = bossFrames(z), n = gmode === 'rush' ? stage : fl(stage / 3) /* la dureza va con lo recorrido, no con cuántos jefes salieron */, kick = [], cfg = bossExtra(z);
   bossStage = stage;
   for (const o of objs) if (o.t !== 'coin' && o.x > cam - 20) { o.gone = true; if (o.pl) o.pl.dead = true; if (o.pl2) o.pl2.dead = true; }
   for (const k in T.haz) for (const q of T.haz[k]) { const d = HZ[q]; if (d && (d.k === 'launch' || d.k === 'smash') && !d.solid && ['st', 'rl', 'wk', 'hp'].includes(d.b) && !kick.includes(q)) kick.push(q); }
   const half = fr[0].nw * .5 + 3, hp = type === 'quiz' || type === 'trick' ? 3 + (n > 2 ? 1 : 0) : 3 + min(n, 2); // 3, 4 y 5 de vida
   boss = {
     type, name, cfg, fr, z, cam, n, x0: cam + 12, x1: cam + W - 14, x: 0, h: 0, half, w: fr[0].nw * .7, hh: fr[0].nh * .85, hp, max: hp, lvl: min(1.6, 1 + n * .1), t: 0, tm: 0, st: 'enter', hitT: 0, cnt: 0, side: 1, dir: -1,
-    shots: [], ammo: [], waves: [], marks: [], mobs: [], ammoIds: kick.length ? kick : ['caja', 'cono'], ammoT: 1.2, hurt: false, soft: false, hidden: false, dead: 0, base: 0, stun: 0, chip: 0, kb: 0, kv: 0, slip: 0, time: 0, last: '', size: 0, asked: []
+    shots: [], ammo: [], waves: [], marks: [], mobs: [], ammoIds: kick.length ? kick : ['caja', 'cono'], ammoT: 1.2, hurt: false, soft: false, hidden: false, dead: 0, base: 0, pt: 0, fr0: 0, frL: max(0, cam + CX - dist), frT: 0, stun: 0, chip: 0, kb: 0, kv: 0, slip: 0, time: 0, last: '', size: 0, asked: []
   };
-  const b = boss; b.posL = b.x0 + half; b.posR = b.x1 - half; b.home = type === 'flyer' || type === 'serpent' ? b.cam + W * .6 : b.posR; b.x = b.home;
+  const b = boss; b.frT = 2 * b.frL / max(40, speedNow()); b.posL = b.x0 + half; b.posR = b.x1 - half; b.home = type === 'flyer' || type === 'serpent' ? b.cam + W * .6 : b.posR; b.x = b.home;
   b.air = ['flyer', 'serpent'].includes(type) ? 46 : 0; b.drop = ['flyer', 'serpent', 'thrower', 'guard', 'quiz', 'trick', 'splitter'].includes(type); b.h = b.drop ? 170 : 0; if (!b.drop) b.x = b.cam + W + 60;
   b.lay = ARENA[cfg.l] || []; b.plats = b.lay.map(arenaPlat); ring = { cam, joy: 0 };
   save.bossSeen = save.bossSeen || []; if (!save.bossSeen.includes(z)) save.bossSeen.push(z);
@@ -193,7 +209,7 @@ function bossHit(force) {
   if (!force && b.shield) { clang(b.x, b.h + b.hh * .6); b.hitT = .3; return false; }
   impact280(.06); b.hp--; b.hitT = b.safe = .9; b.white = .16; b.sq = 1; shake = .2; score += 60; sfx('smash'); burst(b.x, b.h + b.hh * .6, ['#fff', GOLD, '#ff5a7a'], 16); floatTxt('¡PUM!', b.x, b.h + b.hh + 8, '#fff'); if (ring) ring.joy = t + 1;
   fx.push({ ring: 26, x: b.x, h: b.h + 2, vx: 0, vy: 0, g: 0, d: .3, d0: .3 });
-  if (b.hp <= 0) { b.dead = 1.6; b.shots = []; b.waves = []; b.marks = []; b.cast = b.ask = b.hats = null; b.hidden = false; for (const q of b.mobs) burst(q.x, q.h + 6, '#fff', 8); b.mobs = []; for (const o of objs) if (o.t === 'hz' && o.x > b.cam - 10) o.gone = true; if (ring) ring.joy = t + 6; sfx('star'); return true; }
+  if (b.hp <= 0) { b.dead = 1; b.shots = []; b.waves = []; b.marks = []; b.cast = b.ask = b.hats = null; b.hidden = false; for (const q of b.mobs) burst(q.x, q.h + 6, '#fff', 8); b.mobs = []; for (const o of objs) if (o.t === 'hz' && o.x > b.cam - 10) o.gone = true; if (ring) ring.joy = t + 6; sfx('star'); return true; }
   if (b.type === 'splitter') split(b);
   if (!b.rage && b.hp <= b.max / 2) { b.rage = 1; b.roar = .9; b.cast = null; floatTxt(words280('¡SE ENOJÓ!', 'ANGRY!', 'FICOU BRAVO!'), b.x, b.h + b.hh + 20, '#ff5a5a'); sfx('boss'); fx.push({ ring: 60, x: b.x, h: b.h + 6, vx: 0, vy: 0, g: 0, d: .5, d0: .5, tint: '#ff6a5a' }); }
   recoil(b); return true;
@@ -254,13 +270,13 @@ function pickAtk(b) { const a = b.cfg.a.filter(q => (q !== b.last || b.cfg.a.len
 function bossTick(dt, wdt, sp) {
   const b = boss, c = cat, m = bossPace(b);
   if (b.kb > 0) { b.kb -= dt; dist += b.kv * dt; }
-  if (b.cfg.g === 'hielo') { b.slip += ((c.mv || 0) * sp * .55 - b.slip) * min(1, dt * 2.4); if (!c.mv && c.gr) dist += b.slip * dt; } // el piso helado sigue llevando al gato un ratito
+  if (b.cfg.g === 'hielo' && !frenaU(b)) { b.slip += ((c.mv || 0) * sp * .55 - b.slip) * min(1, dt * 2.4); if (!c.mv && c.gr) dist += b.slip * dt; } // el piso helado sigue llevando al gato un ratito
   if (b.cfg.g === 'viento' && !b.dead && b.st !== 'enter' && b.st !== 'intro') { const u = b.t % 8; b.wind = u > 5 ? (fl(b.t / 8) % 2 ? 1 : -1) : 0; if (b.wind) { dist += b.wind * 34 * dt; if (rand() < .4) fx.push({ x: b.cam + (b.wind > 0 ? 0 : W), h: 6 + rand() * 90, vx: b.wind * 260, vy: 0, c: '#ffffffb0', d: .9, s: 2, g: 0 }); } }
   dist = clamp(dist, b.x0, b.x1);
-  b.t += wdt; b.tm += wdt; b.hitT = max(0, b.hitT - dt); b.safe = max(0, (b.safe || 0) - dt); b.white = max(0, (b.white || 0) - dt); b.sq = max(0, (b.sq || 0) - dt * 4);
+  b.fr0 += wdt; b.t += wdt; b.tm += wdt; b.hitT = max(0, b.hitT - dt); b.safe = max(0, (b.safe || 0) - dt); b.white = max(0, (b.white || 0) - dt); b.sq = max(0, (b.sq || 0) - dt * 4);
   for (const o of objs) { if (o.fallIn) { o.oy = max(0, o.oy - 250 * wdt); if (!o.oy) o.fallIn = 0; } if (o.t === 'hz' && o.x < b.cam - 14) o.gone = true; }
   platsTick(b, wdt);
-  if (b.dead) { b.dead -= dt; b.h = max(b.type === 'quiz' ? b.base : 0, b.h - 120 * dt); if (rand() < .35) burst(b.x + rand() * b.w - b.w / 2, b.h + rand() * b.hh, [GOLD, '#fff', '#ff8a2a'], 5); if (b.dead <= 0) bossWin(); return; }
+  if (b.dead) { b.dead -= dt; b.h = max(b.type === 'quiz' ? b.base : 0, b.h - 120 * dt); if (rand() < .55) burst(b.x + rand() * b.w - b.w / 2, b.h + rand() * b.hh, [GOLD, '#fff', '#ff8a2a'], 5); if (b.dead <= 0) bossWin(); return; }
   if (b.st === 'enter') { // entra en escena
     if (b.drop) { b.h = max(b.air, b.h - 260 * wdt * (b.air ? .7 : 1.4)); if (b.h <= b.air) { b.st = 'intro'; if (!b.air) { shake = .3; sfx('land'); puff(b.x, 1, 10); } } } else { b.x -= 190 * wdt; if (b.x <= b.home) { b.x = b.home; b.st = 'intro'; } }
     if (b.st === 'intro') { b.tm = 0; b.t = 0; } return;

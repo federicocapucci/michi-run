@@ -38,7 +38,7 @@ hz('cablePelado', { f: () => [0, 1].map(k => S(38, 22, (w, h) => {
   L(4, 3, 12, 8, '#2b2440', 2); L(12, 8, 19, 10, '#2b2440', 2); L(19, 10, 26, 8, '#2b2440', 2); L(26, 8, 34, 3, '#2b2440', 2);
   const sx = k ? 22 : 15; for (const [dx, dy, c] of [[0, 0, '#fff'], [-2, 2, '#ffe94d'], [2, 1, '#ffe94d'], [-1, 4, '#ff8a2a'], [3, 4, '#ffe94d'], [1, -2, '#ffe94d'], [-3, -1, '#fff'], [0, 6, '#ffe94d']]) P(sx + dx, 11 + dy, c);
   PG([[11, h - 1], [16, h - 10], [21, h - 1]], '#ffd24a'); R(15, h - 7, 2, 3, INK); P(15, h - 3, INK); P(16, h - 3, INK); // cartel de peligro
-}, { ol: null })), b: 'hg', y: [0, 0], hb: [26, 10], by: 7, k: 0, s: 0, fps: 8 });
+}, { ol: null })), b: 'hg', y: [0, 0], hb: [14, 8], by: 7, k: 0, s: 0, fps: 8 });
 // Enemigos del aire. El dron pasa por arriba de la cabeza: solo molesta si saltás, y si lo pisás o lo pateás suelta monedas. El halcón baja en picada: hay que deslizar o patearlo.
 hz('dronTecho', { f: () => [0, 1].map(k => S(19, 9, (w, h) => { R(2, 3, 15, 4, '#3a4662'); R(2, 3, 15, 1, '#6a7a9a'); R(7, 6, 5, 3, '#2b2440'); P(9, 7, '#ff5a5a'); for (const x of [1, 14]) { R(x + 1, 1, 2, 2, '#8a8e9c'); R(k ? x - 1 : x, 0, k ? 6 : 4, 1, '#c9c4d6'); } P(3, 5, '#8dfff6'); P(15, 5, '#8dfff6'); })), b: 'fl', v: 22, y: [15, 18], ry: 15, amp: 2, k: 'smash', s: 1, coins: 3, fps: 12 });
 hz('halconTecho', { f: () => bird('halT', { L: 12, c: '#8a6a4a', wing: '#5a4030', headC: '#6a4a36', beak: 3, beakC: '#ffc83a', legC: '#ffc83a', tailC: '#4a3426' }).fly, b: 'sw', k: 'flee', s: 1 });
@@ -117,7 +117,7 @@ const ROOF_PROPS = {
   canos: () => ({ pl: [], cv: S(44, 9, (w, h) => { R(0, 3, 44, 4, '#8a8e9c'); R(0, 3, 44, 1, '#c9c4d6'); for (const x of [6, 22, 38]) { R(x, 2, 3, 6, '#6a6e7c'); R(x, 7, 3, 2, '#5a546e'); } R(40, 0, 4, 4, '#8a8e9c'); EB(39, 0, 6, 3, '#b8bcc8'); }) }),
   huerta: () => ({ pl: [], cv: S(30, 13, (w, h) => { /* cajón de madera con plantitas separadas: tomates y lechugas */ for (let i = 0; i < 4; i++) { const x = 1 + i * 7; if (i % 2) { EB(x, 2, 7, 6, '#4f9a4a'); EB(x + 1, 2, 4, 3, '#8fd06a'); } else { R(x + 3, 0, 1, 7, '#2f7a42'); R(x + 1, 1, 5, 2, '#4f9a4a'); R(x, 4, 7, 2, '#3f8a4a'); P(x + 1, 3, '#ff4f5a'); P(x + 5, 3, '#ff4f5a'); P(x + 3, 5, '#ff4f5a'); } } R(0, 7, 30, 6, '#a8703f'); R(0, 7, 30, 1, '#d9a066'); R(0, 10, 30, 1, '#7a4a2a'); for (const x of [0, 14, 28]) R(x, 7, 2, 6, '#c98d54'); }) })
 };
-const roofProp = k => { const m = (RS().pr && RS().pr[k]) || k; return cache('rprop' + m, () => ROOF_PROPS[m]()); }; // cada ciudad puede cambiar una pieza por la suya, del mismo tamaño
+const roofProp = k => { const m = (RS().pr && RS().pr[k]) || k; return cache('rprop' + m, () => { const r = ROOF_PROPS[m](); if (k !== 'salida' && !r.pl.length) r.cv = sinBorde(r.cv); /* adorno: no se pisa ni lastima */ return r; }); }; // cada ciudad puede cambiar una pieza por la suya, del mismo tamaño
 // soga de ropa por la que se camina: de x0 a x1, a la altura top; los postes bajan hasta el techo de cada punta (ha y hb)
 function putRope(x0, x1, top, ha, hb, coins) {
   const w = rd(x1 - x0), e = min(ha, hb), hh = top - e + 1, rng = RNG(seedN++ * 331 + 9), cs = ['#fff', '#ff8fab', '#7cc8ff', '#ffd23a', '#8fe0a0', '#ff9a5a', '#c8a0ff'];
@@ -134,6 +134,7 @@ function putRope(x0, x1, top, ha, hb, coins) {
 }
 function putProp(k, x, h, coins) {
   const pr = roofProp(k), w = pr.cv.width, lot = { x: x - w / 2, w, cv: pr.cv, pl: [], e: h, rprop: 1 };
+  if (!pr.pl.length && k !== 'salida' && k !== 'medianera') lot.backdrop = true; // adorno: además va apagado
   if (pr.loft) lot.loft = 1; if (pr.tree) lot.tree = 1;
   for (const [a, b, ph, fl2] of pr.pl) { const pl = addPlat({ x0: lot.x + 1 + a, x1: lot.x + 1 + b, h: h + ph, k: fl2 === 'c' ? 'plank' : 'prop', bounce: fl2 === 'b', crumble: fl2 === 'c' ? 1 : 0 }); pl.ok = true; lot.pl.push(pl); if (coins) { const n = min(4, fl((b - a - 6) / 11)); for (let i = 0; i < n; i++) addObj({ t: 'coin', x: (pl.x0 + pl.x1) / 2 + (i - (n - 1) / 2) * 11, h: pl.h + 9 }); } }
   lots.push(lot); return lot;
@@ -146,15 +147,17 @@ const roofSign = () => cache('roofSign2', () => S(22, 34, (w, h) => { // cartel 
 let roofTopH = 0, roofTopX = 0; // altura del último techo de la escalera y dónde termina: quien pasa por ahí a esa altura, sube; quien pasa por abajo, sigue por la calle
 // Entrada por pasillo (caminos especiales): un hueco iluminado entre dos edificios, con su cartel. El tramo de calle queda sin obstáculos,
 // así nadie desliza ahí por accidente. Quien desliza mientras pasa por delante, entra; quien no, sigue por la calle. No se frena la ciudad: sigue armándose.
-const pasGen = (label, a, b, acc) => () => draw(50, 52, () => {
+// el cartel va en el idioma del lugar; los mundos secretos no tienen uno propio: [es, en, pt] sigue al del jugador. Las letras altas (chino, árabe…) piden un cartel más alto, que sube por encima de la cornisa
+const pasGen = (label, a, b, acc) => () => { const letra = Array.isArray(label) ? words280(...label) : label, sube = max(0, th(letra) - 5, /[À-Ý]/.test(letra) ? 1 : 0); return draw(50, 52 + sube, () => { g.translate(0, sube);
   R(0, 6, 50, 46, a); R(0, 6, 3, 46, lt(a, .15)); R(46, 6, 4, 46, dk(a, .2)); for (let y = 14; y < 52; y += 8) R(0, y, 50, 1, dk(a, .12)); R(-1, 3, 52, 4, b); R(0, 6, 50, 1, dk(b, .3));
   PG([[9, 52], [9, 26], [13, 19], [20, 15], [30, 15], [37, 19], [41, 26], [41, 52]], '#1a1030'); PG([[12, 52], [12, 27], [16, 21], [21, 18], [29, 18], [34, 21], [38, 27], [38, 52]], '#3a2a50'); PG([[16, 52], [18, 34], [32, 34], [34, 52]], '#ffd978'); PG([[19, 52], [20, 40], [30, 40], [31, 52]], '#ffe9a8'); // el pasillo, con luz al fondo
   for (let i = 0; i < 3; i++) R(15 + i * 2, 49 - i * 3, 20 - i * 4, 1, '#b8862a'); R(7, 24, 2, 28, b); R(41, 24, 2, 28, b); R(24, 19, 2, 5, '#2b2440'); EB(22, 23, 6, 6, '#ffe9a8'); EB(20, 21, 10, 10, '#ffe9a830');
-  const tw2 = tw(label); R(24 - fl(tw2 / 2) - 3, 6, tw2 + 6, 9, acc); R(24 - fl(tw2 / 2) - 3, 6, tw2 + 6, 1, lt(acc, .35)); R(24 - fl(tw2 / 2) - 3, 14, tw2 + 6, 1, dk(acc, .3)); txt(label, 25, 8, '#fff', 1, .5);
-});
+  const tw2 = tw(letra), y = 6 - sube, x = max(0, 24 - fl(tw2 / 2) - 3), w = min(50 - x, tw2 + 6); R(x, y, w, 9 + sube, acc); R(x, y, w, 1, lt(acc, .35)); R(x, 14, w, 1, dk(acc, .3)); txt(letra, x + fl((w - tw2) / 2), WD[letra] ? y + 2 + fl(sube / 2) : 8, '#fff');
+}); };
+const pasCartel = () => cache('rpas' + z + LANG, RS().pas || pasGen(['ATAJO', 'SHORTCUT', 'ATALHO'], '#8a7a9a', '#d9c9b0', '#e8455a'));
 const pasArrow = () => cache('pasArrow', () => S(13, 13, () => { PG([[4, 0], [9, 0], [9, 6], [13, 6], [6, 13], [0, 6], [4, 6]], '#ffd24a'); R(5, 1, 3, 1, '#fff0a0'); }));
 function addRoofPass() {
-  const stl = RS(), sp = speedNow(), cv = cache('rpas' + z, stl.pas || pasGen('ATAJO', '#8a7a9a', '#d9c9b0', '#e8455a')), w = cv.width;
+  const stl = RS(), sp = speedNow(), cv = pasCartel(), w = cv.width;
   genX += 8; const x = genX; lots.push({ x, w, cv, pl: [], roofSay: 1, pas: 1 }); genX += w + 8;
   roofPas = { x0: x - 16, x1: x + w + 16 };
   for (const o of objs) if ((o.t === 'hz' || o.t === 'drop') && !o.onPl && o.x > x - (o.d && (o.d.b === 'vh' || o.d.solid) ? 460 : 100)) { o.gone = true; if (o.pl) o.pl.dead = true; if (o.pl2) o.pl2.dead = true; } // tampoco vehículos que vengan llegando ni nada que pase volando

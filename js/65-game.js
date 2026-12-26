@@ -12,10 +12,11 @@ let guiaOn = false, guiaT = 0, guiaVista = false; // guía de movimientos: el ju
 let inL = 0, inR = 0, tL = 0, tR = 0;
 // posición que mira la cámara: el gato, salvo en la pelea con un jefe (cámara fija)
 let finalMap = null, finalCamera = null;
-const viewX = () => finalCamera ?? (boss ? boss.cam + CX : dist);
+const viewX = () => finalCamera ?? (boss ? boss.cam + CX - frenaX(boss) : dist);
 // modo de juego: tour (vuelta al mundo) · endless (una ciudad sin fin) · zen (paseo sin daño) · rush (jefe tras jefe)
 let gmode = 'tour', modeCity = -1;
-const bossCity = () => !demo && (gmode === 'rush' || (gmode === 'tour' && stage % 3 === 2));
+const BOSS_CADA = 2; // un jefe cada tantas ciudades (la 2.ª, la 4.ª, la 6.ª...)
+const bossCity = () => !demo && (gmode === 'rush' || (gmode === 'tour' && stage % BOSS_CADA === BOSS_CADA - 1));
 const clearLen = () => bossCity() ? W + 30 : 190;
 let boomT = 0; // inmunidad cortita después de un BOOM
 let djUses = 0, djMax = 2, fireShots = 0, bless = 0, fires = [], lmDone = 0, lastPortalX = -1e9, lastCity = 0, trip = [], chosen = -1, beforeKeys = 0, notice = '', noteT = 0, traffic = [], clouds = [];
@@ -28,7 +29,7 @@ const mod = k => demo || gmode === 'zen' || typeof PERKS === 'undefined' ? 0 : (
 const maxLife = () => 1 + min(2, plv('pw-hearts')) + mod('life');
 const baseRate = lv => .78 + min(lv, 14) * .055 + min(max(lv - 14, 0), 12) * .024;
 const zenWalk = () => gmode === 'zen' && !demo; // paseo: el gato camina, no junta nada y nadie lo toca
-const ZEN_PACE = .34, ZEN_TIME = 2; // paso del gato en el paseo, y cuántas veces más lento pasan el día y el clima
+const ZEN_PACE = .306, ZEN_TIME = 2; // paso del gato en el paseo, y cuántas veces más lento pasan el día y el clima
 const zenStay = () => zenWalk() && save.zenStay; // paseo sin portal: la misma ciudad para siempre
 let lapX0 = 0; // desde dónde se reparten los edificios emblemáticos (se renueva en cada vuelta a la misma ciudad)
 // Primeras tres ciudades o tramos de 40 s. La cuarta recupera la curva original.
@@ -185,15 +186,18 @@ function nextLot() {
   if (!quiet && lm && lmDone < lm.length && genX > lapX0 + cityLen() * (lmDone + 1) / (lm.length + 1) - 120) return addLandmark(lm[lmDone++]);
   addBuilding(quiet);
 }
-// Preferir una cornisa amplia dentro del alcance de un salto sostenido.
+// Una cornisa amplia al azar, dentro del alcance de un salto sostenido.
 function souvenirLedge(lot) {
   const ceiling = jumpTop() - 4;
-  return lot.pl.filter(p => p.ok && !p.bounce && !p.crumble && p.h >= 16 &&
-    p.h <= ceiling && p.x1-p.x0 >= 26).sort((a,b)=>b.h-a.h)[0];
+  const l = lot.pl.filter(p => p.ok && !p.bounce && !p.crumble && p.h >= 16 &&
+    p.h <= ceiling && p.x1-p.x0 >= 26);
+  return l.length ? pick(l) : undefined;
 }
 function placeSouvenir(p, fallbackX) {
   const x = p ? (p.x0+p.x1)/2 : fallbackX;
-  const h = p ? p.h+12 : min(36,jumpTop());
+  // la altura cambia en cada partida: desde el piso hasta lo que alcanza un salto común desde la calle
+  const hi = min(jumpTop() + 17, 80), lo = objs.some(o => o.t === 'hz' && abs(o.x - x) < 34) ? min(28, hi) : 14;
+  let h = lo + rand() * (hi - lo); for (const q of plats) if (q.x0 < x + 8 && q.x1 > x - 8 && abs(h - q.h - 3) < 9) h = q.h + 12 <= hi ? q.h + 12 : q.h - 8; // sin quedar cortado por una cornisa
   objs = objs.filter(o=>o.t!=='coin'||abs(o.x-x)>13||abs(o.h-h)>12);
   addObj({t:'item',k:'souv',x,h});
   souvPlaced = true;
@@ -226,7 +230,7 @@ function addBuilding(quiet) {
 }
 function addPlaza() {
   const items = [], n = 2 + fl(rand() * 3), rng = RNG(seedN++ * 104729); let w = 10, hayUno = lots.some(l => l.uni); // uni: monumento único, no se ven dos a la vez
-  for (let i = 0; i < n; i++) { let e = pickW(T.plaza); if (e.uni) { if (hayUno) e = pickW(T.plaza.filter(q => !q.uni)); else hayUno = true; } const pr = PP[e.k]({ edge: T.edge, ...e }, rng); items.push({ pr, x: w, e }); w += pr.w + 8 + fl(rand() * 22); }
+  for (let i = 0; i < n; i++) { let e = pickW(T.plaza); if (e.uni) { if (hayUno) e = pickW(T.plaza.filter(q => !q.uni)); else hayUno = true; } const pr = PP[e.k]({ edge: T.edge, ...e }, rng); if (!pr.plats.length) pr.cv = sinBorde(pr.cv); items.push({ pr, x: w, e }); w += pr.w + 8 + fl(rand() * 22); }
   const hh = max(...items.map(i => i.pr.cv.height)), cv = draw(w, hh, () => { for (const it of items) g.drawImage(it.pr.cv, it.x, hh - it.pr.cv.height); });
   const lot = { x: genX, w, cv, pl: [], plaza: 1, uni: items.some(i => i.e.uni) };
   for (const it of items) for (const p of it.pr.plats) lot.pl.push(addPlat({ x0: genX + it.x + p.x0, x1: genX + it.x + p.x1, h: p.h, k: p.k, bounce: p.bounce }));
@@ -257,8 +261,9 @@ function addObj(o) {
 }
 /* vecina asomada al balcón: sostiene la cuerda de la canasta */
 const vecinaSpr = n => cache('vecina' + n, () => S(11, 12, () => { const p = ['#2b2440', '#8a8a96', '#5a3a2a'][n - 1], r = ['#e8455a', '#ffd23a', '#fff4d8'][n - 1]; EB(1, 0, 7, 7, p); EB(2, 1, 6, 6, SKINS[3]); R(2, 1, 6, 2, p); P(6, 4, INK); R(1, 7, 7, 5, r); L(6, 8, 10, 10, SKINS[3], 2); }));
+const CUELGA = ['ice', 'rp', 'pd', 'hg']; // lo que cae o cuelga (carámbanos, sogas, péndulos, tendederos): en el paseo no aparece
 function addHz(id, x, h, extra) {
-  const d = (extra && extra.vr) || HZ[id]; if (!d) return null; // vr: la misma ficha en otra talla (97-ataques)
+  const d = (extra && extra.vr) || HZ[id]; if (!d || zenWalk() && CUELGA.includes(d.b)) return null; // vr: la misma ficha en otra talla (97-ataques)
   const o = { t: 'hz', d, x, h: h ?? 0, ph: rand() * 6.28, x0: x, tm: 0, st: 0, ...extra };
   if(d.b==='sw'){o.h=(o.b0||0)+78;o.ox=.32*max(0,x-dist-speedNow()*1.45-30)}
   if (d.b === 'fl' || d.b === 'hg') { const yy = d.y || [14, 40]; o.h = o.base = extra && extra.base != null ? extra.base : yy[0] + rand() * (yy[1] - yy[0]); }
@@ -284,7 +289,7 @@ function populate(x0, x1, lot) {
   while (x < x1 - 4) {
     if (isPitNear(x, 44)) { x += 30; continue; }
     const cats = [['low', 3], ['move', 2 + diff * 2], ['air', 1.6 + diff], ['pop', 1.3], ['drop', lot.B && lot.B.wins.some(w => lot.x + w.x >= x && w.h < 82) ? 2.2 : 0], ['door', lot.B && lot.B.doors.some(dd => lot.x + dd.x >= x) ? 1 : 0], ['rope', lot.B && lot.B.top >= 50 && x <= lot.x + lot.B.w - 10 ? 1 : 0], ['pend', 1], ['hang', lot.B ? .9 : 0], ['veh', x > vehNext ? 1.6 : 0]]
-      .filter(c => c[1] > 0 && (c[0] === 'drop' ? T.drop && !zenWalk() : Hh[c[0]] && Hh[c[0]].length));
+      .filter(c => c[1] > 0 && !(zenWalk() && ['drop', 'rope', 'pend', 'hang'].includes(c[0])) && (c[0] === 'drop' ? T.drop : Hh[c[0]] && Hh[c[0]].length));
     if (!cats.length) break;
     let tot = 0; for (const c of cats) tot += c[1]; let r = rand() * tot, cls = cats[0][0]; for (const c of cats) { r -= c[1]; if (r <= 0) { cls = c[0]; break; } }
     let gap = sp * (lerp(1.32, .8, diff) + rand() * .5) * gapK, gh = groundH(x) || 0;
@@ -498,6 +503,7 @@ function dropThrough(c) {
   c.drop = c.on; c.gr = false; c.on = null;
   c.y -= 1; c.vy = -60; sfx('drop');
 }
+const SLIDE_PX = 64; // en las primeras ciudades se va lento: la deslizada dura más para cubrir siempre lo mismo
 function doSlide(source) {
   if (guiaOn && state === 'run') return cierraGuia();
   if (state !== 'run' || zenWalk()) return;
@@ -509,7 +515,7 @@ function doSlide(source) {
   }
   const platform = c.on && !c.on.o && !c.on.dead && !c.on.noDrop ? c.on : null; // de cornisas y balcones no se baja atravesándolos
   if (platform && elapsed - c.lastDown < .4) { dropThrough(c); return; }
-  c.slide = (roofMode && RS().ice ? .78 : .62) * (1 + mod('slide')); sfx('slide'); c.lastDown = elapsed;
+  c.slide = max(roofMode && RS().ice ? .78 : .62, boss ? 0 : SLIDE_PX / speedNow()) * (1 + mod('slide')); sfx('slide'); c.lastDown = elapsed;
   if (platform) c.downHold = {source, platform, until:elapsed + DROP_HOLD_SECONDS};
 }
 function releaseDown(source) {
@@ -545,7 +551,7 @@ function damage(pit, o) {
   if ((gmode === 'zen' || save.invicto) && !demo) return false; // en zen nada lastima; con el truco de invencible, tampoco
   if (!pit && (inv > 0 || power > 0 || bless > 0 || boomT > 0)) return false;
   inv = 1.5; shake = .25; cleanRun = 0;
-  if (suit && !pit) { suit = false; const lv = plv('pw-shield'); if (lv >= 2) bless = max(bless, 3); if (lv >= 3) { money += 10; score += 50; floatTxt('+10', dist, cat.y + 26, GOLD); for (let i = 0; i < 10; i++) fx.push({ coin: 1, x: dist, h: cat.y + 10, vx: rand() * 120 - 30, vy: 90 + rand() * 90, d: .7, g: 420 }); sfx('coin'); } say(lv >= 3 ? '¡EL ESCUDO TE SALVÓ! +10 MONEDAS' : '¡EL ESCUDO TE SALVÓ!'); sfx('armor'); burst(dist, cat.y + 10, ['#9fd8ff', '#fff']); return true; }
+  if (suit && !pit) { suit = false; cat.roto = ROTO_T; const lv = plv('pw-shield'); if (lv >= 2) bless = max(bless, 3); if (lv >= 3) { money += 10; score += 50; floatTxt('+10', dist, cat.y + 26, GOLD); for (let i = 0; i < 10; i++) fx.push({ coin: 1, x: dist, h: cat.y + 10, vx: rand() * 120 - 30, vy: 90 + rand() * 90, d: .7, g: 420 }); sfx('coin'); } say(lv >= 3 ? '¡EL ESCUDO TE SALVÓ! +10 MONEDAS' : '¡EL ESCUDO TE SALVÓ!'); sfx('armor'); burst(dist, cat.y + 10, ['#9fd8ff', '#fff']); return true; }
   clearChain();if(roofMode)routeClean=false;rumble(32);life--; burst(dist, cat.y + 10, '#ff5077'); sfx('hit');
   if (life <= 0) { culpa = pit ? { pozo: 1 } : o ? { o } : boss ? { jefe: z } : null; if (culpa) culpa.pic = retrato(culpa); gameOver(); return true; }
   return true;
@@ -583,7 +589,7 @@ function defeat(o, how) {
   }
   if(richArt()&&k==='smash')for(const sign of [-1,1])fx.push({spr:sign<0?spr:flipX(spr),x:sx,h:sh+5,vx:sign*36,vy:88,g:510,d:.15,spin:sign*9,rot:0});
   o.gone = true; save.hits++; hitsRun++;
-  if (k === 'flee') { const fd = frames(d), fl2 = d.fly ? d.fly() : fd.length === 6 ? fd.slice(4) : fd; fx.push({ frames: fl2, x: sx, h: sh + 4, vx: d.slideAway ? 190 : 110 + rand() * 40, vy: d.slideAway ? 0 : 120, d: 1.6, g: d.slideAway ? 0 : -60, flip: 0 }); burst(sx, sh + 6, sprColors(spr), 6); floatTxt('+'+chainPoints(15), sx, sh + 18); sfx('flee'); }
+  if (k === 'flee') { const fd = frames(d), fl2 = d.fly ? d.fly() : fd.length === 6 ? fd.slice(4) : fd; fx.push({ frames: fl2, x: sx, h: sh + 4, vx: face * (boss ? 110 + rand() * 40 : speedNow() + 30 + rand() * 40), vy: 120, d: 3, g: -60, flip: 0 }); /* siempre hacia arriba y más rápido que el gato: sale por el borde de arriba, nunca queda atrás */ burst(sx, sh + 6, sprColors(spr), 6); floatTxt('+'+chainPoints(15), sx, sh + 18); sfx('flee'); }
   else if (k === 'launch') { if (boss) bossAmmo(spr, sx, sh + 6); else fling(spr, sx, sh + 6, 240, 190); floatTxt((d.gol?'¡GOL! ':'')+'+'+chainPoints(d.gol?25:15), sx, sh + 18, d.gol ? '#7dff8a' : GOLD); sfx(d.gol ? 'gol' : 'launch'); burst(sx, sh + 6, GOLD, 5); }
   else { if (boss && how !== 'fire') bossAmmo(spr, sx, sh + 6); burst(sx, sh + 6, sprColors(spr), 14); floatTxt('+'+chainPoints(10), sx, sh + 18); sfx('smash'); if (d.coins) { money += d.coins; score += d.coins * 5; for (let i = 0; i < d.coins; i++) fx.push({ coin: 1, x: sx, h: sh + 8, vx: rand() * 80 - 20, vy: 120 + rand() * 80, d: .7, g: 500 }); floatTxt('+' + d.coins + ' ◉', sx, sh + 28, GOLD); } }
   if (o.pl) o.pl.dead = true; if (o.pl2) o.pl2.dead = true;
@@ -601,13 +607,13 @@ function tick(dt) {
   elapsed += dt; const wdt = dt;
   if (!demo) { if (zenWalk()) save.zenT = (save.zenT || 0) + dt; achT -= dt; if (achT <= 0) { achT = 1; if (typeof checkAch === 'function') checkAch(); } }
   power = max(0, power - dt); inv = max(0, inv - dt); bless = max(0, bless - dt); boomT = max(0, boomT - dt); introT = max(0, introT - dt); noteT -= dt; banner = max(0, banner - dt);
-  c.kick = max(0, c.kick - dt); c.kcd = max(0, c.kcd - dt); c.slide = max(0, c.slide - dt); c.coy = max(0, c.coy - dt);
-  const mv = boss ? (inR || tR ? 1 : 0) - (inL || tL ? 1 : 0) : 1; if (boss && mv) face = mv; c.mv = mv; c.idle = boss && !mv;
+  c.kick = max(0, c.kick - dt); c.roto = max(0, (c.roto || 0) - dt); c.kcd = max(0, c.kcd - dt); c.slide = max(0, c.slide - dt); c.coy = max(0, c.coy - dt);
+  const mv = boss ? (inR || tR ? 1 : 0) - (inL || tL ? 1 : 0) || frenaU(boss) : 1; if (boss && mv) face = mv < 0 ? -1 : 1; c.mv = mv; c.idle = boss && !mv;
   clock += wdt; const prevDist = dist; dist += sp * wdt * (boss ? mv : face); c.run += sp * wdt * abs(mv); if (!demo && !boss && gmode !== 'zen') score += wdt * 13 * (1 + mod('score'));
   if (!demo && gmode === 'endless') { stage = fl(elapsed / 40); if (dist > cityX0 + cityLen()) { const n = cityLen(); cityX0 += n; lejosDa += n; lapX0 = cityX0; lmDone = 0; souvPlaced = false; } } // sin fin: más rápido cada 40 s y el edificio emblemático vuelve a pasar
   if (zenStay() && dist > lapX0 + cityLen()) { lapX0 += cityLen(); lmDone = 0; } // paseo en una sola ciudad: cityX0 no se mueve, así el fondo lejano no pega un salto
   if (!demo && !boss && dist >= portalX) nextCity(); // durante la pelea con un jefe no se cruza el portal
-  if (!boss && bossCity() && bossStage !== stage && dist >= portalX - (W - 46) + CX) startBoss();
+  if (!boss && bossCity() && bossStage !== stage) { arenaCerca(); if (dist >= arenaCam() + CX - frenaLargo()) { startBoss(); boss.fr0 = -wdt; } } // este cuadro ya avanzó: el frenado cuenta desde el próximo
   if (boss) { bossTick(dt, wdt, sp); if (state !== 'run') return; } else gen();
   roofTick(dt);
   if (roofMode && (RS().stops||z===20)) moveFeatures();
@@ -628,7 +634,7 @@ function tick(dt) {
   }
   fires = fires.filter(f => f.left > 0);
   for (const p of plats) if (p.tmr) { p.tmr -= dt; if (p.tmr <= 0) { p.dead = true; sfx('smash'); const n = ce((p.x1 - p.x0) / 12); for (let i = 0; i < n; i++) fx.push({ spr: plankSpr(12), x: p.x0 + 6 + i * 12, h: p.h + 2, vx: sp * .3 + rand() * 30 - 15, vy: 20 + rand() * 40, d: 1.4, g: 560, rot: 0, spin: rand() * 8 - 4 }); burst((p.x0 + p.x1) / 2, p.h, ['#c9a070', '#8a5a3c'], 8); } }
-  for (const l of lots) if (l.roofSay && !l.said && l.x - dist < max(W*.72,speedNow()*1.7)) { l.said = 1; if(!save.offered.includes(z)){save.offered.push(z);write()} say((T.roofs && T.roofs.say) || 'TECHOS ↑', 2.4); }
+  for (const l of lots) if (l.roofSay && !l.said && l.x - dist < max(W*.72,speedNow()*1.7)) { l.said = 1; if(!save.offered.includes(z)){save.offered.push(z);write()} if (gmode === 'zen') say('✦ ' + tr(routeTitle(z)).toUpperCase() + ' ✦', 2.6); else { lmName = (T.roofs && T.roofs.say) || 'TECHOS ↑'; lmT = LM_SECS; } } // mismo cartel que el del edificio principal, en el idioma del jugador
   if (lmT > 0) lmT -= dt;
   for (const l of lots) if (l.lm && !l.said && l.x - dist < W * (gmode === 'zen' ? .55 : .85)) { l.said = 1; if (gmode === 'zen') say('✦ ' + l.lm.n.toUpperCase() + ' ✦', 2.6); else { lmName = l.lm.n; lmT = LM_SECS; } } // en el paseo, solo el nombre chico
   /* física de la mascota */
@@ -821,7 +827,7 @@ function updHz(o, dt, sp) {
       break;
     }
     case 'pp': { const per = calm ? d.per * 2 : d.per, u = ((clock + o.ph) % per) / per; o.act = u < d.duty; o.fr = o.act ? 2 : u > 1 - .34 / d.per ? 1 : 0; if (o.act && !o.was && dx < W - CX && dx > -20) sfx('pop'); o.was = o.act; break; }
-    case 'rp': { const hi = max(d.lowTo + 6, (o.ah || 70) - sprH(frames(d)[0]) - 2), lo = calm ? max(d.lowTo, min(d.yoyo ? hi - 16 : hi, 34)) : d.lowTo; /* en el paseo queda colgando por encima del gato */ if (!o.st) { o.oy = hi; if (dx < sp * 1.7) o.st = 1; } else if (o.st === 1) { o.oy = max(lo, (o.oy ?? hi) - 150 * dt); if (dx < -26) o.st = 2; if (d.yoyo && o.oy <= lo) o.oy = min(hi, lo + abs(sin(o.tm * 3)) * 16); } else o.oy = min(hi, o.oy + 90 * dt); o.fr = (o.tm * fps) % frames(d).length; break; }
+    case 'rp': { const hi = max(d.lowTo + 6, (o.ah || 70) - sprH(frames(d)[0]) - 2), lo = calm ? max(d.lowTo, min(d.yoyo ? hi - 16 : hi, 34)) : d.lowTo; /* en el paseo queda colgando por encima del gato */ if (!o.st) { o.oy = hi; if (dx < sp * 1.7) o.st = 1; } else if (o.st === 1) { if (o.reb === undefined) { o.oy = max(lo, (o.oy ?? hi) - 150 * dt); if (d.yoyo && o.oy <= lo) o.reb = o.tm; } else o.oy = min(hi, lo + sin((o.tm - o.reb) * 3) ** 2 * 16); /* yoyo: baja una sola vez y desde ahí rebota parejo */ if (dx < -26) o.st = 2; } else o.oy = min(hi, o.oy + 90 * dt); o.fr = (o.tm * fps) % frames(d).length; break; }
     case 'pd': { const a = sin(clock * 2.6 + o.ph) * (d.amp || .75), ah = d.ah || 50; o.ox = sin(a) * d.len; o.oy = ah - cos(a) * d.len - sprH(frames(d)[0]) + 4; o.ang = a; break; }
     case 'vh': { o.x -= d.v * (o.vk || 1) * dt; if (d.fly) o.h = d.fly + sin(clock * 2 + o.ph) * 3; if (d.anim || d.fps) { const n = frames(d).length; o.fr = n === 6 ? (o.tm * 6 * (o.vk || 1)) % 4 : (o.tm * (d.fps || 5)) % n; } break; }
     case 'boat': o.h = -3 + sin(clock * 2 + o.ph) * 1.2; break;
@@ -1018,6 +1024,7 @@ function drawObj(o, camX, cy) {
   const d = o.d, f0 = cache('df' + (o.it || d.id), d.f), f = f0[fl(o.fr || 0) % f0.length] || f0[0];
   if (o.t === 'fall') { B(f, sx, sy + (o.land ? 0 : 0)); return; }
   if (o.hid) return;
+  if (d.b === 'ice' && o.ah) { const y = GY - min(o.ah, 86) + cy, x = o.x - camX; R(x - 8, y - 4, 17, 4, INK); R(x - 7, y - 3, 15, 2, '#8fa8c8'); R(x - 7, y - 4, 15, 2, '#f4fbff'); } // cornisa con nieve: el carámbano cuelga de ahí
   if (d.b === 'pd') { const ax = o.x - camX, ay = GY - (d.ah || 50) + cy; L(ax, ay, sx, sy - sprH(f) + 3, '#d9d4c8'); R(ax - 2, ay - 2, 5, 2, '#5a4a52'); }
   if (d.b === 'rp') { const ay = GY - (o.ah || 70) + cy; if (o.vec) B(vecinaSpr(o.vec), sx - 4, ay); else { R(sx - 6, ay - 3, 13, 3, '#5a4a52'); R(sx - 6, ay - 3, 13, 1, '#8a7078'); EB(sx - 2, ay - 2, 5, 5, '#c9c4d6'); } L(sx, ay, sx, sy - sprH(f) + 2, d.rope || '#d9d4c8'); }
   if(spectral(o)){if(richArt())P(sx,sy-7,CREAM);return}
@@ -1036,6 +1043,25 @@ function talonDe(pose, f, lejos) {
   if (pose === 'run' || pose === 'idle') { const ph = (f % 6) / 6 * 2 * PI - (lejos ? .8 : 0), mv = pose === 'run'; return [(lejos ? 7 : 5) - (mv ? rd(1.25 * sin(ph)) : 0), 17 - (mv ? max(0, rd(-1.1 * cos(ph))) : 0)]; }
   return lejos ? null : { jump: [3, 14], slide: [2, 17], kick: [6, 17], land: [4, 17], spring: [4, 17] }[pose] || [5, 17];
 }
+// lo más alto de la cabeza (con gorro y todo) en un dibujo de la mascota: [x hacia adelante, y desde los pies]. Se mide una vez por dibujo
+const COPETE = new WeakMap();
+function copete(spr) {
+  let q = COPETE.get(spr); if (q) return q;
+  const w = spr.width, h = spr.height, d = spr.getContext('2d').getImageData(0, 0, w, h).data, x0 = max(0, spr.ax), x1 = min(w, spr.ax + 9);
+  let y = 0; for (; y < h - 1; y++) { let hay = false; for (let x = x0; x < x1; x++) if (d[(y * w + x) * 4 + 3] > 200) hay = true; if (hay) break; }
+  COPETE.set(spr, q = [4, spr.ay - y]); return q;
+}
+const llamita = () => cache('llamita', () => [['..r.', '.rr.', 'rryr', 'ryyr', '.yy.'], ['.r..', '.rr.', 'rrrr', 'ryyr', '.yy.'], ['....', '.rr.', 'rryr', 'ryyr', '.yy.']].map(m => mapaSpr(m, { r: '#ff7a2a', y: '#ffe94d' })));
+// el escudo que se parte: aparece entero, se raja y las dos mitades caen a los costados mientras el aura salta en pedacitos
+const ROTO_T = .5, ESC_M = ['yyyyyyyyy', 'ybbbbbBBy', 'ybwbbbBBy', 'ybwbbbBBy', 'ybbbbbBBy', 'ybbbbbBBy', '.ybbbBBy.', '..ybbBy..', '...yyy...'], RAJA = [5, 4, 4, 5, 5, 4, 3, 4, 4];
+const escRoto = () => cache('escRoto', () => [0, 1, 2].map(k => mapaSpr(ESC_M.map((f, y) => [...f].map((c, x) => k === 0 ? (x === RAJA[y] ? 'w' : c) : (x < RAJA[y]) === (k === 1) ? c : '.').join('')), { y: '#ffe27a', b: '#5fb4f5', B: '#2f74cc', w: '#fff' })));
+function escudoRoto(u, x, y) {
+  const [todo, izq, der] = escRoto(), v = max(0, (u - .3) / .7);
+  for (let q = 0; q < 12; q++) { const an = q * PI / 6 + .2, r = 11 + u * 13; if (u < .75 || q % 2) R(x + cos(an) * r, y + sin(an) * r + u * u * 6, u < .5 ? 2 : 1, u < .5 ? 2 : 1, q % 2 ? '#9fd8ff' : '#fff'); }
+  if (!v) return B(todo, x + (fl(u * 40) % 2), y + 5);
+  if (v > .75 && fl(t * 24) % 2) return; /* se apagan titilando */
+  const dy = rd(-9 * v + 22 * v * v), dx = rd(2 + 9 * v); B(izq, x - dx, y + 5 + dy); B(der, x + dx, y + 5 + dy);
+}
 function drawCat(camX, cy) {
   if (noCat) return; // foto de la escena para la cortina: sin el gato
   cy += EY(cat.on && cat.on.o ? cat.on.o.x : dist); // sobre un vehículo, a la altura del vehículo
@@ -1051,14 +1077,14 @@ function drawCat(camX, cy) {
   if (c.rescue > 0) { EB(sx - 5, sy - 30, 11, 13, '#ff5a7a'); P(sx - 2, sy - 27, '#ffb0c0'); L(sx, sy - 17, sx, sy - 12, '#fff'); }
   if ((inv > 0 && !power && fl(t * 16) % 2) && state === 'run') g.globalAlpha = .35;
   if (djUses > 0) { const p = talonDe(pose, f, true); if (p) B(alitaSpr()[fl(t * 10 + 1) % 2], sx + face * (p[0] - 9), sy + p[1] - 18, face < 0); } // doble salto: alita del pie de atrás más lejano, detrás del gato
-  if (fireShots > 0) { const fw = fl(t * 12) % 3; PG([[sx - face * 9, sy - 1], [sx - face * (12 + fw), sy - 6 - fw], [sx - face * 6, sy - 4]], '#ff8a2a'); PG([[sx - face * 8, sy - 1], [sx - face * 10, sy - 4], [sx - face * 6, sy - 3]], '#ffe94d'); } // cola encendida
   B(spr, sx, sy + 1, face < 0);
   if (djUses > 0) { const p = talonDe(pose, f); B(alitaSpr()[fl(t * 10) % 2], sx + face * (p[0] - 9), sy + p[1] - 18, face < 0); } // y la del pie de adelante
   if (suit) { g.globalAlpha = 1; for (let q = 0; q < 16; q++) { const an = q * PI / 8 + t * 1.5; P(sx + cos(an) * 11, sy - 6 + sin(an) * 10, q % 2 ? '#9fd8ff' : '#fff'); } } // burbuja del escudo
   if (power > 0 && (power > 1.5 || fl(t * 10) % 2)) { const an = t * 5; txo('✦', sx + cos(an) * 12 - 2, sy - 8 + sin(an) * 9, fl(t * 8) % 2 ? '#ffe94d' : '#fff', INK); } // invencible: una sola estrellita girando; parpadea cuando se acaba
   g.globalAlpha = 1;
   if (c.kick > 0) { const k = 1 - c.kick / .24; for (let i = 0; i < 3; i++) R(sx + face * (10 + k * 6 + i * 2) - (face < 0 ? 4 - i : 0), sy - 7 + i * 2, 4 - i, 1, i === 1 ? '#fff' : GOLD); }
-  if (suit) { B(cache('escudito', () => mapaSpr(['yyyyo', 'ybbBo', 'ybbBo', '.ybo.', '..o..'], { y: '#ffe27a', o: '#c98a2a', b: '#5fb4f5', B: '#2f74cc' })), sx - 11, sy - 6); }
+  if (fireShots > 0) { const q = copete(spr); B(llamita()[fl(t * 9) % 3], sx + face * q[0], sy + 1 - q[1] - 2, face < 0); } // patada de fuego lista: una llamita arriba de la cabeza
+  if (c.roto > 0) escudoRoto(1 - c.roto / ROTO_T, sx, sy - 7);
 }
 function wearNow() { const w = (typeof pendingWear !== 'undefined' && pendingWear) || save.wear; return [w[0], w[1], w[2], w[3], w[4], pendingWear?.[5] ?? save.skins[w[0]]]; }
 
@@ -1290,9 +1316,9 @@ function landmarkBanner(y) { // devuelve cuánto ocupa, para que los otros aviso
   if (lmT <= 0 || boss || demo) return 0;
   const s = tr(lmName).toUpperCase(), cabe = (q, k) => tw(q) * k <= W - 30; let ls = [s], sc = 2;
   if (!cabe(s, 2)) { const p = s.split(' '); let best = null; for (let i = 1; i < p.length; i++) { const c = [p.slice(0, i).join(' '), p.slice(i).join(' ')], n = max(tw(c[0]), tw(c[1])); if (!best || n < best.n) best = { c, n }; } if (best && best.n * 2 <= W - 30) ls = best.c; else sc = 1; }
-  const lh = 5 * sc + 4, ww = max(...ls.map(q => tw(q) * sc)) + 24, hh = ls.length * lh + 4, u = clamp((LM_SECS - lmT) / .4, 0, 1), x = rd(W / 2 - ww / 2 + (1 - u) ** 3 * W * .7), o = g.globalAlpha;
+  const ac = /[À-Ý]/.test(ls[0]) ? sc + 1 : 0, lh = 5 * sc + 4 + (ls.length > 1 ? ac : 0), ww = max(...ls.map(q => tw(q) * sc)) + 24, hh = ls.length * lh + 4 + (ls.length > 1 ? 0 : ac), u = clamp((LM_SECS - lmT) / .4, 0, 1), x = rd(W / 2 - ww / 2 + (1 - u) ** 3 * W * .7), o = g.globalAlpha;
   g.globalAlpha = o * clamp(lmT / .4, 0, 1); R(x, y, ww, hh, '#2b1838e0'); R(x, y, ww, 1, GOLD); R(x, y + hh - 1, ww, 1, GOLD); for (const q of [x - 2, x + ww]) R(q, y + 2, 2, hh - 4, GOLD);
-  ls.forEach((q, i) => txo(q, x + ww / 2, y + 4 + i * lh, GOLD, INK, sc, .5));
+  ls.forEach((q, i) => txo(q, x + ww / 2, y + 4 + ac + i * lh, GOLD, INK, sc, .5));
   g.globalAlpha = o; return hh + 4;
 }
 function drawHUD() {

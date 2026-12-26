@@ -88,7 +88,7 @@
     cariatide: () => ({ pl: [], cv: S(11, 30, (w, h) => { R(1, h - 4, 9, 4, MB); R(2, 8, 7, h - 12, MA); for (const x of [3, 5, 7]) R(x, 12, 1, h - 16, MB); EB(2, 2, 7, 7, MA); R(2, 2, 7, 2, MC); R(0, 0, 11, 2, MA); P(4, 5, MC); P(6, 5, MC); R(1, 9, 2, 8, MA); R(8, 9, 2, 8, MA); }) })
   });
   roofCity(43, { p: .6, secs: 26, st: 'acropolis', entry: 'pasillo', say: 'ACRÓPOLIS ↓', h0: 14, back: RO, lit: ['#ffffff'] }, {
-    noFar: 1, pHigh: .34, pDeco: .55, hs: { flat: 1, min: 6, max: 40, steps: [8, 12, -8, -12, 0, 6, -6] }, pas: pasGen('AKROPOLI', MB, MA, '#3f6fd0'),
+    noFar: 1, pHigh: .34, pDeco: .55, hs: { flat: 1, min: 6, max: 40, steps: [8, 12, -8, -12, 0, 6, -6] }, pas: pasGen('ΑΚΡΟΠΟΛΗ', MB, MA, '#3f6fd0'),
     hz: { chimenea: 'capitel', aireTecho: 'tamborCaido', vapor: 'capitel', cablePelado: 'cintaObra', basquet: 'futbol', halconTecho: 'buhoTecho', dronTecho: 'cometaGr' },
     pr: { caseta: 'tamborColumna', tanque: 'columnas2', cartel: 'porticoGr', toldo: 'toldoGr', salida: 'salidaGr' },
     statics: ['chim', 'chim', 'aire', 'aire', 'cable', 'cajas'], high: ['soga', 'tanque', 'tanque', 'cartel', 'cartel', 'palomar', 'andamio', 'toldo'], cajas: ['anfora', 'caja', 'maceta'], deco: ['olivo', 'cariatide', 'olivo', 'huerta'],
@@ -129,7 +129,7 @@
     luzFeria: () => ({ pl: [], cv: S(13, 30, (w, h) => { R(6, 6, 1, h - 6, '#5a546e'); R(4, h - 2, 5, 2, '#5a546e'); PG([[6, 0], [8, 5], [13, 5], [9, 8], [11, 13], [6, 10], [1, 13], [3, 8], [-1, 5], [4, 5]], '#ffe94d'); P(6, 6, '#fff'); }) })
   });
   roofCity(31, { p: .6, secs: 26, st: 'feria', entry: 'pasillo', say: 'LA FERIA ↓', h0: 44, back: '#3a2a5a', lit: ['#ffe94d'] }, {
-    noFar: 1, loft: 'globoRojo', pHigh: .3, pDeco: .5, hs: { flat: 1, min: 36, max: 60, steps: [8, 12, -8, -12, 0, 6, -6] }, pas: pasGen('FERIA', '#e03a3a', '#ffffff', '#1f3a8a'),
+    noFar: 1, loft: 'globoRojo', pHigh: .3, pDeco: .5, hs: { flat: 1, min: 36, max: 60, steps: [8, 12, -8, -12, 0, 6, -6] }, pas: pasGen('STATE FAIR', '#e03a3a', '#ffffff', '#1f3a8a'),
     hz: { chimenea: 'palomitas', aireTecho: 'fardo', vapor: 'palomitas', cablePelado: 'estandartes', basquet: 'tumbleweed', rata: 'armadillo', dronTecho: 'globoRojo' },
     pr: { caseta: 'boleteria', tanque: 'calesita', cartel: 'cartelFeria', palomar: 'tiroBlanco', toldo: 'toldoFeria2', salida: 'salidaFeria' },
     statics: ['chim', 'aire', 'aire', 'cable', 'cajas'], cajas: ['barril', 'caja', 'cono'], deco: ['luzFeria', 'huerta', 'luzFeria'],
@@ -170,7 +170,7 @@
     salidaDubai: () => salida({ wall: '#e8c890', line: '#c8a060', cap: '#f8e0b0', capS: '#c8a060', frame: '#f8e0b0', door: '#3f8a8a', plain: 1 })
   });
   roofCity(46, { p: .6, secs: 26, st: 'dunas', entry: 'pasillo', say: 'LAS DUNAS ↓', h0: 14, back: '#d89a48', lit: ['#fff0c0'] }, {
-    open: 1, loft: 'halconTecho', pHigh: .3, pDeco: .5, hs: { flat: 1, min: 4, max: 46, steps: [10, 14, -10, -14, 6, -6, 16, -16] }, pas: pasGen('DUNAS', '#e8c890', '#f8e0b0', '#b8323f'),
+    open: 1, loft: 'halconTecho', pHigh: .3, pDeco: .5, hs: { flat: 1, min: 4, max: 46, steps: [10, 14, -10, -14, 6, -6, 16, -16] }, pas: pasGen('الكثبان', '#e8c890', '#f8e0b0', '#b8323f'),
     hz: { chimenea: 'dallah', aireTecho: 'tinajas', vapor: 'dallah', cablePelado: 'alfombrasColg', basquet: 'tumbleweed', rata: 'escarabajo' },
     pr: { caseta: 'jaima', tanque: 'torreViento', cartel: 'cartelDubai', palomar: 'halconera', toldo: 'toldoDubai', salida: 'salidaDubai' },
     statics: ['chim', 'aire', 'cable', 'cajas'], cajas: ['lingote', 'cono', 'anfora'], deco: ['palmerita', 'narguile', 'palmerita'],
@@ -191,7 +191,7 @@
     cartelAloha: cartel((w, h) => { R(1, 1, 56, 18, '#b07a4a'); for (let x = 2; x < 56; x += 7) R(x, 1, 1, 18, '#8a5a3c'); txt('ALOHA', 29, 5, '#fff8e0', 2, .5); for (const [x, c2] of [[4, '#ff8fab'], [50, '#ffd23a']]) { EB(x, 2, 5, 5, c2); P(x + 2, 4, '#fff'); } })
   });
   roofCity(38, { p: .6, secs: 26, st: 'ola', entry: 'pasillo', say: 'LA OLA ↓', h0: 6, back: '#1f8ad0', lit: ['#ffffff'] }, {
-    open: 1, loft: 'gaviotaTecho', pHigh: .34, pDeco: .7, pas: pasGen('SURF', '#8ae8d0', '#fff0a0', '#f08a2a'),
+    open: 1, loft: 'gaviotaTecho', pHigh: .34, pDeco: .7, pas: pasGen('NALU', '#8ae8d0', '#fff0a0', '#f08a2a'),
     hs: { flat: 1, min: 5, max: 8, steps: [0, 1, -1, 2, -2], noGapRope: 1, len: (n, sp) => rand() < .55 ? { len: max(90, sp * 1.25) + rand() * 26, tag: 't' } : null },
     hz: { chimenea: 'ananaHz', aireTecho: 'honuQuieta', vapor: 'ananaHz', cablePelado: 'limbo', paloma: 'gaviotaPie', rata: 'cangrejo', gatoCallejero: 'perroAzotea', basquet: 'coco', halconTecho: 'gaviotaTecho', vencejo: 'pezVolador', dronTecho: 'frisbee' },
     pr: { caseta: 'kioscoPlaya', tanque: 'totemTiki', cartel: 'cartelAloha', palomar: 'muelle', toldo: 'sombrillon', andamio: 'tiki', salida: 'salidaPlaya' },
@@ -223,7 +223,7 @@
     salidaLA: () => salida({ wall: '#f4f6ff', line: '#c9c4d6', cap: '#8a8e9c', capS: '#5a5e70', frame: '#ffffff', door: '#3f6fd0', plain: 1 })
   });
   roofCity(39, { p: .6, secs: 26, st: 'letras', entry: 'pasillo', say: 'EL CARTEL ↓', h0: 50, back: '#6a5a3a', lit: ['#ffe9a8', '#ffb060', '#ff9ad0'] }, {
-    noFar: 1, pHigh: .3, pDeco: .5, pas: pasGen('CARTEL', '#b89868', '#f4f6ff', '#ff5ab4'),
+    noFar: 1, pHigh: .3, pDeco: .5, pas: pasGen('THE SIGN', '#b89868', '#f4f6ff', '#ff5ab4'),
     hs: { flat: 1, min: 46, max: 54, steps: [0, 0, 4, -4], noGapRope: 1, len: (n, sp) => { const q = SEQ[(n - 1) % SEQ.length]; return q ? { len: max(60, sp * .85) + 6, tag: q } : null; } },
     hz: { chimenea: 'focoCine', aireTecho: 'sillaDirector', vapor: 'focoCine' },
     pr: { caseta: 'casetaLA', tanque: 'torreRadio', cartel: 'cartelCine', salida: 'salidaLA' },

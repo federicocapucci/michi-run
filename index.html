@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Michi Run</title>
-<meta name="claude:search" content="Michi Run es un juego de carrera sin fin en pixel art: una mascota corre por las calles de 41 ciudades del mundo y 9 mundos secretos, con un jefe cada tres ciudades. Se salta, se desliza y se patea para esquivar obstáculos propios de cada ciudad, trepando por toldos, balcones y techos. Tiene tienda de mascotas y accesorios, pasaporte con sellos y álbum de souvenirs. Endless runner, plataformas, arcade.">
+<meta name="claude:search" content="Michi Run es un juego de carrera sin fin en pixel art: una mascota corre por las calles de 41 ciudades del mundo y 9 mundos secretos, con un jefe cada dos ciudades. Se salta, se desliza y se patea para esquivar obstáculos propios de cada ciudad, trepando por toldos, balcones y techos. Tiene tienda de mascotas y accesorios, pasaporte con sellos y álbum de souvenirs. Endless runner, plataformas, arcade.">
 <meta name="theme-color" content="#261637">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -128,7 +128,6 @@ nav{flex-shrink:0;padding-bottom:3px}nav button{flex:1;font-size:14px;padding:6p
 #stamps .seen{color:#352046;background:#ffedc1;border:2px solid #e6b457}
 #stamps small{color:inherit;opacity:.75;font-size:11px}
 #stamps.souv{grid-template-columns:repeat(4,1fr)}#stamps.souv>div{padding:10px 2px}
-#stamps.secrets{grid-template-columns:1fr}
 #items button.poor{filter:grayscale(1);opacity:.62}
 #dailyList{display:grid;gap:7px;overflow:auto;touch-action:pan-y;align-content:start}#dailyList>div{border:2px dashed #9074ab;border-radius:12px;display:grid}
 #dailyList .seen{background:#ffedc1;border:2px solid #e6b457}#dailyList small{color:inherit;font-size:11px}#dailyNote,#codeNote{font-size:13px;color:#eddffc;text-align:center;min-height:17px}
@@ -142,10 +141,7 @@ nav{flex-shrink:0;padding-bottom:3px}nav button{flex:1;font-size:14px;padding:6p
 :is(#stamps.ach,#dailyList) i{display:block;width:100%;height:6px;border-radius:3px;background:linear-gradient(90deg,#ffc94a var(--p),#00000038 var(--p));margin-top:3px}
 #bookTabs button{min-width:0;padding:6px 3px}
 @media(max-width:430px){#bookTabs button{font-size:12px}}
-#stamps button.secretCard{display:grid;grid-template-columns:96px 1fr;justify-items:start;gap:2px 12px;min-height:68px;text-align:left;font-size:15px;background:#166265;touch-action:pan-y}
-#stamps .secretCard:disabled{background:#3b2a5e;color:#eddffc;cursor:default}
-#stamps .secretCard canvas{grid-row:span 2;border-radius:7px}
-@media(min-aspect-ratio:6/5){:is(#stamps.ach,#dailyList){grid-template-columns:1fr 1fr}#stamps.cities{grid-template-columns:repeat(5,1fr)}#stamps.souv{grid-template-columns:repeat(7,1fr)}#stamps.secrets{grid-template-columns:1fr 1fr}}
+@media(min-aspect-ratio:6/5){:is(#stamps.ach,#dailyList){grid-template-columns:1fr 1fr}#stamps.cities{grid-template-columns:repeat(5,1fr)}#stamps.souv{grid-template-columns:repeat(7,1fr)}}
 </style>
 <style>
 .sheet{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
@@ -156,7 +152,7 @@ nav{flex-shrink:0;padding-bottom:3px}nav button{flex:1;font-size:14px;padding:6p
 #items button:not(.pow){padding:4px 3px 9px}
 #items button canvas,#stamps canvas,#modeList canvas,#dailyList canvas{max-width:100%;height:auto!important;flex-shrink:0}
 #notice,#buy,.sheet header{flex-shrink:0}
-#stamps:not(.ach):not(.secrets){grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr))}
+#stamps:not(.ach){grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr))}
 #stamps.souv{grid-template-columns:repeat(auto-fit,minmax(min(100%,76px),1fr))!important}
 #modeList.pick{grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr))}
 #modeList button.mcard{grid-auto-rows:auto;min-height:max-content}
@@ -215,10 +211,10 @@ button.canPay::after{content:"";position:absolute;top:4px;right:5px;width:12px;h
 #stamps .atlasCard{cursor:pointer;box-shadow:0 3px #9d573c;gap:4px;margin-bottom:3px}
 .atlasCard b{font-size:11px;background:#f7d697;padding:4px;border-radius:6px}
 #stamps.reader{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:max-content;display:grid;overscroll-behavior:contain}
-#stamps.reader *,#stamps .atlasSecret button{touch-action:pan-y}
+#stamps.reader *{touch-action:pan-y}
 .atlasActions{display:flex;justify-content:space-between;gap:6px;padding-bottom:5px}
-.atlasActions button,.atlasSecret button{font-size:14px;padding:6px;flex:1;min-height:40px}
-.atlasSecret{display:grid;gap:6px;padding-bottom:6px}
+.atlasActions button{font-size:14px;padding:6px;flex:1;min-height:40px}
+
 .paper,.quizPage{background:#fff2cf;color:#372350;padding:10px;border-radius:14px;font-size:15px;font-weight:600;text-shadow:none;display:grid;gap:8px;text-align:left}
 #stamps .paper canvas{width:100%;image-rendering:pixelated;border-radius:9px}
 #stamps .paper small,#stamps .quizPage small{font-size:13px;text-align:center;opacity:1;color:#644161}
@@ -445,7 +441,7 @@ button:is(#clearAll,#wipe){--rim:#f58aaf;--shine:#ffd0e2;--shade:#bd4d78}
 .ppie{display:grid;grid-template-columns:1fr 1fr;gap:8px}#perfiles .pborrar{background:#813658;color:#fff7e1;font-size:14px}
 #aviso{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(max(4%,env(safe-area-inset-bottom)) + 50px);width:max-content;max-width:min(92vw,420px);font-size:14px;line-height:1.3;background:#166265;color:#fff7e1;padding:8px 14px 10px}#aviso[hidden]{display:none}@media(max-height:480px){#aviso{bottom:calc(max(2px,env(safe-area-inset-bottom)) + 36px);font-size:12px;padding:4px 12px 6px}}
 .atrapo{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px;color:#ffb3bd}.atrapo canvas{max-height:64px!important;width:auto!important;max-width:90px;object-fit:contain;image-rendering:pixelated}
-#stamps button.secretCard .fiesta{grid-column:2;color:#ffe08a;opacity:1}#stamps .secretCard canvas{grid-row:span 4}#stamps .secretCard i{grid-column:2;display:block;width:100%;height:6px;border-radius:3px;background:linear-gradient(90deg,#ffc94a var(--p),#00000048 var(--p))}#stamps.secrets>section{grid-column:1/-1}
+#modeList.pick.camino{grid-template-columns:repeat(3,minmax(0,1fr))}#stamps .secreta{align-content:start}#stamps .secreta:not(.seen){color:#eddffc;cursor:default}#stamps .secreta small{opacity:1}#stamps .secreta i{display:block;width:100%;height:6px;border-radius:3px;background:linear-gradient(90deg,#ffc94a var(--p),#00000048 var(--p))}
 </style>
 <button id="aviso" role="status" hidden></button>
 <div id="perfiles" class="sheet" hidden><article role="dialog" aria-modal="true" aria-labelledby="perfilTitulo"><header><span id="perfilTitulo"></span><button id="closePerfiles" aria-label="Cerrar">✕</button></header><div id="perfilCaja"></div><div id="perfilNota" role="status"></div></article></div>
@@ -523,6 +519,7 @@ button:is(#clearAll,#wipe){--rim:#f58aaf;--shine:#ffd0e2;--shade:#bd4d78}
 <script src="js/99-plaza.js"></script>
 <script src="js/99-teclado.js"></script>
 <script src="js/99-perfiles.js"></script>
+<script src="js/99-paseo.js"></script>
 <script src="js/99-joystick.js"></script>
 <script>document.getElementById('gameVersion').textContent = MICHI_VERSION; document.getElementById('verTag').textContent = 'v' + MICHI_VERSION;
 { let otra = false; try { otra = faltaArchivo && !sessionStorage.michiRecarga; if (otra) sessionStorage.michiRecarga = 1; else sessionStorage.removeItem('michiRecarga'); } catch (e) { } if (otra) location.reload(); else boot(); }</script>
