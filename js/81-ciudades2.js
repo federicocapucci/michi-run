@@ -67,6 +67,40 @@
   MU.calle(23, { low: ['rumbera'], move: ['jutia'], veh: ['bicitaxi'] });
   MU.ruta(23, { hz: { gatoCallejero: 'gatoMalecon', rata: 'jutia' }, cajas: ['maceta', 'caja', 'coco'] });
 
+  /* La Habana: de cada cuatro edificios, uno está venido abajo (esquina caída, ladrillo a la vista, ventanas tapiadas, puntales y plantas)
+     y otro apenas gastado, con plantas. Se dibuja encima de un edificio común; lo que se cae también deja de pisarse. */
+  let turno = 0;
+  const LAD = '#b8694c', LAD2 = '#8f4a3a', VD = ['#3f9a52', '#5ab86a', '#2f7a48'];
+  const ladrillo = (x, y, w, h, rng) => { for (let j = 0; j < h; j++) { const a = j && j < h - 1 ? 0 : 2, l = rng.i(0, 1) + a, r = rng.i(0, 2) + a; if (w - l - r < 2) continue; R(x + l, y + j, w - l - r, 1, j % 3 === 2 ? LAD2 : LAD); if (j % 3 < 2) for (let i = l + (fl(j / 3) % 2 ? 2 : 4); i < w - r; i += 5) P(x + i, y + j, LAD2); } };
+  const cuelga = (x, y, n, rng) => { for (let j = 0; j < n; j++) { P(x + (j >> 2) % 2, y + j, VD[j % 3]); if (j % 3 === 1) P(x + (rng.chance(.5) ? 2 : -1), y + j, VD[1]); } };
+  const mata = (x, y, alto) => { /* yuyos: hojas sueltas de distinto alto */ for (const [i, n, k] of [[-5, 2, 2], [-3, 4, 0], [-2, 3, 2], [0, 6, 0], [1, 4, 2], [3, 5, 0], [4, 3, 2], [6, 1, 0]]) R(x + i, y - min(n + alto - 3, 8), 1, max(1, min(n + alto - 3, 8)), VD[k]); R(x - 3, y - 2, 7, 2, VD[2]); P(x - 1, y - alto - 1, VD[1]); P(x + 4, y - alto, VD[1]); };
+  TH[23].levanta = (st, T, rng) => {
+    const n = turno++ % 4; if (n !== 1 && n !== 3) return building(st, T, rng);
+    const roto = n === 1, B = building(roto ? { ...st, tops: 0, ex: 24, pipe: 0, pots: 0, base: 'arcade' } : st, T, rng, roto ? { fl: 3 } : {}), old = g, H = B.cv.height, Y = h => H - h, w = B.w, top = B.top, nb = rd((w - 6) / 19), cx = i => 12 + i * 19;
+    g = B.cv.getContext('2d');
+    try {
+      if (!roto) { for (let i = 0; i < 3; i++) cuelga(rng.i(4, w - 6), Y(top) + 3, rng.i(8, 18), rng); mata(rng.i(6, w - 8), Y(top), 3); ladrillo(rng.i(3, w - 18), Y(top - 7), 13, 4, rng); return B; }
+      g.save(); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = .34; R(0, Y(top), w, top, '#a89c88'); g.restore(); // pintura gastada
+      for (let k = 1; k < B.nf; k++) { const Lh = 30 + 28 * (k - 1); for (let q = 0; q < nb; q++) if (rng.chance(.7)) ladrillo(3 + q * 19 + rng.i(0, 6), Y(Lh + 27), rng.i(9, 16), 5, rng); }
+      const izq = rng.chance(.5), cae = 20, i0 = izq ? 0 : nb - 1; // esquina caída, en escalones
+      for (let k = 1; k < B.nf; k++) for (let i = 0; i < nb; i++) { // ventanas: tapiadas o vacías
+        if (!rng.chance(.55) || (k === B.nf - 1 && i === i0)) continue; const x = cx(i), y = Y(30 + 28 * (k - 1) + 21);
+        R(x - 5, y, 11, 12, '#2f2a3a'); if (rng.chance(.6)) { L(x - 5, y + 2, x + 5, y + 5, '#a8845c', 2); L(x - 5, y + 9, x + 5, y + 6, '#8a6a48', 2); } else { EB(x - 4, y + 7, 9, 5, VD[2]); EB(x - 2, y + 5, 5, 5, VD[0]); }
+        B.wins = B.wins.filter(q => q.x !== x || q.k !== k);
+      }
+      B.wins = B.wins.filter(q => q.k !== B.nf - 1 || q.x !== cx(i0));
+      for (let j = 0; j < 17; j++) { const l = cae - fl(j / 3) * 3 - (j % 3 === 2 ? 1 : 0), x = izq ? 0 : w - l; g.clearRect(x, Y(top) + j, l, 1); R(izq ? l : w - l - 2, Y(top) + j, 2, 1, j % 3 ? LAD : LAD2); }
+      g.clearRect(izq ? 0 : w - cae, 0, cae, Y(top)); ladrillo(izq ? 1 : w - 12, Y(top) + 17, 11, 3, rng);
+      B.viga = top - 20; /* lo que cuelgue de la pared, debajo de lo caído */
+      const bx = izq ? 5 : w - 6; mata(bx, Y(top) + 18, 5); mata(izq ? cae + 9 : w - cae - 10, Y(top), 4);
+      for (let i = 0; i < 4; i++) cuelga(izq ? rng.i(cae + 2, w - 5) : rng.i(4, w - cae - 4), Y(top) + 3, rng.i(9, 22), rng);
+      cuelga(rng.i(6, w - 8), Y(57), rng.i(6, 12), rng);
+      if (!B.trade) for (let i = 0; i < nb; i++) { const x = cx(i); R(x - 1, Y(25), 2, 25, '#a8845c'); R(x + 1, Y(25), 1, 25, '#7a5a3c'); R(x - 5, Y(26), 11, 2, '#a8845c'); } // puntales
+      for (const p of B.plats) if (p.k === 'roof') { if (izq) p.x0 += cae; else p.x1 -= cae; }
+    } finally { g = old; }
+    return B;
+  };
+
   /* ---- Dallas ---- */
   MU.vivo[31] = (x, by) => { for (const dx of [40, 300, 420]) { const px = x + dx, a = sin(t * 1.3 + dx) * .32; L(px - 6, by - 18, px, by - 44, '#3a2448', 2); L(px + 6, by - 18, px, by - 44, '#3a2448', 2); const c = cos(a) * 17, q = sin(a) * 17; L(px - c, by - 44 - q, px + c, by - 44 + q, '#3a2448', 3); EB(px + c - 3, by - 47 + q, 7, 9, '#3a2448'); L(px + c, by - 40 + q, px + c, by - 20, '#3a2448'); R(px - c - 3, by - 45 - q, 6, 6, '#5a3460'); } }; // bombas de petróleo
   MU.gente('vaquero', { top: '#c8303a', top2: '#8a2028', bot: '#3a5a9a', hat: ['cap', '#a8703a'], skin: SKINS[0], stache: 1 }, k => { R(1, 6, 14, 2, '#a8703a'); EB(4, 1, 8, 6, '#a8703a'); R(4, 5, 8, 1, '#5a3a20'); R(4, 17, 8, 1, '#8a5a30'); P(7, 17, GOLD); EB(9, -3 + k, 12, 4, '#e8c888'); L(12, 13, 14, 1, '#e8c888'); });

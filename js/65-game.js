@@ -198,7 +198,7 @@ function addLandmark(def) {
   genX += def.w + 14; lastKind = 'l'; hzNext = max(hzNext, genX + 30);
 }
 function addBuilding(quiet) {
-  const st = pickW(T.bld), rng = RNG(seedN++ * 7919 + z * 131), B = building(st, T, rng);
+  const st = pickW(T.bld), rng = RNG(seedN++ * 7919 + z * 131), B = (T.levanta || building)(st, T, rng); /* T.levanta: La Habana, edificios venidos abajo */
   if (T.tint) { const x = B.cv.getContext('2d'); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = T.tint[1]; x.fillStyle = T.tint[0]; x.fillRect(0, 0, B.cv.width, B.cv.height); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
   const lot = { x: genX, w: B.w, cv: B.cv, B, pl: [] };
   for (const p of B.plats.slice().sort((a, b) => a.h - b.h)) lot.pl.push(addPlat({ x0: genX + p.x0, x1: genX + p.x1, h: p.h, k: p.k }));
@@ -240,6 +240,8 @@ function addObj(o) {
   objs.push(o);
   return o;
 }
+/* vecina asomada al balcón: sostiene la cuerda de la canasta */
+const vecinaSpr = n => cache('vecina' + n, () => S(11, 12, () => { const p = ['#2b2440', '#8a8a96', '#5a3a2a'][n - 1], r = ['#e8455a', '#ffd23a', '#fff4d8'][n - 1]; EB(1, 0, 7, 7, p); EB(2, 1, 6, 6, SKINS[3]); R(2, 1, 6, 2, p); P(6, 4, INK); R(1, 7, 7, 5, r); L(6, 8, 10, 10, SKINS[3], 2); }));
 function addHz(id, x, h, extra) {
   const d = HZ[id]; if (!d) return null;
   const o = { t: 'hz', d, x, h: h ?? 0, ph: rand() * 6.28, x0: x, tm: 0, st: 0, ...extra };
@@ -266,7 +268,7 @@ function populate(x0, x1, lot) {
   let x = max(hzNext, x0 + 8);
   while (x < x1 - 4) {
     if (isPitNear(x, 44)) { x += 30; continue; }
-    const cats = [['low', 3], ['move', 2 + diff * 2], ['air', 1.6 + diff], ['pop', 1.3], ['drop', lot.B && lot.B.wins.some(w => lot.x + w.x >= x && w.h < 82) ? 2.2 : 0], ['door', lot.B && lot.B.doors.some(dd => lot.x + dd.x >= x) ? 1 : 0], ['rope', lot.B ? 1 : 0], ['pend', 1], ['hang', lot.B ? .9 : 0], ['veh', x > vehNext ? 1.6 : 0]]
+    const cats = [['low', 3], ['move', 2 + diff * 2], ['air', 1.6 + diff], ['pop', 1.3], ['drop', lot.B && lot.B.wins.some(w => lot.x + w.x >= x && w.h < 82) ? 2.2 : 0], ['door', lot.B && lot.B.doors.some(dd => lot.x + dd.x >= x) ? 1 : 0], ['rope', lot.B && lot.B.top >= 50 && x <= lot.x + lot.B.w - 10 ? 1 : 0], ['pend', 1], ['hang', lot.B ? .9 : 0], ['veh', x > vehNext ? 1.6 : 0]]
       .filter(c => c[1] > 0 && (c[0] === 'drop' ? T.drop && !zenWalk() : Hh[c[0]] && Hh[c[0]].length));
     if (!cats.length) break;
     let tot = 0; for (const c of cats) tot += c[1]; let r = rand() * tot, cls = cats[0][0]; for (const c of cats) { r -= c[1]; if (r <= 0) { cls = c[0]; break; } }
@@ -283,7 +285,10 @@ function populate(x0, x1, lot) {
       if (d.cls === 'carpet') gap = sp * .7;
     } else {
       const id = pick(Hh[cls]), d = HZ[id];
-      if (cls === 'rope' || cls === 'pend' || cls === 'hang') { const ah = lot.B ? min(lot.B.top, 100) : 70; addHz(id, x, d.b === 'ice' ? min(ah, 86) - 13 : 0, { ah }); }
+      if (cls === 'rope') { /* cuelga de algo: un balcón con su vecina o una viga en la pared, siempre por debajo del techo */
+        const bl = d.balcon ? lot.B.plats.filter(q => q.k === 'balc' && q.h >= 40 && q.h <= 100 && lot.x + q.x1 - 8 >= x).pop() : null; if (bl) x = max(x, lot.x + bl.x0 + 8);
+        addHz(id, x, 0, { ah: bl ? bl.h : min(lot.B.top - 7, lot.B.viga || 92), vec: bl ? 1 + fl(rand() * 3) : 0 });
+      } else if (cls === 'pend' || cls === 'hang') { const ah = lot.B ? min(lot.B.top, 100) : 70; addHz(id, x, d.b === 'ice' ? min(ah, 86) - 13 : 0, { ah }); }
       else if (cls === 'air') { addHz(id, x + (d.b === 'sw' ? 60 : 0), 0, d.b === 'fl' && d.y && d.y[0] < 20 && rand() < .6 ? { base: 6 + rand() * 2 } : {}); if (rand() < .2) coinArc(x - 26, 9, 2, 12); }
       else {
         const o = addHz(id, x, gh); const sH = sprH(frames(d)[0]);
@@ -794,7 +799,7 @@ function updHz(o, dt, sp) {
       break;
     }
     case 'pp': { const per = calm ? d.per * 2 : d.per, u = ((clock + o.ph) % per) / per; o.act = u < d.duty; o.fr = o.act ? 2 : u > 1 - .34 / d.per ? 1 : 0; if (o.act && !o.was && dx < W - CX && dx > -20) sfx('pop'); o.was = o.act; break; }
-    case 'rp': { const hi = (o.ah || 70) + 8, lo = calm ? min(hi, max(d.lowTo, 34)) : d.lowTo; /* en el paseo queda colgando por encima del gato */ if (!o.st) { o.oy = hi; if (dx < sp * 1.7) o.st = 1; } else if (o.st === 1) { o.oy = max(lo, (o.oy ?? hi) - 150 * dt); if (dx < -26) o.st = 2; if (d.yoyo && o.oy <= lo) o.oy = lo + abs(sin(o.tm * 3)) * 16; } else o.oy = min(hi + 30, o.oy + 90 * dt); o.fr = (o.tm * fps) % frames(d).length; break; }
+    case 'rp': { const hi = max(d.lowTo + 6, (o.ah || 70) - sprH(frames(d)[0]) - 2), lo = calm ? max(d.lowTo, min(d.yoyo ? hi - 16 : hi, 34)) : d.lowTo; /* en el paseo queda colgando por encima del gato */ if (!o.st) { o.oy = hi; if (dx < sp * 1.7) o.st = 1; } else if (o.st === 1) { o.oy = max(lo, (o.oy ?? hi) - 150 * dt); if (dx < -26) o.st = 2; if (d.yoyo && o.oy <= lo) o.oy = min(hi, lo + abs(sin(o.tm * 3)) * 16); } else o.oy = min(hi, o.oy + 90 * dt); o.fr = (o.tm * fps) % frames(d).length; break; }
     case 'pd': { const a = sin(clock * 2.6 + o.ph) * (d.amp || .75), ah = d.ah || 50; o.ox = sin(a) * d.len; o.oy = ah - cos(a) * d.len - sprH(frames(d)[0]) + 4; o.ang = a; break; }
     case 'vh': { o.x -= d.v * dt; if (d.fly) o.h = d.fly + sin(clock * 2 + o.ph) * 3; if (d.anim || d.fps) o.fr = (o.tm * (d.fps || 5)) % frames(d).length; break; }
     case 'boat': o.h = -3 + sin(clock * 2 + o.ph) * 1.2; break;
@@ -990,7 +995,7 @@ function drawObj(o, camX, cy) {
   if (o.t === 'fall') { B(f, sx, sy + (o.land ? 0 : 0)); return; }
   if (o.hid) return;
   if (d.b === 'pd') { const ax = o.x - camX, ay = GY - (d.ah || 50) + cy; L(ax, ay, sx, sy - sprH(f) + 3, '#d9d4c8'); R(ax - 2, ay - 2, 5, 2, '#5a4a52'); }
-  if (d.b === 'rp') { L(sx, GY - (o.ah || 70) - 10 + cy, sx, sy - sprH(f) + 2, d.rope || '#d9d4c8'); }
+  if (d.b === 'rp') { const ay = GY - (o.ah || 70) + cy; if (o.vec) B(vecinaSpr(o.vec), sx - 4, ay); else { R(sx - 6, ay - 3, 13, 3, '#5a4a52'); R(sx - 6, ay - 3, 13, 1, '#8a7078'); EB(sx - 2, ay - 2, 5, 5, '#c9c4d6'); } L(sx, ay, sx, sy - sprH(f) + 2, d.rope || '#d9d4c8'); }
   if(spectral(o)){if(richArt())P(sx,sy-7,CREAM);return}
   if (o.al != null) g.globalAlpha = clamp(o.al, .15, 1);
   const mirror = (d.b === 'wk' || d.b === 'rl' || d.b === 'hp' || d.b === 'fl' || d.b === 'sw' || d.b === 'proj' || d.b === 'sh') ? !d.noflip : !!d.flip;
@@ -1190,7 +1195,7 @@ function drawIntro(y0) {
   const filas = W >= 336 ? 1 : 2, junto = filas === 1 || GY > 190, col = filas === 1 ? 6 : 3, n = junto ? 6 : 3, cw = min(66, fl((W - 6) / col)), ph = 53, nf = junto ? filas : 1; // si no entran las seis, van de a tres
   const lista = junto ? GUIA : fl(guiaT / 4.4) % 2 === 0 ? GUIA.slice(0, 3) : GUIA.slice(3), x0 = fl((W - cw * col) / 2), y = max(y0 + 29, nf > 1 ? fl(GY * .3) : 0), lang = words280(0, 1, 2), wear = wearNow(), t0 = guiaT;
   const o = g.globalAlpha; g.globalAlpha = o * clamp(guiaOn ? t0 / .25 : introT / .25, 0, 1);
-  if (guiaOn && t0 > .4 && t0 % 1.1 < .8) txo(matchMedia('(pointer: coarse)').matches ? words280('TOCÁ PARA EMPEZAR', 'TAP TO START', 'TOQUE PARA COMEÇAR') : words280('APRETÁ UNA TECLA PARA EMPEZAR', 'PRESS A KEY TO START', 'APERTE UMA TECLA PARA COMEÇAR'), W / 2, y + ph * nf + 7, CREAM, INK, 1, .5);
+  if (guiaOn && t0 > .4 && t0 % 1.1 < .8) txo(dispositivo === 'pad' ? words280('APRETÁ A PARA EMPEZAR', 'PRESS A TO START', 'APERTE A PARA COMEÇAR') : dispositivo === 'tactil' ? words280('TOCÁ PARA EMPEZAR', 'TAP TO START', 'TOQUE PARA COMEÇAR') : words280('APRETÁ UNA TECLA PARA EMPEZAR', 'PRESS A KEY TO START', 'APERTE UMA TECLA PARA COMEÇAR'), W / 2, y + ph * nf + 7, CREAM, INK, 1, .5);
   R(x0 - 2, y - 2, cw * col + 4, ph * nf + 3, '#1a1030e6'); R(x0 - 2, y - 2, cw * col + 4, 1, GOLD); R(x0 - 2, y + ph * nf, cw * col + 4, 1, GOLD);
   for (let i = 0; i < n; i++) {
     const m = lista[i], px = x0 + (i % col) * cw, py = y + fl(i / col) * ph, cx = px + fl(cw / 2), truco = GUIA.indexOf(m) > 3, p = (t0 / m.s) % 1, piso = py + 33, [pose, alt] = m.f(p);
@@ -1199,7 +1204,7 @@ function drawIntro(y0) {
     for (let q = 0; q < 5; q++) R(px + ((q * 15 - fl(t0 * 40)) % 75 + 75) % 75 - 4, piso + 2, 5, 1, '#5a4a74');
     m.d(p, cx, piso); R(cx - 5, piso, 10, 1, '#1a103070'); B(petSprite(wear, pose, pose === 'run' ? fl(t0 * 11) % 6 : 0, false), cx, piso - rd(alt) + 1); g.restore();
     const kw = 11, tot = m.k.length * kw + (m.k.length - 1) * 7; let kx = cx - fl(tot / 2);
-    m.k.forEach(([q, a, b], j) => { const on = p >= a && p < b ? 1 : 0; if (j) { txt('+', kx + 2, py + 38 + 1, CREAM); kx += 7; } R(kx, py + 37 + on, kw, 9 - on, '#8a5a3c'); R(kx, py + 37 + on, kw, 8 - on, on ? GOLD : CREAM); txt(q, kx + kw / 2, py + 38 + on, INK, 1, .5); kx += kw;
+    m.k.forEach(([q, a, b], j) => { const on = p >= a && p < b ? 1 : 0, [tq, tc] = teclaDe(q); if (j) { txt('+', kx + 2, py + 38 + 1, CREAM); kx += 7; } if (tc !== CREAM) botonPad(tq, on ? GOLD : tc, kx + 6, py + 38, on); else { R(kx, py + 37 + on, kw, 9 - on, '#8a5a3c'); R(kx, py + 37 + on, kw, 8 - on, on ? GOLD : tc); txt(tq, kx + kw / 2, py + 38 + on, INK, 1, .5); } kx += kw;
       if (m.hold) { R(kx + 3, py + 40, 14, 3, '#5a4a74'); R(kx + 3, py + 40, rd(14 * clamp((p - a) / (b - a), 0, 1) * (p < b + .1 ? 1 : 0)), 3, GOLD); } }); // la barrita: hay que mantener apretado
     txt(m.n[lang], cx, py + 47, truco ? GOLD : CREAM, 1, .5);
   }

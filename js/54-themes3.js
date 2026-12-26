@@ -173,9 +173,15 @@ theme(47, {
   sun: [.2, .5, 12, '#ffe8d0'], stars: .12, clouds: 4,
   far(w, h, a, b, c) {
     const by = h - 6, rr = '#b8503a'; FAR.sea(w, by, 8, '#5a6a9a', '#a8b0d0'); FAR.hills(w, by, a, 30, 2, .4); FAR.skyline(0, w, by, mix(a, b, .5), 471, 8, 20);
-    const x = rd(w * .3); R(x - 5, by - 72, 11, 72, b); PG([[x - 6, by - 72], [x, by - 144], [x + 7, by - 72]], '#5a8a7a'); P(x, by - 146, GOLD);
-    const k = rd(w * .5); R(k - 16, by - 34, 32, 34, b); PG([[k - 17, by - 34], [k, by - 48], [k + 17, by - 34]], rr); R(k - 3, by - 96, 6, 62, b); R(k - 5, by - 100, 10, 5, b); PG([[k - 4, by - 100], [k, by - 124], [k + 4, by - 100]], '#5a8a7a'); P(k, by - 126, GOLD);
-    const n = rd(w * .68); R(n - 22, by - 48, 44, 48, b); EB(n - 9, by - 70, 18, 20, '#3a3348'); R(n, by - 78, 1, 9, GOLD); for (const dx of [-16, 16]) { EB(n + dx - 5, by - 60, 10, 12, '#3a3348'); R(n + dx, by - 65, 1, 6, GOLD); }
+    /* tres iglesias y el ayuntamiento, a la altura del resto: se tiene que ver el edificio, no solo la aguja */
+    const m1 = mix(b, '#ffffff', .24), m2 = mix(b, '#ffffff', .1), cob = '#5a8a7a', luz = '#ffdf9a';
+    const x = rd(w * .3); R(x + 6, by - 62, 30, 62, m2); PG([[x + 6, by - 62], [x + 12, by - 76], [x + 34, by - 76], [x + 38, by - 62]], '#a0564a'); for (const i of [14, 22, 30]) R(x + i, by - 58, 2, 6, luz); // San Olaf: nave y torre
+    R(x - 7, by - 84, 15, 84, m1); R(x + 5, by - 84, 3, 84, m2); R(x - 8, by - 85, 17, 2, m2); for (const i of [-4, 2]) R(x + i, by - 80, 2, 6, luz); EB(x - 3, by - 71, 7, 7, '#fff4d8'); P(x, by - 68, INK); P(x, by - 69, INK);
+    PG([[x - 6, by - 85], [x + .5, by - 112], [x + 7, by - 85]], cob); for (const i of [-8, 5]) PG([[x + i, by - 85], [x + i + 2, by - 93], [x + i + 4, by - 85]], dk(cob, .15)); R(x, by - 116, 1, 5, GOLD); R(x - 1, by - 115, 3, 1, GOLD);
+    const k = rd(w * .5); R(k - 18, by - 60, 36, 60, m1); PG([[k - 19, by - 60], [k, by - 76], [k + 19, by - 60]], rr); for (const i of [-12, -5, 3, 10]) R(k + i, by - 57, 3, 6, luz); // ayuntamiento, con su torre finita
+    R(k - 3, by - 90, 7, 24, m1); R(k - 5, by - 91, 11, 3, m2); R(k, by - 86, 1, 4, luz); PG([[k - 3, by - 91], [k + .5, by - 104], [k + 4, by - 91]], cob); R(k, by - 107, 1, 4, GOLD);
+    const n = rd(w * .68), cup = '#4a4460'; R(n - 20, by - 62, 40, 62, m1); R(n - 20, by - 62, 40, 2, '#c8705a'); for (const i of [-13, -1, 11]) R(n + i, by - 57, 3, 7, luz); // catedral de las cúpulas
+    for (const [d, r] of [[-14, 9], [14, 9], [0, 15]]) { R(n + d - (r >> 1) + 1, by - 68, r - 2, 7, m2); EB(n + d - (r >> 1), by - 68 - rd(r * .8), r, r, cup); R(n + d, by - 71 - r, 1, r > 9 ? 5 : 4, GOLD); }
     for (const u of [.1, .84, .93]) { const t = rd(w * u); R(t - 7, by - 46, 14, 46, mix(a, b, .5)); PG([[t - 8, by - 46], [t, by - 68], [t + 8, by - 46]], rr); R(t - 2, by - 36, 3, 5, '#2b2440'); }
   },
   mid: { k: 'low' }, near: { k: 'trees', c: '#6a4a5a', c2: '#e8a04a', h: 56 },
