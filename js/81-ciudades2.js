@@ -101,6 +101,35 @@
     return B;
   };
 
+  /* Las azoteas de La Habana, igual que la calle: de cada tres edificios, uno cuidado, uno gastado y uno venido abajo.
+     Es solo dibujo: el borde de arriba, por donde se corre, queda entero. */
+  ROOF_ST.habana.extra = c => {
+    const { w, hh, wc, tr, x0, y0, pitch, fh, n, rb } = c, r = RNG(rb.seed * 37 + 11), grado = rb.seed % 3; if (!grado) return;
+    const roto = grado === 2, techo = c.climb ? 10 : 13, xs = i => x0 + i * pitch, desde = c.climb ? fl(c.climb.cw / pitch) + 1 : 0;
+    const parche = (x, y, a, h) => { for (let j = 0; j < h; j++) { const m = min(j, h - 1 - j), q = max(0, 3 - m) + r.i(0, 1), k = max(0, 3 - m) + r.i(0, 1), l = a - q - k; if (l < 3) continue; R(x + q - 1, y + j, l + 2, 1, lt(wc, .3)); R(x + q, y + j, l, 1, j % 4 === 3 ? LAD2 : LAD); if (j % 4 < 3) for (let i = q + (fl(j / 4) % 2 ? 3 : 6); i < a - k; i += 7) P(x + i, y + j, LAD2); } };
+    g.save(); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = roto ? .26 : .1; R(0, techo + 2, w, hh, '#a89c88'); g.restore(); // pintura gastada
+    for (let x = r.i(4, 14); x < w - 5; x += r.i(9, 26)) R(x, techo + 2, 1, r.i(5, roto ? 26 : 14), dk(wc, .16)); // chorreado de la lluvia
+    for (let f = 0; y0 + f * fh < hh - 12; f++) for (let i = desde; i < n; i++) {
+      const x = xs(i), y = y0 + f * fh;
+      if (r.chance(roto ? .4 : .14)) parche(x - 6 + r.i(-5, 5), y + 26, r.i(18, 30), r.i(7, 10));
+      if (!roto || !r.chance(.38)) continue; // ventanas tapiadas, o vacías y con plantas
+      R(x - 1, y - 2, 18, 25, dk(tr, .22)); R(x + 1, y, 14, 22, '#2f2a3a');
+      if (r.chance(.6)) { L(x - 1, y + 4, x + 16, y + 7, '#a8845c', 3); L(x - 1, y + 14, x + 16, y + 11, '#8a6a48', 3); L(x, y + 19, x + 15, y + 19, '#a8845c', 2); }
+      else { EB(x + 1, y + 14, 9, 9, VD[2]); EB(x + 6, y + 12, 9, 10, VD[0]); EB(x + 4, y + 10, 5, 6, VD[1]); cuelga(x + 3, y + 21, r.i(5, 11), r); }
+    }
+    if (roto && !c.climb) for (let x = r.i(18, 60); x < w - 30; x += r.i(70, 130)) { // baranda rota: faltan columnitas y asoma el ladrillo
+      const a = 4 * r.i(3, 6); R(x, 3, a, 7, dk(wc, .42)); for (let q = 1; q < a; q += 4) { const v = r.i(0, 3); if (v) R(x + q, 10 - v, 2, v, tr); } R(x + 2, 11, a - 6, 2, LAD); R(x + 4, 12, a - 11, 1, LAD2);
+      let gx = x + fl(a / 2), gy = 15; for (let q = 0; q < 6 && gy < y0 + 20; q++) { const nx = gx + r.i(-4, 4), ny = gy + r.i(3, 5); L(gx, gy, nx, ny, dk(wc, .45)); gx = nx; gy = ny; } // grieta
+    }
+    for (let k = fl(w / (roto ? 38 : 80)); k > 0; k--) { const x = r.i(4, w - 8); cuelga(x, techo, r.i(8, roto ? 26 : 14), r); if (roto) { cuelga(x + 3, techo, r.i(5, 15), r); EB(x - 3, techo - 4, 9, 6, VD[2]); EB(x - 1, techo - 5, 6, 5, VD[0]); } }
+  };
+  // yuyos que crecen en las juntas del piso de la azotea: bajitos y apagados, para que no parezcan obstáculos
+  const te0 = terrace280;
+  terrace280 = function (camX, cy) {
+    if (z === 23) for (const s of terr) if (s.rb && s.rb.seed % 3) { const y = GY + cy - s.h, r = RNG(s.rb.seed * 13); for (let x = s.x0 + 70 + r.i(0, 40); x < s.x1 - 14; x += r.i(60, 130) / (s.rb.seed % 3)) { const a = rd(x - camX); if (a > -8 && a < W + 8) for (const [i, n, k] of [[-3, 2, 2], [-2, 3, 0], [0, 5, 2], [1, 3, 0], [3, 4, 2], [4, 2, 0]]) R(a + i, y - n, 1, n, mix(VD[k], T.sky[2] || T.sky[1], .3)); } }
+    te0(camX, cy);
+  };
+
   /* ---- Dallas ---- */
   MU.vivo[31] = (x, by) => { for (const dx of [40, 300, 420]) { const px = x + dx, a = sin(t * 1.3 + dx) * .32; L(px - 6, by - 18, px, by - 44, '#3a2448', 2); L(px + 6, by - 18, px, by - 44, '#3a2448', 2); const c = cos(a) * 17, q = sin(a) * 17; L(px - c, by - 44 - q, px + c, by - 44 + q, '#3a2448', 3); EB(px + c - 3, by - 47 + q, 7, 9, '#3a2448'); L(px + c, by - 40 + q, px + c, by - 20, '#3a2448'); R(px - c - 3, by - 45 - q, 6, 6, '#5a3460'); } }; // bombas de petróleo
   MU.gente('vaquero', { top: '#c8303a', top2: '#8a2028', bot: '#3a5a9a', hat: ['cap', '#a8703a'], skin: SKINS[0], stache: 1 }, k => { R(1, 6, 14, 2, '#a8703a'); EB(4, 1, 8, 6, '#a8703a'); R(4, 5, 8, 1, '#5a3a20'); R(4, 17, 8, 1, '#8a5a30'); P(7, 17, GOLD); EB(9, -3 + k, 12, 4, '#e8c888'); L(12, 13, 14, 1, '#e8c888'); });

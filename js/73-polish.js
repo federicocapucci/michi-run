@@ -157,10 +157,23 @@ function skyline280(cy,open){
   if(open||!richArt()||!isCity(z)||z===15)return;
   const layer=cache('skyline280-'+z,()=>draw(384,96,()=>{
     const rng=RNG(z+235),tone=mix(T.pal[4],T.pal[2],.62);
-    if([0,1,2,4,6,7,11,13,17,18,20,23,36,37,43,44,45,47].includes(z)){
+    if(z===23){
+      // La Habana: azoteas planas y bajas, con tanques, antenas y algún campanario; así el Capitolio se ve entero.
+      for(let x=0;x<384;){
+        const w0=rng.i(16,34),falta=384-x,w=x+w0<=368?w0:falta>40?fl(falta/2):falta,y=rng.i(63,77),q=rng.i(0,9),a=x+rng.i(2,max(3,w-10));
+        R(x,y,w,96-y,tone);R(x,y,w,1,lt(tone,.2));
+        if(q<3){R(a,y-7,7,5,tone);R(a+1,y-2,1,2,tone);R(a+5,y-2,1,2,tone)}
+        else if(q<5){R(a+2,y-9,1,9,tone);R(a,y-7,5,1,tone)}
+        else if(q===5&&w>20){R(a,y-11,8,11,tone);EB(a,y-15,8,9,tone);R(a+4,y-18,1,4,tone)}
+        for(let j=y+5;j<92;j+=7)for(let i=x+3;i<x+w-3;i+=6)if(rng.chance(.4))R(i,j,2,3,dk(tone,.14));
+        x+=w;
+      }
+      return;
+    }
+    if([0,1,2,4,6,7,11,13,17,18,20,36,37,43,44,45,47].includes(z)){
       // Cascos históricos: volúmenes bajos, campanarios y cubiertas de cada región.
       for(let x=0;x<384;){
-        const w=rng.i(14,32),y=rng.i(40,64),m=x+fl(w/2);
+        const w0=rng.i(14,32),falta=385-x,w=x+w0<=372?w0:falta>36?fl(falta/2):falta,y=rng.i(40,64),m=x+fl(w/2); /* la última termina justo en la punta */
         R(x,y,w,96-y,tone);
         if([2,45].includes(z)){
           EB(x+2,y-11,w-4,22,tone);
@@ -179,7 +192,8 @@ function skyline280(cy,open){
       return;
     }
     for(let x=0;x<384;){
-      const w=rng.i(9,25),y=rng.i(z===40?26:8,50);
+      const w0=rng.i(9,25),falta=384-x;if(falta<9)break;
+      const w=x+w0<=372?w0:falta>30?fl(falta/2):falta-2,y=rng.i(z===40?26:8,50);
       R(x,y,w,96-y,tone);R(x+2,y-3,w-5,4,tone);R(x+5,y-8,1,6,tone);
       for(let j=y+4;j<91;j+=6)for(let i=x+2;i<x+w-2;i+=4)if(rng.chance(.28))R(i,j,2,2,mix(tone,'#ffeaac',.42));
       x+=w+rng.i(1,6);

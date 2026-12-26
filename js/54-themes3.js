@@ -6,7 +6,7 @@ theme(39, {
   sun: [.3, .62, 16, '#ffe0b0'], tint: ['#ff5aa0', .08], cloudC: null,
   far(w, h, a, b, c) {
     const by = h - 6; FAR.hills(w, by, a, 56, 2, 2.4); txt('HOLLYWOOD', w * .36, by - 62, '#fff4f0', 2, .5);
-    const o = rd(w * .12); R(o - 16, by - 58, 32, 8, '#f4ecd8'); FAR.dome(o, by - 58, 12, 10, '#5a8a7a'); FAR.dome(o - 12, by - 58, 6, 5, '#5a8a7a'); FAR.dome(o + 12, by - 58, 6, 5, '#5a8a7a');
+    const o = rd(w * .12); for (let i = -76; i <= 76; i++) { const v = rd(51 * (1 - max(0, abs(i) - 16) / 60) ** .8); R(o + i, by - v, 1, v, a); } /* el observatorio, en la punta de su loma */ R(o - 16, by - 58, 32, 8, '#f4ecd8'); FAR.dome(o, by - 58, 12, 10, '#5a8a7a'); FAR.dome(o - 12, by - 58, 6, 5, '#5a8a7a'); FAR.dome(o + 12, by - 58, 6, 5, '#5a8a7a');
     FAR.skyline(w * .54, w, by, mix(a, b, .5), 391, 20, 66, '#ffd978'); const k = rd(w * .74); R(k - 9, by - 96, 18, 96, b); EB(k - 9, by - 104, 18, 16, b); R(k - 9, by - 98, 18, 2, '#ffd978'); for (let j = by - 90; j < by; j += 5) for (let i = -7; i < 8; i += 3) if ((i + j) % 4 === 0) P(k + i, j, '#ffd978');
     for (const u of [.06, .22, .48, .52, .9, .96]) FAR.palm(rd(w * u), by, 44 + (u * 50 % 12), c);
   },
@@ -180,8 +180,14 @@ theme(47, {
     PG([[x - 6, by - 85], [x + .5, by - 112], [x + 7, by - 85]], cob); for (const i of [-8, 5]) PG([[x + i, by - 85], [x + i + 2, by - 93], [x + i + 4, by - 85]], dk(cob, .15)); R(x, by - 116, 1, 5, GOLD); R(x - 1, by - 115, 3, 1, GOLD);
     const k = rd(w * .5); R(k - 18, by - 60, 36, 60, m1); PG([[k - 19, by - 60], [k, by - 76], [k + 19, by - 60]], rr); for (const i of [-12, -5, 3, 10]) R(k + i, by - 57, 3, 6, luz); // ayuntamiento, con su torre finita
     R(k - 3, by - 90, 7, 24, m1); R(k - 5, by - 91, 11, 3, m2); R(k, by - 86, 1, 4, luz); PG([[k - 3, by - 91], [k + .5, by - 104], [k + 4, by - 91]], cob); R(k, by - 107, 1, 4, GOLD);
-    const n = rd(w * .68), cup = '#4a4460'; R(n - 20, by - 62, 40, 62, m1); R(n - 20, by - 62, 40, 2, '#c8705a'); for (const i of [-13, -1, 11]) R(n + i, by - 57, 3, 7, luz); // catedral de las cúpulas
-    for (const [d, r] of [[-14, 9], [14, 9], [0, 15]]) { R(n + d - (r >> 1) + 1, by - 68, r - 2, 7, m2); EB(n + d - (r >> 1), by - 68 - rd(r * .8), r, r, cup); R(n + d, by - 71 - r, 1, r > 9 ? 5 : 4, GOLD); }
+    /* catedral Alexander Nevsky: clara, con tres cúpulas negras de cebolla sobre tambores con ventanas; todo simétrico alrededor de n */
+    const n = rd(w * .68), cup = '#3a3450', c1 = mix(b, '#ffe6d6', .56), c2 = mix(b, '#ffe6d6', .36), oc = '#b8705e', caja = (d, r, y, q, c) => R(n + d - r, by - y, r * 2 + 1, q, c);
+    const cebolla = (d, y, f) => { f.forEach((r, i) => { caja(d, r, y + i, 1, cup); if (r > 2) R(n + d - r + 1, by - y - i, r > 5 ? 2 : 1, 1, '#6a6488'); }); const q = y + f.length; R(n + d, by - q - 4, 1, 5, GOLD); R(n + d - 1, by - q - 3, 3, 1, GOLD); };
+    caja(0, 24, 54, 54, c2); caja(0, 24, 55, 2, oc); // cuerpo
+    for (const d of [-18, 18]) { caja(d, 6, 60, 60, c1); caja(d, 7, 61, 2, oc); caja(d, 4, 69, 8, c1); caja(d, 5, 70, 1, c2); for (const i of [-2, 2]) R(n + d + i, by - 67, 1, 5, cup); cebolla(d, 71, [3, 4, 5, 5, 5, 4, 3, 2, 1, 0]); caja(d, 1, 53, 8, luz); P(n + d, by - 54, luz); caja(d, 6, 42, 1, oc); } // torres de las puntas
+    EB(n - 10, by - 65, 21, 22, c1); caja(0, 10, 54, 54, c1); caja(0, 7, 78, 14, c1); caja(0, 8, 79, 2, c2); for (const i of [-4, 0, 4]) R(n + i, by - 75, 1, 7, cup); // arco del frente y tambor del medio
+    EB(n - 6, by - 60, 13, 14, oc); EB(n - 5, by - 59, 11, 12, luz); caja(0, 6, 53, 1, oc); caja(0, 6, 52, 7, c1); for (const i of [-5, -1, 3]) R(n + i, by - 50, 3, 7, luz); caja(0, 10, 42, 1, oc);
+    cebolla(0, 80, [6, 7, 8, 9, 9, 9, 9, 8, 7, 5, 4, 3, 2, 1, 0]);
     for (const u of [.1, .84, .93]) { const t = rd(w * u); R(t - 7, by - 46, 14, 46, mix(a, b, .5)); PG([[t - 8, by - 46], [t, by - 68], [t + 8, by - 46]], rr); R(t - 2, by - 36, 3, 5, '#2b2440'); }
   },
   mid: { k: 'low' }, near: { k: 'trees', c: '#6a4a5a', c2: '#e8a04a', h: 56 },

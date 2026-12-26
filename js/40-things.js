@@ -194,32 +194,225 @@ function mkCar(o) {
 }
 /* ---- moneda y premios ---- */
 const coinFrames = () => cache('coin', () => [7, 7, 5, 3, 2, 1, 2, 3, 5, 7].map((w, i) => S(7, 9, () => { const x = fl((7 - w) / 2); EB(x, 0, w, 9, '#c9781e'); if (w > 1) { EB(x, 0, w, 8, GOLD); if (w > 3) { R(x + fl(w / 2), 2, 1, 4, '#e8961e'); R(x+1+(i===1?1:0),2,1,i===1?3:1,'#fff8c8'); } } }, { ax: 3, ay: 9 })));
-const ITEMS = {
-  melon: () => S(13, 9, () => { EB(0, -8, 13, 17, (i, j) => j < 8 ? null : j > 14 ? '#2f9a4a' : j > 13 ? '#c8f0a0' : '#ff5a6e'); P(3, 3, INK); P(6, 4, INK); P(9, 3, INK); P(5, 1, INK); P(8, 1, INK); }),
-  armor: () => S(11, 12, () => { PG([[0, 0], [11, 0], [11, 6], [5.5, 12], [0, 6]], '#9fd8ff'); PG([[2, 2], [9, 2], [9, 6], [5.5, 10], [2, 6]], '#4f9ae6'); R(5, 3, 1, 5, '#fff'); R(3, 5, 5, 1, '#fff'); }),
-  star: () => S(11, 11, () => { PG([[5.5, 0], [7, 4], [11, 4], [8, 6.5], [9.5, 11], [5.5, 8.5], [1.5, 11], [3, 6.5], [0, 4], [4, 4]], '#ffe94d'); P(5, 5, '#fff'); P(4, 5, INK); P(6, 5, INK); }),
-  magnet: () => S(11, 11, () => { R(1, 0, 9, 3, '#e03a3a'); R(1, 0, 3, 8, '#e03a3a'); R(7, 0, 3, 8, '#e03a3a'); R(1, 8, 3, 3, '#e9e6ef'); R(7, 8, 3, 3, '#e9e6ef'); R(2, 1, 1, 6, '#ff8a8a'); }),
-};
-ITEMS.wings = () => S(15, 13, () => { // zapatilla con ala: el doble salto
-  const pal = { r: '#ff4f6e', d: '#c92f55', p: '#ff9db0', w: '#ffffff', b: '#bfe3ff', g: '#d5d8ea', y: '#ffd24a' };
-  ['.ww............',
-   'www..w.........',
-   'wwww.ww........',
-   '.wwwwwww.w.....',
-   '..wbwwwwww.....',
-   '...bwbwwww.....',
-   '....bwwbw......',
-   '....yrrrr......',
-   '....rrrrrw.....',
-   '....rrrrrrwrr..',
-   '....drrrrrrrppp',
-   '....wwwwwwwwwww',
-   '.....ggggggggg.'].forEach((row, y) => { for (let x = 0; x < row.length; x++) if (pal[row[x]]) P(x, y, pal[row[x]]); });
-});
-ITEMS.fire0 = () => S(11, 12, () => { PG([[1, 12], [0, 7], [3, 3], [4, 6], [6, 0], [8, 5], [10, 3], [11, 8], [9, 12]], '#ff5a2a'); PG([[3, 12], [2, 8], [5, 5], [6, 8], [8, 6], [9, 9], [8, 12]], '#ff9a2a'); PG([[4, 12], [5, 8], [6, 10], [7, 9], [7, 12]], '#ffe94d'); });
-ITEMS.fire1 = () => S(11, 12, () => { PG([[1, 12], [1, 6], [4, 2], [5, 6], [7, 1], [8, 6], [10, 5], [10, 9], [9, 12]], '#ff5a2a'); PG([[3, 12], [3, 8], [5, 6], [6, 9], [8, 7], [8, 12]], '#ff9a2a'); PG([[4, 12], [5, 9], [6, 10], [7, 12]], '#ffe94d'); });
+const ITEMS = {};
+/* íconos de los poderes: un mapa de letras por dibujo. Luz arriba a la izquierda, sombra abajo a la derecha */
+const mapaSpr = (filas, pal) => S(filas[0].length, filas.length, () => filas.forEach((f, y) => { for (let x = 0; x < f.length; x++) if (pal[f[x]]) P(x, y, pal[f[x]]); }));
+ITEMS.melon = () => mapaSpr([
+  'gwrrrrrrrrrrrwg',
+  'gwrhhrrkrrrrdwg',
+  'gwrhrrrrrrkrdwg',
+  '.gwrrkrrkrrdwG.',
+  '.gwrrrrrrrrdwG.',
+  '..gwrrrkrrdwG..',
+  '..ggwrrrrdwGG..',
+  '...ggwwwwwGG...',
+  '....gggggGG....',
+  '......GGG......'
+], { r: '#ff5a6e', h: '#ffb0b8', d: '#dc3a58', k: INK, w: '#e8ffc8', g: '#4fc25e', G: '#24803f' });
+ITEMS.armor = () => mapaSpr([
+  'yyyyyyyyyyyyo',
+  'ybbbbbbBBBBBo',
+  'ybhbbbbBBBBBo',
+  'ybhbwbwBwBBBo',
+  'ybbbbbbBBBBBo',
+  'ybbbbwwwBBBBo',
+  '.ybbwwwwwBBo.',
+  '.ybbbwwwBBBo.',
+  '..ybbbbBBBo..',
+  '...ybbbBBo...',
+  '....ybbBo....',
+  '.....ybo.....',
+  '......o......'
+], { y: '#ffe27a', o: '#c98a2a', b: '#5fb4f5', B: '#2f74cc', h: '#c8ecff', w: '#ffffff' });
+ITEMS.star = () => mapaSpr([
+  '.......y.......',
+  '......yyy......',
+  '......yyy......',
+  '.....yhyyo.....',
+  'yyyyyhyyyyooooo',
+  '.yhhyyyyyyyyoo.',
+  '..yyykyyykyoo..',
+  '...yykyyykyo...',
+  '...yypyyypyo...',
+  '...yyyyyyyyo...',
+  '..yyyyyoyyyoo..',
+  '..yyyo...oyoo..',
+  '.yyo.......ooo.',
+  '.oo.........oo.'
+], { y: '#ffe04a', h: '#fff8c8', o: '#f09a2a', k: INK, p: '#ff8a7a' });
+ITEMS.magnet = () => mapaSpr([
+  '...rrrrrrr...',
+  '.rrhhhrrrrrd.',
+  '.rhhrrrrrrdd.',
+  'rhhrrrrrrrrdd',
+  'rhrrr...rrrdd',
+  'rhrr.....rrdd',
+  'rhrr.....rrdd',
+  'rhrr.....rrdd',
+  'rhrr.....rrdd',
+  'wwws.....wwss',
+  'wwws.....wwss',
+  'wwws.....wwss'
+], { r: '#ee3f4a', h: '#ffa0a0', d: '#a81f3c', w: '#f4f2fa', s: '#a9a6c0' });
+ITEMS.wings = () => mapaSpr([
+  '.ww............',
+  'wwwww..........',
+  '.bwwwww........',
+  'wwwwwwww.......',
+  '.bbwwwwwrrrr...',
+  '...bwwwwrhhr...',
+  '....bbwwrrrw...',
+  '....rbbrrrwrr..',
+  '....rrrrrrrwrr.',
+  '....drrrrrrrrpp',
+  '....ddddddddppp',
+  '....wwwwwwwwwww',
+  '....sssssssssss'
+], { r: '#ff4f6e', h: '#ffa9b8', d: '#c02a50', p: '#ffd0d8', w: '#ffffff', b: '#a8d4f8', s: '#b8bcd6' });
+ITEMS.fire0 = () => mapaSpr([
+  '......R......',
+  '.....RR......',
+  '.....RoR.....',
+  '..R.RooR.....',
+  '..RRRooRR..R.',
+  '.RRooooooRRR.',
+  '.RooooooooRR.',
+  'RRoooyyooooRR',
+  'RooooyyyoooRR',
+  'RoooyyyyyooRR',
+  'RooyyycyyyoRR',
+  '.RoyycccyyoR.',
+  '..RyyccccyR..',
+  '...RRyyyRR...'
+], { R: '#e23a1e', o: '#ff8226', y: '#ffc93a', c: '#fff6c0' });
+ITEMS.fire1 = () => mapaSpr([
+  '.......R.....',
+  '......RR.....',
+  '.....RoR.....',
+  '.....RooR....',
+  '.R..RRooRRR..',
+  '.RRRooooooRR.',
+  '.RRooooooooR.',
+  'RRooooyyoooRR',
+  'RRoooyyyooooR',
+  'RRooyyyyyoooR',
+  'RRoyyycyyyooR',
+  '.RoyycccyyoR.',
+  '..RyccccyyR..',
+  '...RRyyyRR...'
+], { R: '#e23a1e', o: '#ff8226', y: '#ffc93a', c: '#fff6c0' });
+ITEMS.hearts = () => mapaSpr([
+  '..rrr...rrr..',
+  '.rhhrr.rrrrd.',
+  'rhhrrrrrrrrrd',
+  'rhrrrrwrrrrrd',
+  'rrrrrrwrrrrdd',
+  'rrrrwwwwwrrdd',
+  '.rrrrrwrrrdd.',
+  '..rrrrwrrdd..',
+  '...rrrrrdd...',
+  '....rrrdd....',
+  '.....rdd.....',
+  '......d......'
+], { r: '#ff4f72', h: '#ffc0cc', d: '#bf2560', w: '#ffffff' });
+ITEMS.rain = () => mapaSpr([
+  '.....www.......',
+  '...wwwwwww.....',
+  '..wwwwwwwwww...',
+  '.wwwwwwwwwwwww.',
+  'wwwwwwwwwwwwwww',
+  'bwwwwwwwwwwwwbb',
+  '.bbbbbbbbbbbbb.',
+  '...y.......r...',
+  '..yyy.....rrr..',
+  '...y...c...r...',
+  '......ccc......',
+  '.......c.......'
+], { w: '#f0f9ff', b: '#86bdf0', y: '#ffd84a', r: '#ff6a8a', c: '#59e0d0' });
+// alita del talón (doble salto): apunta hacia atrás y aletea en dos cuadros; ax/ay = donde se prende al pie
+const alitaSpr = () => cache('alita', () => [['w.w..', 'wwww.', '.wwwb', '...b.'], ['.....', '.....', 'wwwwb', '.wwb.']].map(f => { const c = mapaSpr(f, { w: '#ffffff', b: '#a8d4f8' }); c.ax = 5; c.ay = 4; return c; }));
 const fireSpr = () => cache('fireball', () => [0, 1].map(k => S(15, 9, () => { PG([[0, 4 + k], [5, 1], [9, 0], [14, 4], [9, 8], [5, 7 - k]], '#ff5a2a'); PG([[4, 4], [8, 2], [13, 4], [8, 6]], '#ff9a2a'); EB(8, 2, 5, 5, '#ffe94d'); P(11, 4, '#fff'); })));
 const itemSpr = k => cache('it' + k, ITEMS[k]);
+/* los mismos poderes en chico, para la calle, los techos y el marcador (los grandes quedan en la tiendita y las tarjetas) */
+const MINI = {
+  melon: () => mapaSpr([
+    'gwrrrrrrrwg',
+    'gwrhrrkrdwg',
+    '.gwrkrrdwG.',
+    '..gwrkdwG..',
+    '...gwwwG...',
+    '....GGG....'
+  ], { r: '#ff5a6e', h: '#ffb0b8', d: '#dc3a58', k: INK, w: '#e8ffc8', g: '#4fc25e', G: '#24803f' }),
+  armor: () => mapaSpr([
+    'yyyyyyyyo',
+    'ybbbbBBBo',
+    'ybhbwBBBo',
+    'ybbwwwBBo',
+    'ybbwwwBBo',
+    '.ybbbBBo.',
+    '..ybbBo..',
+    '...ybo...',
+    '....o....'
+  ], { y: '#ffe27a', o: '#c98a2a', b: '#5fb4f5', B: '#2f74cc', h: '#c8ecff', w: '#ffffff' }),
+  star: () => mapaSpr([
+    '.....y.....',
+    '....yyy....',
+    '....yhy....',
+    'yyyyhyyyooo',
+    '.yyyyyyyyo.',
+    '..yykykyo..',
+    '..yykykyo..',
+    '..yyyyyoo..',
+    '.yyyo.oyoo.',
+    '.yo.....oo.'
+  ], { y: '#ffe04a', h: '#fff8c8', o: '#f09a2a', k: INK }),
+  wings: () => mapaSpr([
+    'w.w........',
+    'wwww.rrr...',
+    '.www.rhr...',
+    '..bb.rrr...',
+    '....rrrwr..',
+    '....rrrrwrr',
+    '....drrrrrp',
+    '....wwwwwww',
+    '....sssssss'
+  ], { r: '#ff4f6e', h: '#ffa9b8', d: '#c02a50', p: '#ffd0d8', w: '#ffffff', b: '#a8d4f8', s: '#b8bcd6' }),
+  fire0: () => mapaSpr([
+    '....R....',
+    '...RR....',
+    '...RoR...',
+    '.R.RooR..',
+    '.RRoooRR.',
+    'RRooyooRR',
+    'RooyyyooR',
+    'RoyycyyoR',
+    '.RyyccyR.',
+    '..RyyyR..'
+  ], { R: '#e23a1e', o: '#ff8226', y: '#ffc93a', c: '#fff6c0' }),
+  fire1: () => mapaSpr([
+    '.....R...',
+    '....RR...',
+    '...RoR...',
+    '..RooR.R.',
+    '.RRoooRR.',
+    'RRooyooRR',
+    'RooyyyooR',
+    'RoyycyyoR',
+    '.RyccyyR.',
+    '..RyyyR..'
+  ], { R: '#e23a1e', o: '#ff8226', y: '#ffc93a', c: '#fff6c0' }),
+  magnet: () => mapaSpr([
+    '..rrrrr..',
+    '.rhhrrrd.',
+    'rhrrrrrdd',
+    'rhr...rdd',
+    'rhr...rdd',
+    'rhr...rdd',
+    'wws...wss',
+    'wws...wss'
+  ], { r: '#ee3f4a', h: '#ffa0a0', d: '#a81f3c', w: '#f4f2fa', s: '#a9a6c0' })
+};
+const miniSpr = k => MINI[k] ? cache('mini' + k, MINI[k]) : itemSpr(k);
 /* ---- objetos fijos comunes ---- */
 const PROP = {
   crate: (c = '#db7939') => S(14, 13, (w, h) => { R(0, 0, w, h, c); R(1, 1, w - 2, h - 2, lt(c, .2)); for (let i = 3; i < w - 2; i += 4) R(i, 1, 1, h - 2, c); R(0, 0, w, 2, dk(c, .25)); R(0, h - 2, w, 2, dk(c, .25)); L(1, h - 2, w - 2, 1, dk(c, .3)); }),
@@ -292,17 +485,9 @@ function streetSprite(o){
  return mkCar(o);
 }
 
-ITEMS.hearts = () => S(13,12,()=>{
-  ['..###...###..','.#####.#####.','#############','#############','#############','.###########.','..#########..','...#######...','....#####....','.....###.....','......#......'].forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='#')P(x,y,y>6?'#c52864':'#ff5378')}));
-  R(2,2,3,1,'#fff');P(2,3,'#ffcaca');R(8,4,5,1,CREAM);R(10,2,1,5,CREAM);
-});
 ITEMS.bonus = () => S(13,12,()=>{
   for(const [x,y] of [[0,3],[5,0]]){EB(x,y,8,10,'#db7730');EB(x,y,8,8,GOLD);R(x+3,y+2,2,5,'#ed923e');R(x+1,y+2,2,1,'#fff');}
   R(8,9,5,1,CREAM);R(10,7,1,5,CREAM);
-});
-ITEMS.rain = () => S(13,12,()=>{
-  EB(0,2,12,5,'#83c9ff');EB(3,0,7,6,'#b5f4ff');
-  for(const x of [3,9]){R(x,7,1,5,GOLD);R(x-2,9,5,1,GOLD);R(x-1,10,3,1,GOLD);}
 });
 
 // Cortes distintos para reconocer las gemas incluso sin distinguir el color.

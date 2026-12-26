@@ -5,11 +5,11 @@
    Control: A salta · X patea · palanca o cruceta abajo desliza · Start pausa. En los menús: palanca o cruceta mueve, A elige, B vuelve. */
 const pantallaTactil = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && !matchMedia('(any-pointer: fine)').matches);
 let dispositivo = '';
-const usa = d => { if (d === dispositivo) return; dispositivo = d; document.body.classList.toggle('tactil', d === 'tactil'); };
+const usa = d => { if (d === dispositivo) return; dispositivo = d; document.body.classList.toggle('tactil', d === 'tactil'); $('enter').textContent = d === 'tactil' ? 'Toca aquí' : 'Empezar'; };
 // cómo se muestra una tecla en la guía: [texto, color]. Con el control, A verde y X azul como en el de Xbox
 const teclaDe = q => dispositivo === 'pad' ? (q === '↑' ? ['A', '#7ddc6a'] : q === '→' || q === 'X' ? ['X', '#6ab8ff'] : [q, CREAM]) : [q, CREAM];
-// botón redondo, con su sombra abajo; y = donde empieza la letra. Apretado se hunde un píxel
-const botonPad = (letra, color, cx, y, on) => { EB(cx - 6, y - 4, 12, 13, INK); EB(cx - 5, y - 2, 10, 10, dk(color, .4)); EB(cx - 5, y - 3 + on, 10, 10, color); R(cx - 2, y - 2 + on, 3, 1, lt(color, .5)); txt(letra, cx, y + on, INK, 1, .5); };
+// botón redondo, de 11 píxeles para que la letra (de 3 × 5) quede en el centro exacto; cx = columna del medio, y = donde empieza la letra
+const botonPad = (letra, color, cx, y, on) => { EB(cx - 6, y - 4, 13, 13, INK); EB(cx - 5, y - 3, 11, 11, on ? dk(color, .12) : color); R(cx - 1, y - 2, 3, 1, lt(color, .5)); txt(letra, cx, y, INK, 1, .5); };
 {
   const css = document.createElement('style');
   css.textContent = `body:not(.tactil) #controls{display:none!important}

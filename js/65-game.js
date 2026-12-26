@@ -66,11 +66,26 @@ function emblemaVe() { // 1 = se ve entero, 0 = no se ve
   for (const l of lots) if (l.lm) { const a = l.x - cx, b = a + l.w, d = a > W ? a - W : b < 0 ? -b : 0; v = min(v, clamp((d - 12) / 110, 0, 1)); }
   const e = dobleEst, dt = t - e.t; if (e.z !== z || dt < 0 || dt > .5) e.v = v; else e.v += clamp(v - e.v, -dt * 1.6, dt * 1.6); e.z = z; e.t = t; return e.v;
 }
+/* La capa más lejana también se repite sin fin. Para que no se note la unión: lo que se sale por una punta entra por la otra
+   (el cable de un puente, media palmera), las lomas cierran solas (FAR.cierra) y, en FALDA, la loma que queda cortada baja del otro lado. */
+const FALDA = [7, 16];
+function lejosTira(w, h, fn) {
+  FAR.ancho = w;
+  try { return draw(w, h, () => {
+    for (const d of [-w, w]) { g.save(); g.translate(d, 0); fn(w, h); g.restore(); }
+    fn(w, h); if (!FALDA.includes(z)) return;
+    const px = g.getImageData(0, 0, w, h).data, tope = x => { let y = 0; while (y < h && px[(y * w + x) * 4 + 3] < 200) y++; return y; }, a = tope(0), b = tope(w - 1), izq = a > b, x0 = izq ? w - 1 : 0, y0 = min(a, b); // izq: la alta es la punta derecha y baja sobre el principio
+    const col = y => { const i = (min(h - 1, y) * w + x0) * 4; return 'rgb(' + px[i] + ',' + px[i + 1] + ',' + px[i + 2] + ')'; }, c = col(y0 + 2), M = 130;
+    g.save(); g.globalCompositeOperation = 'destination-over'; for (let k = 0; k < M; k++) { const y = y0 + rd((h - y0) * (1 - cos(k / M * PI)) / 2 + sin(k / 7) * min(1.5, k / 20)); R(izq ? k : w - 1 - k, y, 1, h - y, c); } g.restore();
+  }); } finally { FAR.ancho = 0; }
+}
+let lejosDa = 0; // lo ya recorrido en las vueltas anteriores de Sin fin: ahí cityX0 se corre, pero el fondo sigue de largo
+function lejosX() { const w = L_far.width, o = rd((viewX() - cityX0 + lejosDa) * .065) + 10, x = -(((o % w) + w) % w); return x + w < W ? [x, x + w] : [x]; } // dónde va cada copia que se ve
 function buildLayers() {
   if (!T) return; const pal = T.pal, key = z + ':' + W + 'x' + H;
   L_sky = cache('sky' + key, () => buildSky(T));
-  L_far = cache('far' + key, () => draw(W + 260, 170, (w, h) => { if (T.far) T.far(w, h, pal[3], pal[4], pal[5]); }));
-  L_farSin = SUELTO.includes(z) ? cache('farSin' + key, () => { sinEmblema = true; try { return draw(W + 260, 170, (w, h) => T.far(w, h, pal[3], pal[4], pal[5])); } finally { sinEmblema = false; } }) : null;
+  L_far = cache('far' + key, () => lejosTira(W + 260, 170, (w, h) => { if (T.far) T.far(w, h, pal[3], pal[4], pal[5]); }));
+  L_farSin = SUELTO.includes(z) ? cache('farSin' + key, () => { sinEmblema = true; try { return lejosTira(W + 260, 170, (w, h) => T.far(w, h, pal[3], pal[4], pal[5])); } finally { sinEmblema = false; } }) : null;
   L_mid = T.mid ? cache('mid' + z, () => buildStrip({ c: isCity(z) ? mix(pal[4], pal[2], .4) : pal[4], c2: mix(pal[4], pal[2], isCity(z) ? .58 : .35), ...T.mid }, z * 13 + 3, T.mid.h || 96)) : null;
   L_near = T.near ? cache('near' + z, () => buildStrip({ c: pal[5], c2: mix(pal[5], pal[6], .4), ...T.near }, z * 17 + 5, T.near.h || 64)) : null;
   L_ground = cache('gr' + key, () => buildGround(T));
@@ -88,7 +103,7 @@ let nextVista = Infinity;
 function enterCity(zz, x0) {
   nextVista = [10,22,40].includes(zz) ? x0+720 : Infinity;
   if (roofMode) roofLeave(true); // si se cambia de ciudad estando arriba, se vuelve a la calle
-  lmT=0;raptorGap=0;roofNext=0;routeReward=0; z = zz; T = TH[z]; cityX0 = lapX0 = x0; portalX = demo ? x0 + cityLen() : gmode === 'endless' || zenStay() ? 1e9 : gmode === 'rush' ? x0 + 2 * W + 190 : x0 + cityLen(); genX = max(genX, x0); genHold = false; souvPlaced = false; lmDone = 0; lastKind = ''; hzNext = x0 + (stage ? 230 : 340); pickNext = x0 + (!demo && plv('pw-rain') ? 252 : 420); vehNext = x0 + 500;
+  lmT=0;raptorGap=0;roofNext=0;routeReward=0; z = zz; T = TH[z]; cityX0 = lapX0 = x0; lejosDa = 0; portalX = demo ? x0 + cityLen() : gmode === 'endless' || zenStay() ? 1e9 : gmode === 'rush' ? x0 + 2 * W + 190 : x0 + cityLen(); genX = max(genX, x0); genHold = false; souvPlaced = false; lmDone = 0; lastKind = ''; hzNext = x0 + (stage ? 230 : 340); pickNext = x0 + (!demo && plv('pw-rain') ? 252 : 420); vehNext = x0 + 500;
   rollSky(zz); buildLayers(); if (typeof musicSync === 'function') musicSync();
 }
 
@@ -527,7 +542,7 @@ function sprColors(spr) { if (spr._cols) return spr._cols; const d = spr.getCont
 let culpa = null;
 const GOLPE_T = .7, OVER_T = 2.8; // vuelo del gato y, después, el cartel de GAME OVER
 function damage(pit, o) {
-  if (gmode === 'zen' && !demo) return false; // en zen nada lastima
+  if ((gmode === 'zen' || save.invicto) && !demo) return false; // en zen nada lastima; con el truco de invencible, tampoco
   if (!pit && (inv > 0 || power > 0 || bless > 0 || boomT > 0)) return false;
   inv = 1.5; shake = .25; cleanRun = 0;
   if (suit && !pit) { suit = false; const lv = plv('pw-shield'); if (lv >= 2) bless = max(bless, 3); if (lv >= 3) { money += 10; score += 50; floatTxt('+10', dist, cat.y + 26, GOLD); for (let i = 0; i < 10; i++) fx.push({ coin: 1, x: dist, h: cat.y + 10, vx: rand() * 120 - 30, vy: 90 + rand() * 90, d: .7, g: 420 }); sfx('coin'); } say(lv >= 3 ? '¡EL ESCUDO TE SALVÓ! +10 MONEDAS' : '¡EL ESCUDO TE SALVÓ!'); sfx('armor'); burst(dist, cat.y + 10, ['#9fd8ff', '#fff']); return true; }
@@ -589,7 +604,7 @@ function tick(dt) {
   c.kick = max(0, c.kick - dt); c.kcd = max(0, c.kcd - dt); c.slide = max(0, c.slide - dt); c.coy = max(0, c.coy - dt);
   const mv = boss ? (inR || tR ? 1 : 0) - (inL || tL ? 1 : 0) : 1; if (boss && mv) face = mv; c.mv = mv; c.idle = boss && !mv;
   clock += wdt; const prevDist = dist; dist += sp * wdt * (boss ? mv : face); c.run += sp * wdt * abs(mv); if (!demo && !boss && gmode !== 'zen') score += wdt * 13 * (1 + mod('score'));
-  if (!demo && gmode === 'endless') { stage = fl(elapsed / 40); if (dist > cityX0 + cityLen()) { cityX0 += cityLen(); lapX0 = cityX0; lmDone = 0; souvPlaced = false; } } // sin fin: más rápido cada 40 s y el edificio emblemático vuelve a pasar
+  if (!demo && gmode === 'endless') { stage = fl(elapsed / 40); if (dist > cityX0 + cityLen()) { const n = cityLen(); cityX0 += n; lejosDa += n; lapX0 = cityX0; lmDone = 0; souvPlaced = false; } } // sin fin: más rápido cada 40 s y el edificio emblemático vuelve a pasar
   if (zenStay() && dist > lapX0 + cityLen()) { lapX0 += cityLen(); lmDone = 0; } // paseo en una sola ciudad: cityX0 no se mueve, así el fondo lejano no pega un salto
   if (!demo && !boss && dist >= portalX) nextCity(); // durante la pelea con un jefe no se cruza el portal
   if (!boss && bossCity() && bossStage !== stage && dist >= portalX - (W - 46) + CX) startBoss();
@@ -873,9 +888,11 @@ function drawBack(routeY = rd(camY)) {
       const width=L_far.width, offset=fl(viewX()*.065)+10;
       for(let x=-((offset%width+width)%width);x<W;x+=width)g.drawImage(L_far,x,y);
     }else{
-      const x=-rd(clamp((viewX()-cityX0)*.065,0,240))-10, v=emblemaVe(), o=g.globalAlpha;
-      if(v<1&&SUELTO.includes(z)&&L_farSin)g.drawImage(L_farSin,x,y);
-      if(v>0){g.globalAlpha=o*v;g.drawImage(L_far,x,y);g.globalAlpha=o;}
+      const v=emblemaVe(), o=g.globalAlpha;
+      for(const x of lejosX()){
+        if(v<1&&SUELTO.includes(z)&&L_farSin)g.drawImage(L_farSin,x,y);
+        if(v>0){g.globalAlpha=o*v;g.drawImage(L_far,x,y);g.globalAlpha=o;}
+      }
     }
   }
   const openR = roofMode && (RS().open || RS().noFar); // caminos a cielo abierto (la playa): no se ven los edificios de cerca
@@ -975,10 +992,10 @@ function drawObj(o, camX, cy) {
   if (o.t === 'coin') { const f = coinFrames(); const n=fl(t*14+o.x*.05)%f.length;B(f[n],sx,sy+4);if(richArt()&&n===1&&fl(t+o.x)%3===0)spark280(sx+3,sy-4); return; }
   if (o.t === 'item') {
     const bob = sin(t * 4 + o.x) * 2, bc = { melon: '#ff8fa8', armor: '#9fd8ff', star: '#ffe94d', wings: '#e0f4ff', fire: '#ff8a2a', souv: '#ffd24a' }[o.k] || '#ffffff';
-    EB(sx - 11, sy - 11 + bob, 23, 23, bc + (fl(t * 6) % 2 ? '70' : '50')); EB(sx - 9, sy - 9 + bob, 19, 19, '#2a184a70'); R(sx - 5, sy - 8 + bob, 4, 1, '#ffffffc0'); P(sx - 7, sy - 6 + bob, '#ffffffc0'); // burbuja del poder
-    if (o.k === 'fire') { B(itemSpr('fire' + (fl(t * 8) % 2)), sx, sy + 6 + bob); return; }
+    const br = o.k === 'souv' ? 11 : 8; EB(sx - br, sy - br + bob, br * 2 + 1, br * 2 + 1, bc + (fl(t * 6) % 2 ? '70' : '50')); EB(sx - br + 2, sy - br + 2 + bob, br * 2 - 3, br * 2 - 3, '#2a184a70'); if (br > 8) { R(sx - 5, sy - 8 + bob, 4, 1, '#ffffffc0'); P(sx - 7, sy - 6 + bob, '#ffffffc0'); } // burbuja del poder
+    if (o.k === 'fire') { B(miniSpr('fire' + (fl(t * 8) % 2)), sx, sy + 5 + bob); return; }
     if (o.k === 'souv') { B(souvSpr(z), sx, sy + 6 + bob); if (fl(t * 6) % 2) P(sx + 7, sy - 8 + bob, '#fff'); }
-    else B(itemSpr(o.k), sx, sy + 6 + bob);
+    else { const s = miniSpr(o.k); B(s, sx, sy + fl(s.height / 2) - 1 + bob); }
     return;
   }
   if (o.t === 'drop') {
@@ -1007,6 +1024,11 @@ function drawObj(o, camX, cy) {
   if (d.b === 'pp' && o.fr === 1 && fl(t * 10) % 2 && !zenWalk()) txo('!', sx, sy - f.height - 6, '#ffe94d', INK, 1, .5);
   if (d.id === 'resorte' && fl(t * 3) % 2) txo('↑', sx - 1, sy - 17, '#7dff8a', INK, 1, .5);
 }
+// talón del pie de atrás en la caja de 24×18 de drawPet (20-pets): [x, y]. lejos = la otra pata, que solo se ve al correr o quieto
+function talonDe(pose, f, lejos) {
+  if (pose === 'run' || pose === 'idle') { const ph = (f % 6) / 6 * 2 * PI - (lejos ? .8 : 0), mv = pose === 'run'; return [(lejos ? 7 : 5) - (mv ? rd(1.25 * sin(ph)) : 0), 17 - (mv ? max(0, rd(-1.1 * cos(ph))) : 0)]; }
+  return lejos ? null : { jump: [3, 14], slide: [2, 17], kick: [6, 17], land: [4, 17], spring: [4, 17] }[pose] || [5, 17];
+}
 function drawCat(camX, cy) {
   if (noCat) return; // foto de la escena para la cortina: sin el gato
   cy += EY(cat.on && cat.on.o ? cat.on.o.x : dist); // sobre un vehículo, a la altura del vehículo
@@ -1021,14 +1043,15 @@ function drawCat(camX, cy) {
   if (!power && bless > 0 && (bless > .8 || fl(t * 12) % 2)) { EB(sx - 9, sy - 16, 19, 18, '#9fd8ff48'); EB(sx - 7, sy - 14, 15, 14, '#ffffff30'); }
   if (c.rescue > 0) { EB(sx - 5, sy - 30, 11, 13, '#ff5a7a'); P(sx - 2, sy - 27, '#ffb0c0'); L(sx, sy - 17, sx, sy - 12, '#fff'); }
   if ((inv > 0 && !power && fl(t * 16) % 2) && state === 'run') g.globalAlpha = .35;
-  if (djUses > 0) { const fw = fl(t * 10) % 2, wx = sx - face * 4; PG([[wx, sy - 9], [wx - face * 7, sy - 14 - fw * 2], [wx - face * 6, sy - 7 + fw]], '#fff'); PG([[wx, sy - 9], [wx - face * 5, sy - 12 - fw], [wx - face * 4, sy - 8]], '#bfe6ff'); } // alitas
+  if (djUses > 0) { const p = talonDe(pose, f, true); if (p) B(alitaSpr()[fl(t * 10 + 1) % 2], sx + face * (p[0] - 9), sy + p[1] - 18, face < 0); } // doble salto: alita del pie de atrás más lejano, detrás del gato
   if (fireShots > 0) { const fw = fl(t * 12) % 3; PG([[sx - face * 9, sy - 1], [sx - face * (12 + fw), sy - 6 - fw], [sx - face * 6, sy - 4]], '#ff8a2a'); PG([[sx - face * 8, sy - 1], [sx - face * 10, sy - 4], [sx - face * 6, sy - 3]], '#ffe94d'); } // cola encendida
   B(spr, sx, sy + 1, face < 0);
+  if (djUses > 0) { const p = talonDe(pose, f); B(alitaSpr()[fl(t * 10) % 2], sx + face * (p[0] - 9), sy + p[1] - 18, face < 0); } // y la del pie de adelante
   if (suit) { g.globalAlpha = 1; for (let q = 0; q < 16; q++) { const an = q * PI / 8 + t * 1.5; P(sx + cos(an) * 11, sy - 6 + sin(an) * 10, q % 2 ? '#9fd8ff' : '#fff'); } } // burbuja del escudo
   if (power > 0 && (power > 1.5 || fl(t * 10) % 2)) { const an = t * 5; txo('✦', sx + cos(an) * 12 - 2, sy - 8 + sin(an) * 9, fl(t * 8) % 2 ? '#ffe94d' : '#fff', INK); } // invencible: una sola estrellita girando; parpadea cuando se acaba
   g.globalAlpha = 1;
   if (c.kick > 0) { const k = 1 - c.kick / .24; for (let i = 0; i < 3; i++) R(sx + face * (10 + k * 6 + i * 2) - (face < 0 ? 4 - i : 0), sy - 7 + i * 2, 4 - i, 1, i === 1 ? '#fff' : GOLD); }
-  if (suit) { const s = itemSpr('armor'); g.drawImage(s, sx - 14, sy - 13, 6, 7); }
+  if (suit) { B(cache('escudito', () => mapaSpr(['yyyyo', 'ybbBo', 'ybbBo', '.ybo.', '..o..'], { y: '#ffe27a', o: '#c98a2a', b: '#5fb4f5', B: '#2f74cc' })), sx - 11, sy - 6); }
 }
 function wearNow() { const w = (typeof pendingWear !== 'undefined' && pendingWear) || save.wear; return [w[0], w[1], w[2], w[3], w[4], pendingWear?.[5] ?? save.skins[w[0]]]; }
 
@@ -1094,7 +1117,7 @@ function drawScene(dt) {
   }
   for (const l of lots) if(l.feature) drawFeature(l,camX,cy); else if (l.ramp) drawRamp(l, camX, cy); else if (l.cv) { const x = rd(l.x - camX); if(x<W&&x+l.cv.width>0){
     const y=GY-l.cv.height+cy+EY(l.x+l.w/2)-(l.e||0);
-    if(l.backdrop){g.save();g.globalAlpha*=.63;g.drawImage(l.cv,x,y);g.restore()}
+    if(l.backdrop){g.drawImage(l.fondo||(l.fondo=tinted(l.cv,mix(T.sky[0],T.sky[T.sky.length-1],.6),.26)),x,y)}
     else if(l.flutter&&richArt())flutter(l,x,y);else g.drawImage(l.cv,x,y);
     if(l.vista)vistaMotion(l.vista,x,y);
     if(l.lm&&l.lm.vivo&&richArt())l.lm.vivo(x,y,l.cv.height); // lo que se mueve en el edificio emblemático (91-emblemas.js)
@@ -1204,7 +1227,7 @@ function drawIntro(y0) {
     for (let q = 0; q < 5; q++) R(px + ((q * 15 - fl(t0 * 40)) % 75 + 75) % 75 - 4, piso + 2, 5, 1, '#5a4a74');
     m.d(p, cx, piso); R(cx - 5, piso, 10, 1, '#1a103070'); B(petSprite(wear, pose, pose === 'run' ? fl(t0 * 11) % 6 : 0, false), cx, piso - rd(alt) + 1); g.restore();
     const kw = 11, tot = m.k.length * kw + (m.k.length - 1) * 7; let kx = cx - fl(tot / 2);
-    m.k.forEach(([q, a, b], j) => { const on = p >= a && p < b ? 1 : 0, [tq, tc] = teclaDe(q); if (j) { txt('+', kx + 2, py + 38 + 1, CREAM); kx += 7; } if (tc !== CREAM) botonPad(tq, on ? GOLD : tc, kx + 6, py + 38, on); else { R(kx, py + 37 + on, kw, 9 - on, '#8a5a3c'); R(kx, py + 37 + on, kw, 8 - on, on ? GOLD : tc); txt(tq, kx + kw / 2, py + 38 + on, INK, 1, .5); } kx += kw;
+    m.k.forEach(([q, a, b], j) => { const on = p >= a && p < b ? 1 : 0, [tq, tc] = teclaDe(q); if (j) { txt('+', kx + 2, py + 38 + 1, CREAM); kx += 7; } if (tc !== CREAM) botonPad(tq, on ? GOLD : tc, kx + 5, py + 38, on); else { R(kx, py + 36 + on, kw, 10 - on, '#8a5a3c'); R(kx, py + 36 + on, kw, 9, on ? GOLD : tc); txt(tq, kx + kw / 2, py + 38 + on, INK, 1, .5); } kx += kw;
       if (m.hold) { R(kx + 3, py + 40, 14, 3, '#5a4a74'); R(kx + 3, py + 40, rd(14 * clamp((p - a) / (b - a), 0, 1) * (p < b + .1 ? 1 : 0)), 3, GOLD); } }); // la barrita: hay que mantener apretado
     txt(m.n[lang], cx, py + 47, truco ? GOLD : CREAM, 1, .5);
   }
@@ -1260,10 +1283,9 @@ function landmarkBanner(y) { // devuelve cuánto ocupa, para que los otros aviso
   if (lmT <= 0 || boss || demo) return 0;
   const s = tr(lmName).toUpperCase(), cabe = (q, k) => tw(q) * k <= W - 30; let ls = [s], sc = 2;
   if (!cabe(s, 2)) { const p = s.split(' '); let best = null; for (let i = 1; i < p.length; i++) { const c = [p.slice(0, i).join(' '), p.slice(i).join(' ')], n = max(tw(c[0]), tw(c[1])); if (!best || n < best.n) best = { c, n }; } if (best && best.n * 2 <= W - 30) ls = best.c; else sc = 1; }
-  const sub = words280('A TREPAR', 'CLIMB IT', 'HORA DE ESCALAR'), lh = 5 * sc + 4, ww = max(...ls.map(q => tw(q) * sc), tw(sub) + 24) + 24, hh = ls.length * lh + 14, u = clamp((LM_SECS - lmT) / .4, 0, 1), x = rd(W / 2 - ww / 2 + (1 - u) ** 3 * W * .7), o = g.globalAlpha;
+  const lh = 5 * sc + 4, ww = max(...ls.map(q => tw(q) * sc)) + 24, hh = ls.length * lh + 4, u = clamp((LM_SECS - lmT) / .4, 0, 1), x = rd(W / 2 - ww / 2 + (1 - u) ** 3 * W * .7), o = g.globalAlpha;
   g.globalAlpha = o * clamp(lmT / .4, 0, 1); R(x, y, ww, hh, '#2b1838e0'); R(x, y, ww, 1, GOLD); R(x, y + hh - 1, ww, 1, GOLD); for (const q of [x - 2, x + ww]) R(q, y + 2, 2, hh - 4, GOLD);
-  ls.forEach((q, i) => txo(q, x + ww / 2, y + 4 + i * lh, GOLD, INK, sc, .5)); const sy = y + hh - 8, sw = tw(sub) / 2; txt(sub, x + ww / 2, sy, CREAM, 1, .5);
-  for (const q of [x + rd(ww / 2 - sw) - 9, x + rd(ww / 2 + sw) + 4]) { const j = fl(t * 4) % 2; R(q + 2, sy + 1 - j, 1, 1, T.pal[6]); R(q + 1, sy + 2 - j, 3, 1, T.pal[6]); R(q, sy + 3 - j, 5, 1, T.pal[6]); } // flechitas hacia arriba
+  ls.forEach((q, i) => txo(q, x + ww / 2, y + 4 + i * lh, GOLD, INK, sc, .5));
   g.globalAlpha = o; return hh + 4;
 }
 function drawHUD() {
@@ -1284,9 +1306,9 @@ function drawHUD() {
   if(tailLabel)txo(tailLabel, x2+hourSpace, by + 6, CREAM, INK);
   { // poderes activos: una ficha por cada uno, con su ícono y lo que le queda
     const ch = []; if (suit) ch.push(['armor', '']); if (djUses > 0) ch.push(['wings', '×' + djUses]); if (fireShots > 0) ch.push(['fire0', '×' + fireShots]);
-    if (power > 0) ch.push(['star', ce(power) + 'S']); if (bless > 0) ch.push(['armor', ce(bless) + 'S']);
-    ch.forEach(([ic, tx], i) => { const yy = y + 25 + i * 16, sp2 = itemSpr(ic), ww = 17 + (tx ? tw(tx) + 4 : 0); R(3, yy, ww, 15, '#1a1030b0'); R(3, yy, ww, 1, '#ffffff30'); B(sp2, 11, yy + 14); if (tx) txo(tx, 20, yy + 5, CREAM, INK); });
-    if (plv('pw-magnet')) g.drawImage(itemSpr('magnet'), 18 + tw(String(money)), y + 10);
+    if (save.invicto) ch.push(['star', words280('SIEMPRE', 'ALWAYS', 'SEMPRE')]); if (power > 0) ch.push(['star', ce(power) + 'S']); if (bless > 0) ch.push(['armor', ce(bless) + 'S']);
+    ch.forEach(([ic, tx], i) => { const yy = y + 24 + i * 13, sp2 = miniSpr(ic), ww = 15 + (tx ? tw(tx) + 4 : 0); R(3, yy, ww, 12, '#1a1030b0'); R(3, yy, ww, 1, '#ffffff30'); g.drawImage(sp2, 10 - fl(sp2.width / 2), yy + fl((13 - sp2.height) / 2)); if (tx) txo(tx, 18, yy + 4, CREAM, INK); });
+    if (plv('pw-magnet')) g.drawImage(miniSpr('magnet'), 18 + tw(String(money)), y + 10);
   }
   routeHUD(y);
   if (boss) bossHUD(y);

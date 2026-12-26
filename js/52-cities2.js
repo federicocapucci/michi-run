@@ -96,7 +96,20 @@ hz('mototaxi', { f: () => [mkCar({ c: '#3f66c4', c2: '#ffd23a', k: 'beetle', L: 
 /* ---- 42 Mumbai ---- */
 hz('rickshaw', { f: () => [S(30, [22, 2], (w, h) => { EB(1, h - 7, 7, 7, '#2b2440'); EB(21, h - 7, 7, 7, '#2b2440'); P(4, h - 4, '#c9c4d6'); P(24, h - 4, '#c9c4d6'); PG([[2, h - 5], [2, 4], [6, 0], [22, 0], [28, h - 10], [29, h - 5]], '#2b2440'); PG([[3, 4], [6, 1], [21, 1], [24, 7], [3, 7]], '#ffd23a'); R(4, 8, 8, 6, '#bfe6ff'); R(15, 8, 8, 6, '#bfe6ff'); EB(16, 9, 5, 5, SKINS[3]); R(27, h - 9, 2, 2, '#ffe9a8'); R(3, h - 7, 22, 2, '#ffd23a'); })], b: 'vh', v: -26, solid: 1, top: 22, tx: [-11, 8], hb: [26, 16] });
 hz('kaaliPeeli', { f: () => [mkCar({ c: '#2b2440', c2: '#ffcf30', k: 'cab', L: 44, signC: '#ffcf30', roofC: '#ffcf30' })], b: 'vh', v: 0, solid: 1 });
-hz('vaca', { f: () => mkQuad({ L: 17, H: 9, leg: 6, neck: 1, head: 6, c: '#f4ecd8', c2: '#c9a88a', horn: 2, tail: 'long', spots: 1, snout: 2, snoutC: '#f0c8c0', extra: (bx, by, hx, hy) => { EB(bx + 9, by - 3, 6, 5, '#f4ecd8'); for (let i = 0; i < 5; i++) P(hx - 2 + i, hy + 6 + (i % 2), i % 2 ? '#ff8a2a' : '#ffd23a'); } }), b: 'vh', v: -8, solid: 1, top: 18, tx: [-9, 4], anim: 1, face: 1, fps: 3 });
+/* vaca sagrada: cebú con joroba, cuernos altos, papada, ubres, manchas y collar de caléndulas. Mira a la derecha */
+hz('vaca', { f: () => [0, 1].map(k => S(34, 25, () => {
+  const c = '#f8f0de', d = '#d4c8b8', d2 = '#a89c98', m = '#b07a52', p = '#f0aca4', cu = '#6a6480', pz = '#4a3a3a', pata = (x, q) => { R(x, 16, 3, 9, q); R(x, 23, 3, 2, pz); };
+  R(3, 9, 2, 1, d); R(2, 10, 1, 7, d); EB(1, 16, 3, 5, m); // cola con mechón
+  pata(10 - k, d2); pata(18 + k, d2);
+  R(6, 7, 17, 11, c); R(5, 8, 19, 9, c); R(6, 16, 17, 2, d); EB(16, 3, 8, 8, c); // cuerpo y joroba
+  EB(6, 8, 7, 6, m); EB(14, 11, 5, 4, m); R(10, 18, 4, 2, p); P(10, 20, p); P(13, 20, p); // manchas y ubres
+  pata(6 + k, c); pata(21 - k, c);
+  PG([[20, 6], [26, 5], [28, 12], [22, 16]], c); PG([[22, 13], [28, 11], [25, 18]], d); // cuello y papada
+  R(25, 5, 6, 7, c); R(29, 7, 4, 6, p); R(29, 6, 3, 1, c); P(32, 9, '#b8706a'); R(30, 11, 3, 1, '#b8706a'); R(28, 7, 1, 2, INK); // cabeza y hocico
+  R(21, 6, 4, 2, m); P(22, 7, p); // oreja caída
+  for (const [x, q] of [[25, -1], [30, 1]]) { R(x, 3, 1, 2, cu); R(x + q, 1, 1, 3, cu); P(x, 0, '#ffd24a'); } // cuernos con la punta dorada
+  [[21, 9], [21, 11], [22, 13], [24, 14], [26, 14]].forEach(([x, y], i) => R(x, y, 2, 2, i % 2 ? '#ffd23a' : '#ff8a2a'));
+})), b: 'vh', v: -8, solid: 1, top: 18, tx: [-9, 4], anim: 1, face: 1, fps: 3 });
 hz('pelotaCricket', { f: () => mkBall({ r: 4, c: '#c8303a', k: 'temari' }), b: 'rl', v: 46, bh: 14, k: 'launch', s: 1 });
 hz('guirnalda', { f: () => [S(44, 13, (w, h) => { for (let i = 0; i < w; i++) { const y = rd(sin(i / (w - 1) * PI) * 6); EB(i - 1, y, 3, 3, i % 4 < 2 ? '#ff8a2a' : '#ffd23a'); if (i % 11 === 5) { R(i, y + 2, 1, 6, '#3f9a52'); EB(i - 1, y + 7, 3, 3, '#e8455a'); } } }, { ol: null })], b: 'hg', y: [6, 6], hb: [40, 11], k: 0, s: 0 });
 hz('chaiwala', { f: () => [0, 1].map(k => S(20, [28, 2], () => { g.drawImage(mkPerson({ top: '#fff4d8', bot: '#8a5a3c', hair: '#2b2440', skin: SKINS[3], stache: 1 })[0], 0, 0); R(13, 13, 6, 6, '#b8b8c8'); R(13, 13, 6, 1, '#e9e6ef'); L(19, 14, 20, 12 - k, '#b8b8c8'); R(15, 11, 2, 2, '#b8b8c8'); if (k) { P(16, 8, '#fff'); P(17, 6, '#fff'); } })), b: 'st', k: 0, s: 0, hb: [12, 20], fps: 2, door: 1 });

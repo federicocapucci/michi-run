@@ -2,7 +2,7 @@
 /* ============ Perfiles: hasta 3 por dispositivo, con nombre y avatar ============
    Cada perfil tiene su propio progreso: michiRun1 (el de siempre), michiRun2 y michiRun3. La clave terminada en Pend es la partida que quedó abierta.
    localStorage.michiPerfiles = { act: 1 a 3, list: [{ k: 1 a 3, n: nombre, a: animal, s: raza }] }
-   También vive acá el aviso chiquito de arriba (monedas recuperadas, mundo Navidad abierto). */
+   También vive acá el aviso chiquito de abajo, sobre el botón Portada (monedas recuperadas, mundo Navidad abierto). */
 const PERFIL_MAX = 3, NOMBRE_MAX = 12;
 let perfiles = { act: 1, list: [] }, perfilElegido = false;
 
@@ -117,7 +117,7 @@ function iniciaPerfiles() {
   $('aviso').onclick = () => { $('aviso').hidden = true; };
 }
 
-/* ---- avisos de arriba ---- */
+/* ---- avisos de abajo ---- */
 let avisoT = 0;
 function avisa(msg, f) { const a = $('aviso'); clearTimeout(avisoT); a.textContent = msg; a.hidden = false; a.onclick = () => { a.hidden = true; if (f) f(); }; avisoT = setTimeout(() => { a.hidden = true; }, 8000); }
 // una partida que quedó abierta cuando se cerró el juego: se cobra una sola vez al volver

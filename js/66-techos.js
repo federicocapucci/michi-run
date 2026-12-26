@@ -115,7 +115,7 @@ const ROOF_PROPS = {
   claraboya: () => ({ pl: [], cv: S(30, 9, (w, h) => { PG([[0, h], [5, 1], [25, 1], [30, h]], '#5a6e96'); PG([[2, h - 1], [6, 2], [24, 2], [28, h - 1]], '#8fd6ff'); for (const x of [10, 15, 20]) R(x, 2, 1, h - 3, '#5a6e96'); R(7, 3, 2, 1, '#fff'); R(12, 4, 2, 1, '#fff'); R(0, h - 1, 30, 1, '#3a4662'); }) }),
   antena: () => ({ pl: [], cv: S(18, 30, (w, h) => { R(8, 4, 2, h - 4, '#8a8e9c'); R(2, 6, 14, 1, '#c9c4d6'); R(4, 10, 10, 1, '#c9c4d6'); R(6, 14, 6, 1, '#c9c4d6'); L(9, 4, 15, 0, '#c9c4d6'); L(9, 4, 3, 0, '#c9c4d6'); R(5, h - 3, 8, 3, '#5a546e'); P(9, 3, '#ff5a5a'); }) }),
   canos: () => ({ pl: [], cv: S(44, 9, (w, h) => { R(0, 3, 44, 4, '#8a8e9c'); R(0, 3, 44, 1, '#c9c4d6'); for (const x of [6, 22, 38]) { R(x, 2, 3, 6, '#6a6e7c'); R(x, 7, 3, 2, '#5a546e'); } R(40, 0, 4, 4, '#8a8e9c'); EB(39, 0, 6, 3, '#b8bcc8'); }) }),
-  huerta: () => ({ pl: [], cv: S(30, 13, (w, h) => { R(0, 6, 30, 7, '#8a5a3c'); R(0, 6, 30, 1, '#b07a4a'); for (let x = 2; x < 28; x += 5) { EB(x - 1, 1 + (x % 3), 6, 6, x % 2 ? '#3f8a4a' : '#5aa85a'); if (x % 3 === 0) P(x + 2, 1 + (x % 3), '#ff5a7a'); } }) })
+  huerta: () => ({ pl: [], cv: S(30, 13, (w, h) => { /* cajón de madera con plantitas separadas: tomates y lechugas */ for (let i = 0; i < 4; i++) { const x = 1 + i * 7; if (i % 2) { EB(x, 2, 7, 6, '#4f9a4a'); EB(x + 1, 2, 4, 3, '#8fd06a'); } else { R(x + 3, 0, 1, 7, '#2f7a42'); R(x + 1, 1, 5, 2, '#4f9a4a'); R(x, 4, 7, 2, '#3f8a4a'); P(x + 1, 3, '#ff4f5a'); P(x + 5, 3, '#ff4f5a'); P(x + 3, 5, '#ff4f5a'); } } R(0, 7, 30, 6, '#a8703f'); R(0, 7, 30, 1, '#d9a066'); R(0, 10, 30, 1, '#7a4a2a'); for (const x of [0, 14, 28]) R(x, 7, 2, 6, '#c98d54'); }) })
 };
 const roofProp = k => { const m = (RS().pr && RS().pr[k]) || k; return cache('rprop' + m, () => ROOF_PROPS[m]()); }; // cada ciudad puede cambiar una pieza por la suya, del mismo tamaño
 // soga de ropa por la que se camina: de x0 a x1, a la altura top; los postes bajan hasta el techo de cada punta (ha y hb)
@@ -466,7 +466,7 @@ function roofCanvas(seg) {
 const roofBack = () => cache('roofBack' + z, () => draw((RS().back && RS().back.cvW) || 384, (RS().back && RS().back.cvH) || 90, () => {
   const c = T.roofs.back, lits = [].concat(T.roofs.lit), rng = RNG(77 + z), stl = RS(), bk = stl.back || {}; let x = 0;
   if (bk.draw) return bk.draw(c, lits, rng);
-  while (x < 384) { const w = (bk.w || 34) + rng.i(0, bk.dw || 40), h = (bk.h || 30) + rng.i(0, bk.dh || 50), top = 90 - h; R(x, top, w, h, c); R(x, top, w, 2, lt(c, .14));
+  while (x < 354) { const w0 = (bk.w || 34) + rng.i(0, bk.dw || 40), w = 381 - x - w0 < 36 ? 381 - x : w0 /* la última llega hasta la punta */, h = (bk.h || 30) + rng.i(0, bk.dh || 50), top = 90 - h; R(x, top, w, h, c); R(x, top, w, 2, lt(c, .14));
     if (bk.top) bk.top(x, top, w, c, rng);
     else if (rng.chance(.5)) { const tx = x + 6 + rng.i(0, max(0, w - 22)); R(tx + 2, top - 8, 1, 8, c); R(tx + 9, top - 8, 1, 8, c); R(tx, top - 18, 12, 10, c); PG([[tx - 1, top - 18], [tx + 6, top - 23], [tx + 13, top - 18]], c); } else if (rng.chance(.5)) R(x + rng.i(4, w - 6), top - 12, 1, 12, c);
     for (let yy = top + 6; yy < 86; yy += 7) for (let xx = x + 4; xx < x + w - 4; xx += 6) if (rng.chance(bk.lit ?? .22)) R(xx, yy, 2, 3, lits.length > 1 ? rng.pick(lits) : lits[0]);

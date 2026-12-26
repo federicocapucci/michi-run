@@ -23,6 +23,14 @@ function buildSky(T) {
 const cloudSpr = k => cache('cloud' + k, () => S(46, 16, () => { const sets = [[[2, 7, 16, 9], [12, 2, 18, 13], [26, 5, 16, 11], [0, 11, 44, 5]], [[0, 8, 14, 8], [9, 4, 14, 11], [20, 7, 12, 9], [0, 12, 34, 4]], [[4, 9, 12, 7], [12, 5, 16, 11], [0, 13, 30, 3]]][k]; for (const [x, y, w, h] of sets) EB(x, y, w, h, '#fff'); }, { ol: null }));
 
 /* ---- siluetas en paralaje (tiras repetibles) ---- */
+/* Arcoíris de bandas parejas, píxel por píxel, que se esfuma cerca del piso. cx, by = centro y base; r = radio de afuera; b = ancho de cada color */
+function arcoiris(cx, by, r, b, fuerza = 1) {
+  const s = cache('arcoiris' + r + ':' + b, () => draw(r * 2 + 1, r + 1, () => {
+    const cs = ['#ff6a72', '#ffa24a', '#ffe566', '#7fdc7a', '#6cc0ff', '#ab8aff'];
+    for (let j = 0; j <= r; j++) for (let i = 0; i <= r * 2; i++) { const k = fl((r - Math.hypot(i - r, r - j)) / b); if (k < 0 || k > 5) continue; const pie = r - j; if (pie < 18 && (pie < 6 ? (i + j) % 2 || i % 4 : pie < 12 ? (i + j) % 2 : (i % 2 && j % 2))) continue; P(i, j, cs[k]); }
+  }));
+  const o = g.globalAlpha; g.globalAlpha = o * fuerza; g.drawImage(s, rd(cx) - r, rd(by) - r); g.globalAlpha = o;
+}
 function buildStrip(o, seed, hh) {
   const w = 384, h = hh || 96, rng = RNG(seed), c = o.c, c2 = o.c2 || lt(c, .18), lit = o.lit;
   const lights=[], strip=draw(w, h, () => {
@@ -34,6 +42,7 @@ function buildStrip(o, seed, hh) {
         const bh = k === 'city' ? rng.i(fl(h * .35), fl(h * (o.max || .95))) : rng.i(fl(h * .22), fl(h * .5));
         R(x, h - bh, bw, bh, c); R(x, h - bh, 1, bh, c2);
         if (k === 'city') { if (rng.chance(.4)) { R(x + fl(bw / 2), h - bh - rng.i(4, 12), 1, 12, c); } if (rng.chance(.3)) R(x + 3, h - bh - 3, bw - 6, 3, c); if (rng.chance(.15)) PG([[x, h - bh], [x + bw / 2, h - bh - bw * .7], [x + bw, h - bh]], c); }
+        else if (o.plano) { /* La Habana: azoteas planas con pretil, tanque o antena */ R(x - 1, h - bh - 1, bw + 1, 2, c2); const q = rng.i(0, 5), a = x + rng.i(3, bw - 9); if (q < 2) { R(a, h - bh - 7, 6, 5, c); R(a + 1, h - bh - 2, 1, 2, c); R(a + 4, h - bh - 2, 1, 2, c); } else if (q === 2) { R(a + 2, h - bh - 10, 1, 9, c); R(a, h - bh - 8, 5, 1, c); } }
         else if (k === 'low') { if (rng.chance(.7)) PG([[x - 1, h - bh], [x + bw / 2, h - bh - rng.i(5, 10)], [x + bw + 1, h - bh]], dk(c, .1)); if (rng.chance(.4)) R(x + rng.i(2, bw - 4), h - bh - 7, 3, 7, c); }
         else { if (rng.chance(.45)) { const dw = min(bw - 4, 14); EB(x + fl((bw - dw) / 2), h - bh - fl(dw / 2), dw, dw, c); R(x + fl(bw / 2), h - bh - fl(dw / 2) - 4, 1, 4, c); } if (rng.chance(.25)) { const mx = x + rng.i(2, bw - 3); R(mx, h - bh - 22, 3, 22, c); PG([[mx - 1, h - bh - 22], [mx + 1.5, h - bh - 28], [mx + 4, h - bh - 22]], c); } }
         for (let yy = h - bh + 3; yy < h - 3; yy += 5) for (let xx = x + 2; xx < x + bw - 2; xx += 4) if (rng.chance(lit ? .45 : .22)) { lights.push([xx,yy]); R(xx, yy, 2, 2, lit ? (rng.chance(.7) ? '#ffd978' : '#8ff0ff') : c2); }

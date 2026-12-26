@@ -33,14 +33,14 @@
       R(150, 40, 34, 50, tn); R(148, 40, 38, 3, hi); R(150, 48, 34, 1, hi);
     }));
     if (L_far && !(roofMode && RS().noFar)) {
-      const n = sky.live ? clamp((sky.night - .2) / .5, 0, 1) : sky.tint === '#99a1ea' ? 1 : 0, x = -rd(clamp((viewX() - cityX0) * .065, 0, 240)) - 10 + rd((W + 260) * EX), by = GY + 4 + rd(cy * .2);
-      if (n > 0 && x > -60 && x < W + 60) {
+      const n = sky.live ? clamp((sky.night - .2) / .5, 0, 1) : sky.tint === '#99a1ea' ? 1 : 0, by = GY + 4 + rd(cy * .2);
+      for (const x0 of lejosX()) { const x = x0 + rd((W + 260) * EX); if (n > 0 && x > -60 && x < W + 60) {
         const o0 = g.globalAlpha, o = o0 * emblemaVe(), s = cache('eiffelLuz', () => draw(72, 160, () => eiffel(36, 154, '#ffb84a', '#fff0b0', '#c8782a')));
         const a = t * .55, dx = cos(a), len = 150; g.globalAlpha = o * n * .16 * (.55 + .45 * abs(dx)); PG([[x, by - TH_ - 1], [x + dx * len, by - TH_ - 22], [x + dx * len, by - TH_ + 12]], '#fff6d0');
         g.globalAlpha = o * min(1, n * 1.05); g.drawImage(s, x - 36, by - 154);
         g.globalAlpha = o * n; for (let i = 0; i < 40; i++) { const u = (i * .618) % 1, hw = half(u) * .85; if (sin(t * 7 + i * 5.3) > .72) { const px = x + ((i * 37) % 21 - 10) / 10 * hw, py = by - u * TH_; R(px - 1, py, 3, 1, '#fff6c0'); R(px, py - 1, 1, 3, '#fff'); } }
         g.globalAlpha = o0;
-      }
+      } }
     }
     return sky0(cy, open);
   };

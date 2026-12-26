@@ -111,7 +111,7 @@ function atlasSummary(){
   const bar=atlasEl('section','','atlasBar');
   const meter=atlasEl('progress');meter.max=maxN;meter.value=n;
   bar.append(atlasEl('b','📚 '+n+' / '+maxN+' descubrimientos'),atlasEl('b','🏅 '+ids.filter(i=>atlasLevel(i)===7).length),meter,
-    atlasEl('small',n?'Tocá un destino para abrir su ficha.':'Jugá una partida para conseguir tu primera ficha.'));
+    atlasEl('small',n?'Elegí un destino para abrir su ficha.':'Jugá una partida para conseguir tu primera ficha.'));
   bar.append(atlasEl('small','★ '+save.routes.length+' / '+Object.keys(ROOF_CITIES).length+' '+words280('rutas','routes','rotas')));
   $('stamps').append(bar);
 }

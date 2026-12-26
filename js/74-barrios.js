@@ -77,7 +77,7 @@ function districtLine(cy,open){
   const strip=cache('district291-'+z,()=>draw(512,132,()=>{
     const rng=RNG(9123+z*103);
     for(let x=0;x<512;){
-      const w=rng.i(16,36),mid=x+fl(w/2),y=rng.i(66,94);
+      const w0=rng.i(16,36),falta=512-x,w=x+w0<=496?w0:falta>40?fl(falta/2):falta/* la última termina justo en la punta */,mid=x+fl(w/2),y=rng.i(66,94);
       // las cúpulas son la excepción, no la regla: así no compiten con las de verdad
       const style=info.roof==='dome'&&z!==4&&(z===36||(x*7+w)%10>2)?'gable':info.roof;
       const wall=mix(T.pal[4],T.pal[2],rng.i(2,5)*.05),ink=mix(info.paint,T.pal[4],.74),lit=lt(wall,.3);

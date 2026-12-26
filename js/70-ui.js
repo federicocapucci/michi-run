@@ -11,6 +11,7 @@ function normalizeSave(o) {
   if(!['auto','high','low'].includes(clean.graphics))clean.graphics='auto';
   clean.rumble=clean.rumble===true;
   clean.zenStay=clean.zenStay===true;
+  for(const k of ['trucos','invicto'])if(o[k]===true)clean[k]=true;else delete clean[k]; // botón de trucos a la vista y truco de invencible
   for (const k of ['visited','owned','wear','skins','runs','top','souv','bosses','legacySecrets']) {
     if (!Array.isArray(clean[k])) clean[k] = fresh()[k];
   }
@@ -211,7 +212,7 @@ function mode(s) {
   if (s === 'pause' || s === 'over') $('info').textContent = (s === 'pause' ? 'Pausa' : newBest ? '¡Nuevo récord!' : '¡Buen viaje!') + (s === 'over' && keyCount() > beforeKeys ? '\n✦ ¡Secreto nuevo en el pasaporte!' : '') + '\n' + fl(score) + ' puntos  ·  ' + money + (money === 1 ? ' moneda\n' : ' monedas\n') + TH[z].name + ' · ' + (stage + 1) + (stage ? ' ciudades' : ' ciudad') + (local ? '' : '\nGuardado solo por esta sesión');
   if(s==='over')resultPanel();
   if (s === 'home' || s === 'over') $('passportCount').textContent = save.visited.filter(isCity).length + ' / ' + cityIds().length;
-  hudTop(); musicSync(); if (s === 'home' || s === 'over') dailyLabel();
+  trucosBtn(); hudTop(); musicSync(); if (s === 'home' || s === 'over') dailyLabel();
 }
 function play() { wake(); if (state === 'pause') { mode('run'); return; } startRun(); mode('run'); sfx('ui'); }
 function goCover() { startDemo(pick(save.visited.filter(isCity).concat([pick(cityIds())]))); mode('cover'); }
@@ -284,37 +285,37 @@ function michSay(k, line, dur = 2.2) {
   const e = $('mSay'); if (!line) return;
   e.textContent = line; e.hidden = false; clearTimeout(michSay.tm); michSay.tm = setTimeout(() => { e.hidden = true; }, dur * 1000 + 1400);
 }
-// Sir Michington: bombín, monóculo, bigote y traje. Caja de 34×36, pies en la fila 35.
+// Sir Michington: bombín, monóculo, bigote y traje. Misma cabeza, ojos y tamaño de píxel que las mascotas (se dibuja al doble, como ellas). Caja de 17×19.
 function drawSir(k, f, blink) {
-  const fur = '#f4ead8', suit = '#2f3a6a', hatC = '#2f2946', pk = '#ff9ab8', wh = '#c8b89a';
-  const lift = (k === 'greet' || k === 'bye' || k === 'tip') ? 4 + (f % 2) : 0, scared = k === 'scared', cheer = k === 'cheer' || k === 'confetti' || k === 'dance' || k === 'love', shrug = k === 'shrug', point = k === 'point' || k === 'toss';
-  const bob = cheer ? f % 2 : 0, hy = 7 - bob;
-  TL([[24, 32], [29, 29], [30, 24 + (f % 2)], [28, 21]], fur, 2);
-  EB(10, 22 - bob, 14, 14 + bob, suit); PG([[14, 23 - bob], [17, 29 - bob], [20, 23 - bob]], '#fff'); P(17, 31 - bob, GOLD);
-  PG([[13, 23 - bob], [17, 25 - bob], [13, 27 - bob]], '#e8455a'); PG([[21, 23 - bob], [17, 25 - bob], [21, 27 - bob]], '#e8455a'); P(17, 25 - bob, '#a82a40');
-  EB(10, 33, 6, 3, fur); EB(18, 33, 6, 3, fur);
-  const paw = (x, y) => EB(x, y, 4, 4, fur);
-  if (cheer) { const a = (f % 2) * 2; R(7, 15 - bob + a, 3, 9, suit); paw(6, 12 - bob + a); R(24, 17 - bob - a, 3, 9, suit); paw(24, 14 - bob - a); }
-  else if (shrug) { R(5, 24, 6, 3, suit); paw(2, 21); R(23, 24, 6, 3, suit); paw(28, 21); }
-  else if (point) { R(8, 24, 3, 7, suit); paw(7, 30); R(23, 24, 7 + (f % 2), 3, suit); paw(29 + (f % 2), 23); }
-  else if (lift || scared) { R(8, 24, 3, 7, suit); paw(7, 30); R(25, 12, 3, 12, suit); }
-  else if (k === 'idle' && f === 7) { R(8, 24, 3, 7, suit); paw(7, 30); R(25, 19, 3, 6, suit); paw(24, 16); }
-  else { R(8, 24, 3, 7, suit); paw(7, 30); R(23, 24, 3, 7, suit); paw(23, 30); }
-  PG([[5, hy + 6], [6, hy - 4], [13, hy + 1]], fur); PG([[21, hy + 1], [28, hy - 4], [29, hy + 6]], fur); PG([[7, hy + 3], [7, hy - 1], [10, hy + 1]], pk); PG([[24, hy + 1], [27, hy - 1], [27, hy + 3]], pk);
-  EB(4, hy, 26, 18, fur); EB(6, hy + 11, 4, 3, pk); EB(24, hy + 11, 4, 3, pk);
-  if (k === 'love') for (const q of [10,20]) txt('♥',q-1,hy+6,'#e82d63');
-  else if (cheer) for (const q of [10, 20]) { P(q, hy + 9, INK); R(q + 1, hy + 8, 2, 1, INK); P(q + 3, hy + 9, INK); }
-  else if (scared) for (const q of [10, 20]) { EB(q - 1, hy + 5, 6, 7, '#fff'); R(q + 1, hy + 8, 2, 2, INK); }
-  else if (blink) { R(10, hy + 9, 4, 1, INK); R(20, hy + 9, 4, 1, INK); }
-  else for (const q of [10, 20]) { EB(q, hy + 6, 4, 6, INK); P(q + 1, hy + 7, '#fff'); if (shrug) L(q - 1 + (q > 15 ? 5 : 0), hy + 4, q + 4 - (q > 15 ? 5 : 0), hy + 5, INK); }
-  R(19, hy + 4, 6, 1, GOLD); R(19, hy + 12, 6, 1, GOLD); R(18, hy + 5, 1, 7, GOLD); R(25, hy + 5, 1, 7, GOLD); P(26, hy + 13, GOLD); P(27, hy + 15, GOLD); P(27, hy + 17, GOLD);
-  R(16, hy + 11, 2, 1, pk);
-  if (scared) EB(15, hy + 13, 4, 4, '#5a2a3a'); else { P(16, hy + 12, INK); P(17, hy + 12, INK); R(14, hy + 13, 2, 1, INK); R(18, hy + 13, 2, 1, INK); if (cheer) R(16, hy + 14, 2, 1, pk); }
-  L(0, hy + 9, 4, hy + 10, wh); L(0, hy + 13, 4, hy + 12, wh); L(30, hy + 10, 34, hy + 9, wh); L(30, hy + 12, 34, hy + 13, wh);
-  const hat = (x, y) => { EB(x + 2, y - 5, 10, 10, (i, j) => j < 6 ? hatC : null); R(x, y, 14, 2, hatC); R(x + 2, y - 2, 10, 2, '#8a3340'); P(x + 4, y - 4, '#57507a'); };
-  if (lift) { hat(12, hy - 3 - lift); paw(25, hy - lift); }
-  else if (scared) { const q = f % 2; hat(21 + q * 3, hy + 2 - q * 3); paw(25, 10); P(3, hy + 4, '#8fd6ff'); P(2, hy + 6 + q, '#8fd6ff'); }
-  else hat(10, hy - 1);
+  const fur = '#f4ead8', suit = '#3a4a86', suitD = '#2b3766', hatC = '#3a3358', bg = '#6a4a48', q = f % 2;
+  const lift = k === 'greet' || k === 'bye' || k === 'tip', scared = k === 'scared', cheer = k === 'cheer' || k === 'confetti' || k === 'dance' || k === 'love', shrug = k === 'shrug', point = k === 'point' || k === 'toss';
+  const X = 4, Y = 6 - (cheer ? q : 0), B = Y + 7, paw = (x, y) => R(x, y, 2, 2, fur);
+  TL([[12, 17], [15, 16], [15, 12 + q]], dk(fur, .12), 1); // cola
+  EB(X, B - 1, 9, 20 - B, suit); R(X + 1, 18, 7, 1, suitD); // traje
+  const baja = x => { R(x, B + 1, 2, 4, suitD); paw(x, B + 5); };
+  if (cheer) { R(X - 2, B - 2 + q, 2, 4, suit); paw(X - 2, B - 4 + q); R(X + 9, B - 1 - q, 2, 4, suit); paw(X + 9, B - 3 - q); }
+  else if (shrug) { R(X - 2, B + 1, 3, 2, suit); paw(X - 4, B - q); R(X + 8, B + 1, 3, 2, suit); paw(X + 11, B - q); }
+  else if (point) { baja(X - 1); R(X + 8, B + 1, 2 + q, 2, suit); paw(X + 10 + q, B + 1); }
+  else if (lift || scared) { baja(X - 1); R(X + 9, Y, 2, 9, suit); paw(X + 9, Y - 2 - (lift ? q : 0)); }
+  else if (k === 'idle' && f === 7) { baja(X - 1); R(X + 9, B - 1, 2, 3, suit); paw(X + 8, B - 3); }
+  else { baja(X - 1); baja(X + 8); }
+  for (const [x, d] of [[X, 0], [X + 7, 1]]) { R(x, Y - 2, 2, 3, fur); P(x + d, Y - 3, fur); P(x + 1 - d, Y - 1, PINK); } // orejas
+  EB(X, Y, 9, 7, fur);
+  R(X + 3, B, 3, 1, '#e8455a'); P(X + 4, B, '#a82a40'); R(X + 4, B + 1, 1, 2, '#fff'); P(X + 4, B + 4, GOLD); // moño, camisa y botón
+  P(X + 1, Y + 4, PINK); P(X + 8, Y + 4, PINK); // cachetes
+  const ojos = cheer ? [X + 2, X + 6] : [X + 3, X + 6];
+  if (k === 'love') for (const e of ojos) { P(e - 1, Y + 2, '#e82d63'); P(e + 1, Y + 2, '#e82d63'); R(e - 1, Y + 3, 3, 1, '#e82d63'); P(e, Y + 4, '#e82d63'); }
+  else {
+    if (scared) for (const e of ojos) { R(e - 1, Y + 1, 2, 3, '#fff'); P(e, Y + 2, INK); }
+    else if (cheer) for (const e of ojos) { P(e, Y + 2, INK); P(e - 1, Y + 3, INK); P(e + 1, Y + 3, INK); }
+    else if (blink) for (const e of ojos) R(e - (e > X + 4 ? 0 : 1), Y + 3, 2, 1, INK);
+    else for (const e of ojos) R(e, Y + 2, 1, 2, INK);
+    if (!scared && !cheer) { const o = '#d8962a'; R(X + 6, Y + 1, 2, 1, o); R(X + 6, Y + 4, 2, 1, o); R(X + 5, Y + 2, 1, 2, o); R(X + 8, Y + 2, 1, 2, o); if (!blink) R(X + 7, Y + 2, 1, 2, '#d4f0ff'); P(X + 8, Y + 5, o); } // monóculo
+    if (shrug) R(X + 2, Y + 1, 2, 1, INK);
+  }
+  P(X + 4, Y + 4, PINK); if (scared) R(X + 4, Y + 5, 1, 1, '#5a2a3a'); else { R(X + 2, Y + 5, 2, 1, bg); R(X + 5, Y + 5, 2, 1, bg); } // nariz y bigote
+  const hat = (x, y) => { R(x, y, 7, 1, hatC); R(x + 1, y - 1, 5, 1, '#c8405e'); R(x + 1, y - 2, 5, 1, hatC); R(x + 2, y - 3, 3, 1, hatC); P(x + 2, y - 2, '#6a628e'); };
+  if (lift) hat(X + 3, Y - 3 - q); else if (scared) { hat(X + 4 + q, Y - 3 - q); P(X - 2, Y + 1 + q, '#8fd6ff'); P(X - 1, Y - 1 + q, '#8fd6ff'); } else hat(X + 1, Y);
 }
 // Dos objetos del mostrador, dibujados a la misma escala de 12 × 10 píxeles.
 const counterGold = {k:'#321933', b:'#864126', c:'#d57620', a:'#ffaf29', g:'#ffda42', h:'#fff497', w:'#fffdec'};
@@ -343,29 +344,50 @@ const counterBell = [
   '.kkkkkkkkkk.'
 ];
 let bellAt = -10;
+// Si la tocan 7 veces seguidas, Sir Michington se la lleva abajo del mostrador por 12 segundos.
+const BELL_MAX = 7, BELL_OFF = 12;
+let bellHits = [], bellHid = -100, bellAsk = -10;
+const bellGone = now => now - bellHid < BELL_OFF;
+function hideBell(now) {
+  bellHits = []; bellHid = now; bellAsk = now;
+  michSay('hide', pick([words280('¡Basta! Campanita confiscada.', 'Enough! Bell confiscated.', 'Chega! Sininho confiscado.'), words280('¡Mis oídos! La guardo un ratito.', 'My ears! I’ll put it away for a bit.', 'Meus ouvidos! Vou guardar um pouquinho.')]), 1.6);
+  [523, 392, 262].forEach((f, i) => beep(f, .11, f, .05, 'triangle', i * .1));
+  clearTimeout(hideBell.tm); hideBell.tm = setTimeout(() => {
+    if ($('store').hidden || shopClosing) return;
+    michSay('tip', words280('Se la devuelvo. Con cariño, por favor.', 'Here it is again. Gently, please.', 'Aqui está de novo. Com carinho, por favor.'), 1.6); beep(784, .1, 784, .04, 'triangle');
+  }, (BELL_OFF - .35) * 1000);
+}
+function askBell(now) { // tocan el lugar vacío
+  if (now - bellAsk < 1.8) return; bellAsk = now;
+  michSay('shrug', pick([words280('¿Campanita? ¿Qué campanita?', 'Bell? What bell?', 'Sininho? Que sininho?'), words280('Salió a almorzar.', 'It’s out to lunch.', 'Saiu para almoçar.')]), 1.4); beep(220, .1, 200, .04, 'triangle');
+}
 function ringBell(){
   const now = performance.now()/1000;
   if ($('store').hidden || shopClosing || now-bellAt < .22) return;
-  bellAt = now;
   wake();
+  if (bellGone(now)) { askBell(now); return; }
+  bellAt = now;
+  bellHits = bellHits.filter(q => now - q < 5); bellHits.push(now);
   beep(1319,.65,1319,.074,'sine');
   beep(2660,.28,2660,.026,'sine');
   beep(3920,.11,3920,.012,'sine');
+  if (bellHits.length >= BELL_MAX) hideBell(now);
 }
 function drawCounterProps(tt) {
+  const hid = tt-bellHid, down = hid>=0 && hid<BELL_OFF ? rd(11*clamp(min((hid-.25)/.3,(BELL_OFF-hid)/.3),0,1)) : 0;
   const age = tt-bellAt, ringing = age>=0 && age<.56;
   const sway = ringing ? rd(1.6*(1-age/.56)*sin(age*48)) : 0;
   for (let y=0;y<10;y++) for (let x=0;x<12;x++) {
     const coin=counterGold[counterCoins[y][x]], bell=counterGold[counterBell[y][x]];
     if (coin) P(89+x,25+y,coin);
-    if (bell) P(119+x+(y<8?sway:0),25+y+(y<2 && age>=0 && age<.1?1:0),bell);
+    if (bell && y+down<10) P(119+x+(y<8?sway:0),25+y+down+(y<2 && age>=0 && age<.1?1:0),bell);
   }
   // Destellos alternados, con el pie de la campana fijo al sonar.
   const glint = (x,y) => {R(x-1,y,3,1,'#fff497'); R(x,y-1,1,3,'#fff497'); P(x,y,'#fff');};
   const phase = tt%4;
   if (phase<.18) glint(92,26);
-  if (phase>2 && phase<2.18) glint(121,30);
-  if (ringing && age<.4) {
+  if (!down && phase>2 && phase<2.18) glint(121,30);
+  if (!down && ringing && age<.4) {
     const r=fl(age*10)%2;
     R(118-r,25,2,1,CREAM);P(117-r,24,CREAM);
     R(129+r,24,2,1,CREAM);P(130+r,23,CREAM);
@@ -383,12 +405,12 @@ function shopScene(now) {
     const s = petSprite(wearNow(), 'idle', fl(tt * 3) % 4, (tt % 3.2) < .15); g.imageSmoothingEnabled = false; g.drawImage(s, 18 - s.ax * 2, 43 - s.ay * 2, s.width * 2, s.height * 2);
     const el = max(0,tt - mich.t0); if (mich.k !== 'idle' && el > mich.dur) mich = { k: 'idle', t0: tt, dur: 0 };
     const idle = mich.k === 'idle', f = idle ? fl(tt * 2) % 8 : fl(el * 7), blink = idle && f === 5, key = 'sir' + mich.k + (idle ? f : f % 2);
-    const sp = cache(key, () => S(34, [36, 9], () => drawSir(mich.k, idle ? f : f % 2, blink)));
+    const sp = cache(key, () => S([17, 2], [19, 4], () => drawSir(mich.k, idle ? f : f % 2, blink)));
     const sf = flipX(sp), kind=mich.k, u=mich.dur ? clamp(el/mich.dur,0,1) : 0;
     const dance=kind==='dance', duck=kind==='hide';
     const dx=dance ? rd(5*sin(el*6.6)) : kind==='scared' && el<.45 ? (f%2?2:-2) : 0;
     const dy=duck ? rd(17*min(1,u*5,(1-u)*5)) : dance ? -rd(4*abs(sin(el*6.6))) : kind==='tip' ? rd(4*sin(u*Math.PI)) : 0;
-    g.drawImage(sf,128-sf.width+dx,41-sf.height+dy);
+    g.drawImage(sf,111-sf.width+2*rd(dx/2),43-sf.height*2+2*rd(dy/2),sf.width*2,sf.height*2);
     if (kind==='love') for(let i=0;i<3;i++){
       const v=(el*.85+i/3)%1;
       txt('♥',rd(91+3*sin(6*v)),27-rd(25*v),i%2?'#ff80bd':'#ff4567');
@@ -483,7 +505,7 @@ function store() {
       }
       $('items').append(card);
     });
-    $('notice').textContent = 'Tocá el precio para comprar un nivel.';
+    $('notice').textContent = 'Elegí el precio para comprar un nivel.';
     return;
   }
   const names = breed ? COATS[animal].map(v => v[0]) : NAMES[tab], costs = breed ? BREED_COST : COSTS[tab];
@@ -534,9 +556,9 @@ function store() {
    Se prepara un escenario chico, se dibuja con las mismas funciones de la partida y se deja todo como estaba. */
 const photos = {}, photoQueue = [];
 function cityPhoto(i, big) { // big: para la ficha, más ancha y alta como para que entre todo el monumento
-  const lm = LM[i] && LM[i][0], old = [z, T, W, H, GY, CX, L_sky, L_far, L_mid, L_near, L_ground, clouds, sky, hills, terr, plats, lots, camY, camE, dist, cityX0, roofMode, boss, finalCamera, save.graphics, g, portalX], keys = new Set(SC.keys());
+  const lm = LM[i] && LM[i][0], old = [z, T, W, H, GY, CX, L_sky, L_far, L_mid, L_near, L_ground, clouds, sky, hills, terr, plats, lots, camY, camE, dist, cityX0, roofMode, boss, finalCamera, save.graphics, g, portalX, lejosDa], keys = new Set(SC.keys());
   try {
-    W = big ? 300 : 220; H = big ? clamp((lm ? lm.h : 0) + 32, 130, 190) : 125; GY = H - 19; CX = 60; z = i; T = TH[i]; const p = T.pal; roofMode = false; boss = finalCamera = null; hills = []; terr = []; plats = []; lots = []; camY = camE = cityX0 = 0; dist = 460; portalX = 1e9; save.graphics = 'high';
+    W = big ? 300 : 220; H = big ? clamp((lm ? lm.h : 0) + 32, 130, 190) : 125; GY = H - 19; CX = 60; z = i; T = TH[i]; const p = T.pal; roofMode = false; boss = finalCamera = null; hills = []; terr = []; plats = []; lots = []; camY = camE = cityX0 = lejosDa = 0; dist = 460; portalX = 1e9; save.graphics = 'high';
     sky = { name: '', tint: null, rain: 0, snow: 0 }; clouds = [[30, 14], [128, 26], [186, 9]].slice(0, T.clouds ?? 3).map(([x, y], k) => ({ x, y, k, v: 0 }));
     L_sky = buildSky(T); L_far = draw(W + 80, 170, (w, h) => { if (T.far) T.far(w, h, p[3], p[4], p[5]); });
     L_mid = T.mid ? buildStrip({ c: p[4], c2: mix(p[4], p[2], .35), ...T.mid }, i * 13 + 3, T.mid.h || 96) : null; L_near = T.near ? buildStrip({ c: p[5], c2: mix(p[5], p[6], .4), ...T.near }, i * 17 + 5, T.near.h || 64) : null; L_ground = buildGround(T);
@@ -546,7 +568,7 @@ function cityPhoto(i, big) { // big: para la ficha, más ancha y alta como para 
     });
     if (!big) photos[i] = pic; return pic;
   } finally {
-    [z, T, W, H, GY, CX, L_sky, L_far, L_mid, L_near, L_ground, clouds, sky, hills, terr, plats, lots, camY, camE, dist, cityX0, roofMode, boss, finalCamera, save.graphics, g, portalX] = old;
+    [z, T, W, H, GY, CX, L_sky, L_far, L_mid, L_near, L_ground, clouds, sky, hills, terr, plats, lots, camY, camE, dist, cityX0, roofMode, boss, finalCamera, save.graphics, g, portalX, lejosDa] = old;
     for (const k of SC.keys()) if (!keys.has(k)) SC.delete(k); // no guarda en memoria los fondos de ciudades que no se están jugando
   }
 }
@@ -829,7 +851,22 @@ function pickCity(m, name, all) {
 /* ---- trucos para probar: se abren escribiendo MIAU, o con 10 toques seguidos sobre las monedas o el cartel de pausa ---- */
 let cheatBuf = '';
 function cheatRun(f) { $('cheats').hidden = true; if (state !== 'pause' && state !== 'run') startRun(); mode('run'); f(); }
+let todoT = 0; // desbloquear todo se confirma con un segundo toque
+function desbloqueaTodo() {
+  const todas = TH.map((q, i) => i), suma = (k, ids) => { save[k] = [...new Set((save[k] || []).concat(ids))]; };
+  suma('visited', todas); suma('souv', todas); suma('bosses', todas); suma('bossSeen', todas); suma('legacySecrets', SECRETS); suma('routes', Object.keys(ROOF_CITIES).map(Number));
+  for (const i of todas) save.visits[i] = save.visits[i] || 1;
+  for (const q of POWERS) save.plv[q[0]] = q[2].length;
+  suma('owned', POWERS.map(q => q[0]).concat([0, 1, 2, 3, 4, 7].flatMap(q => COSTS[q].map((c, i) => q + '-' + i)), COATS.flatMap((q, a) => q.map((c, i) => 'skin-' + a + '-' + i))));
+  if (!save.cards) save.cards = {}; for (const c of MAZO.CARDS) save.cards[c.id] = save.cards[c.id] || 1;
+  suma('ach', ACH.map(a => a[0])); write(); hudTop(); if (state === 'home' || state === 'over') $('passportCount').textContent = save.visited.filter(isCity).length + ' / ' + cityIds().length;
+}
 const CHEATS = [
+  [() => save.invicto ? words280('✓ Invencible siempre: prendido', '✓ Always invincible: on', '✓ Invencível sempre: ligado') : words280('Invencible siempre: apagado', 'Always invincible: off', 'Invencível sempre: desligado'), () => { save.invicto = !save.invicto; write(); return save.invicto ? words280('Nada te lastima hasta que lo apagues acá.', 'Nothing hurts you until you turn it off here.', 'Nada machuca você até desligar aqui.') : words280('Listo: ya te pueden lastimar.', 'Done: you can get hurt again.', 'Pronto: você pode se machucar de novo.'); }, () => save.invicto],
+  [() => words280('Desbloquear todo', 'Unlock everything', 'Desbloquear tudo'), () => {
+    if (!todoT || performance.now() - todoT > 8000) { todoT = performance.now(); return words280('Abre todo en este perfil y no se puede deshacer. Tocá otra vez para confirmar.', 'It opens everything in this profile and cannot be undone. Press again to confirm.', 'Abre tudo neste perfil e não dá para desfazer. Toque de novo para confirmar.'); }
+    todoT = 0; desbloqueaTodo(); return words280('Listo: ciudades, secretos, tienda, mejoras, álbum, tarjetas y logros abiertos.', 'Done: cities, secrets, shop, upgrades, album, cards and achievements are open.', 'Pronto: cidades, segredos, loja, melhorias, álbum, cartas e conquistas abertos.');
+  }],
   ['+500 monedas', () => { save.money += 500; save.earned = (save.earned || 0) + 500; write(); hudTop(); return 'Tenés ' + save.money + ' monedas.'; }],
   ['Elegir la ciudad donde empezar (cualquiera)', () => { $('cheats').hidden = true; pickCity('tour', 'Truco', true); }],
   ['Saltar esta ciudad', () => cheatRun(() => { if (!boss) warpCity(); })],
@@ -843,9 +880,11 @@ function openCheats() {
   if (state === 'run') mode('pause'); $('cheatList').replaceChildren();
   for (const s of document.querySelectorAll('.sheet')) if (s.id !== 'cheats' && s.id !== 'cards') s.hidden = true;
   clearTimeout(shopClosing); shopClosing = 0; pendingWear = null; $('mSay').hidden = true; musicSync(); // por si estaba abierta la tienda
-  for (const [name, f] of CHEATS) { const b = document.createElement('button'); b.textContent = name; b.onclick = () => { sfx('ui'); const msg = f(); if (msg) $('cheatNote').textContent = msg; }; $('cheatList').append(b); }
+  todoT = 0; if (!save.trucos) { save.trucos = true; write(); } trucosBtn(); // desde la primera vez queda el botón a la vista
+  for (const [name, f, on] of CHEATS) { const b = document.createElement('button'), pinta = () => { b.textContent = typeof name === 'function' ? name() : name; if (on) { b.className = on() ? 'gold' : ''; b.setAttribute('aria-pressed', String(!!on())); } }; pinta(); b.onclick = () => { sfx('ui'); const msg = f(); pinta(); if (msg) $('cheatNote').textContent = msg; }; $('cheatList').append(b); }
   $('cheats').hidden = false;
 }
+function trucosBtn() { $('trucosBtn').hidden = !save.trucos || state === 'cover'; }
 function multiTap(el) { let n = 0, t0 = 0; el.addEventListener('click', () => { const now = performance.now(); if (now - t0 > 2000) n = 0; t0 = now; if (++n >= 10) { n = 0; openCheats(); } }); }
 function bindUI() {
   paintMenuIcons();
@@ -870,7 +909,7 @@ function bindUI() {
   new MutationObserver(ms => { if (LANG === 'es') return; for (const m of ms) { if (m.type === 'characterData') trNode(m.target); else if (m.type === 'attributes') trAttr(m.target); else for (const n of m.addedNodes) trNode(n); } }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['title', 'aria-label'] });
   if (save.lang && save.lang !== 'es') applyLang(save.lang);
   $('modesBtn').onclick = openModes; $('closeModes').onclick = () => { $('modes').hidden = true; };
-  $('closeCheats').onclick = () => { $('cheats').hidden = true; }; multiTap($('cash')); multiTap($('info'));
+  $('trucosBtn').onclick = () => { wake(); sfx('ui'); openCheats(); }; $('closeCheats').onclick = () => { $('cheats').hidden = true; }; multiTap($('cash')); multiTap($('info'));
   $('quitRun').onclick = () => {
     if(state !== 'pause' || $('quitDialog').open) return;
     $('quitText').textContent = gmode === 'zen' ? 'Vas a terminar el paseo y volver al menú.' :
@@ -894,7 +933,7 @@ function bindUI() {
   $('marks').onclick = $('bestList').onclick = () => stats(true); $('recent').onclick = () => stats(false);
   $('closeScores').onclick = () => $('scores').hidden = true;
   $('wipe').onclick = () => { $('options').hidden = true; $('verify').hidden = false; $('cancel').focus(); }; /* el reinicio vive en Opciones */ $('cancel').onclick = () => $('verify').hidden = true;
-  $('clearAll').onclick = () => { if ($('verify').hidden) return; save = Object.assign(fresh(), { lang: save.lang, mute: save.mute, musicOff: save.musicOff, graphics: save.graphics, rumble: save.rumble, zenStay: save.zenStay, noGuia: save.noGuia }); borraPend(); cleanRun = 0; write(); /* se borra el progreso, no los ajustes */ soundLabel(); musicLabel(); $('scores').hidden = $('verify').hidden = true; score = money = 0; goCover(); mode('home'); };
+  $('clearAll').onclick = () => { if ($('verify').hidden) return; save = Object.assign(fresh(), { lang: save.lang, mute: save.mute, musicOff: save.musicOff, graphics: save.graphics, rumble: save.rumble, zenStay: save.zenStay, noGuia: save.noGuia, trucos: save.trucos }); borraPend(); cleanRun = 0; write(); /* se borra el progreso, no los ajustes */ soundLabel(); musicLabel(); $('scores').hidden = $('verify').hidden = true; score = money = 0; goCover(); mode('home'); };
   $('tapSir').onclick = tapSir;
   $('tapBell').onclick = ringBell;
   $('shop').onclick = () => openShop(state==='over'); $('closeShop').onclick = closeShop; $('shopOut').onclick = closeShop;

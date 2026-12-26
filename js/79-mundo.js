@@ -20,7 +20,7 @@ const MU = {
   rebote: (id, fn) => { ROOF_PROPS[id] = () => ({ pl: [[1, 37, 14, 'b']], cv: S(38, 16, fn) }); },
   mirador: (id, fn) => { ROOF_PROPS[id] = () => ({ pl: [[3, 45, 22, 'c'], [1, 47, 45]], cv: S(48, 46, (w, h) => { fn(w, h); R(0, 1, 48, 1, T.edge || CREAM); }) }); }
 };
-{ const s0 = skyline280; skyline280 = function (cy, open) { const f = MU.vivo[z]; if (f && L_far && richArt() && !(roofMode && RS().noFar)) { const o = g.globalAlpha, q = [3, 20, 23].includes(z) ? emblemaVe() : 1; g.globalAlpha = o * q; /* antorcha, molinos y faro se van con su emblema */ if (q > .03 || z === 3) f(-rd(clamp((viewX() - cityX0) * .065, 0, 240)) - 10, GY + 4 + rd(cy * .2), MU.noche()); g.globalAlpha = o; } return s0(cy, open); }; }
+{ const s0 = skyline280; skyline280 = function (cy, open) { const f = MU.vivo[z]; if (f && L_far && richArt() && !(roofMode && RS().noFar)) { const o = g.globalAlpha, q = [3, 20, 23].includes(z) ? emblemaVe() : 1; g.globalAlpha = o * q; /* antorcha, molinos y faro se van con su emblema */ if (q > .03 || z === 3) for (const x of z === 16 ? [-10] : lejosX()) { g.globalAlpha = o * q; f(x, GY + 4 + rd(cy * .2), MU.noche()); } /* acompaña a cada copia del fondo; la niebla de San Francisco no depende de él */ g.globalAlpha = o; } return s0(cy, open); }; }
 
 /* ---------- El Cairo, fondo: las pirámides de Guiza detrás de las casas (más bajas) y el aire que ondula por el calor ---------- */
 {

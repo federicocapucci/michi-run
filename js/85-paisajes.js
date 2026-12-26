@@ -48,7 +48,7 @@ const PAISAJE = {};
   /* ---- Cuzco: el Ausangate nevado, los cerros con andenes, Sacsayhuamán y los techos de teja ---- */
   {
     const nev = x => { const u = x / 560; return max(0, monte0(x, 330, 200, 104, .95) + 9 * tri(u * 19) + 6 * tri(u * 37 + .4) - 8); }, atras = x => { const u = x / 560 * PI * 2; return 50 + 11 * sin(u * 2 + 1) + 6 * sin(u * 5); }, cerro = x => { const u = x / 560 * PI * 2; return max(monte0(x, 118, 130, 66, 1.9), 26 + 9 * sin(u * 3 + 3) + 4 * sin(u * 7)); };
-    PAISAJE[41] = { per: 560, h: 122, k: .07, off: 20, pinta(w, h) {
+    PAISAJE[41] = { per: 560, h: 122, k: .07, off: 20, antes() { const n = MU.noche(); if (n < .95) arcoiris(W * .5, GY - 14 + rd(camYE() * .2), min(126, GY - 62), 3, .7 * (1 - n)); }, pinta(w, h) {
       sierra(w, h, nev, (x, y, d, a) => { const sol = cara(nev, x, d), n = a > 50 + 8 * sin(x * .3); return d === 0 ? '#fff' : n ? (sol ? '#fafdff' : '#aebfe0') : sol ? '#9a94a8' : '#7c7a98'; });
       sierra(w, h, atras, (x, y, d) => d === 0 ? '#c4b880' : cara(atras, x, d) ? '#a49a6a' : '#8c865e');
       sierra(w, h, cerro, (x, y, d) => d === 0 ? '#b4c878' : d > 9 && d % 8 === 0 ? '#c4b088' : d > 9 && d % 8 === 1 ? '#6c6440' : cara(cerro, x, d) ? '#8cac5c' : '#74944f'); // andenes
@@ -89,7 +89,7 @@ const PAISAJE = {};
   skyline280 = function (cy, open) {
     const p = PAISAJE[z]; if (!p) return sk0(cy, open); if (open) return; const y = GY - p.h + 6 + rd(cy * .27), rico = richArt(); if (rico && p.antes) p.antes(); const ve = p.doble ? emblemaVe() : 0;
     for (let x = -(fl(viewX() * p.k + p.off) % p.per); x < W; x += p.per) { g.drawImage(capa(p), x, y); if (ve > 0) { const a = g.globalAlpha; g.globalAlpha = a * ve; g.drawImage(cache('paisaje' + p.id + 'd', () => draw(p.per, p.h, p.doble)), x, y); g.globalAlpha = a; } if (rico && p.vivo) p.vivo(x, y, p.h); }
-    if (rico && (z === 40 || z === 41) && MU.vivo[z]) { const a = g.globalAlpha; MU.vivo[z](-10, GY + 4 + rd(cy * .2), MU.noche()); g.globalAlpha = a; } // volantines, arcoíris y cóndores
+    if (rico && (z === 40 || z === 41) && MU.vivo[z]) { const a = g.globalAlpha; MU.vivo[z](-10, GY + 4 + rd(cy * .2), MU.noche()); g.globalAlpha = a; } // volantines y cóndores
   };
   districtLine = function (cy, open) {
     const p = PAISAJE[z]; if (!p) return dl0(cy, open); if (open) return; if (!p.barrio) return dl0(cy + p.baja, open);

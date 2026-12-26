@@ -339,7 +339,7 @@
     hz: { chimenea: 'sillon', aireTecho: 'gallinero', basquet: 'coco', halconTecho: 'gaviotaTecho', dronTecho: 'papalote' },
     pr: { caseta: 'casetaHabana', tanque: 'tanqueHabana', cartel: 'cartelHabana', medianera: 'medianeraHabana', salida: 'salidaHabana', toldo: 'toldoHabana' },
     high: ['soga', 'soga', 'toldo', 'tanque', 'palomar', 'palomar', 'andamio', 'cartel'], cajas: ['caja', 'cono', 'bolsas'], deco: ['congas', 'huerta', 'antena', 'canos', 'claraboya'],
-    wall: stucco(5, c => { for (let i = 0; i < c.w / 60; i++) EB(c.rng.i(0, c.w - 14), c.rng.i(20, c.hh - 20), c.rng.i(8, 14), c.rng.i(5, 9), '#e8dcc8'); }), crown: balaustres,
+    wall: stucco(5), crown: balaustres, /* lo gastado y lo roto: extra, en 81-ciudades2.js */
     win: mkWin({ arch: 1, fan: 1, shut: ['#f4f6ff', '#3f8ad0', '#2f8a7a'], balc: .5, box: .2, lit: .12, glass: ['#3f6a8a', '#4a7a9a'], flor: '#e8455a' }),
     back: { w: 30, dw: 40, h: 24, dh: 40, lit: .2,
       top(x, top, w, c, rng) { const r = rng.i(0, 9), tx = x + 4 + rng.i(0, max(0, w - 20));

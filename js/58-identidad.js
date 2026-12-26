@@ -61,7 +61,7 @@
   } });
   moreP(36, .24);
   TH[36].far = function (w, h, a, b, c) {
-    const by = h - 6, wh = '#f1e6cf', rr = '#c96a44', r2 = '#a8553a', gn = '#8fa88c', st = mix('#c9b99a', a, .2), wn = '#7a5a48', hill = x => by - 72 * (.55 + .45 * sin(x / w * PI * 2.4 + .4) + .15 * sin(x / 9 + .4));
+    const by = h - 6, wh = '#f1e6cf', rr = '#c96a44', r2 = '#a8553a', gn = '#8fa88c', st = mix('#c9b99a', a, .2), wn = '#7a5a48', hill = FAR.cierra(w, x => by - 72 * (.55 + .45 * sin(x / w * PI * 2.4 + .4) + .15 * sin(x / 9 + .4)));
     FAR.hills(w, by, a, 72, 2.4, .4); // colinas toscanas con cipreses y villas
     for (let i = 0; i < 24; i++) { const x = rd(w * (.01 + i * .042)), y = hill(x); if (i % 6 === 3) { R(x - 5, y - 5, 12, 8, wh); PG([[x - 7, y - 5], [x + 1, y - 10], [x + 9, y - 5]], rr); R(x - 1, y - 2, 2, 3, wn); } else EB(x - 1, y - 12 - i % 3 * 3, 4, 17 + i % 3 * 3, c); }
     FAR.hills(w, by, b, 22, 4.2, 2.2);
@@ -271,7 +271,17 @@
   push(35, cu(1.5, 38, 52, (w, ch) => { const r = '#a83a2a', d = dk(r, .25), l = lt(r, .25); for (const x of [3, 29]) { R(x, ch - 40, 6, 40, r); R(x, ch - 40, 1, 40, l); for (let j = 4; j < 38; j += 6) { EB(x + 1, ch - j - 4, 4, 4, d); P(x + 2, ch - j - 3, '#bfe3ff'); } } PG([[0, ch - 40], [19, ch - 50], [38, ch - 40], [38, ch - 36], [19, ch - 45], [0, ch - 36]], r); L(0, ch - 40, 19, ch - 50, l); for (let x = 4; x < 36; x += 5) P(x, ch - 39 - rd((1 - abs(x - 19) / 19) * 8), d); EB(16, ch - 52, 6, 7, r); P(17, ch - 50, '#bfe3ff'); P(20, ch - 50, '#bfe3ff'); }),
     cu(1.3, 20, 36, (w, ch) => { const gn = '#3f8a4a', l = '#6ab86a'; R(9, ch - 16, 2, 16, gn); for (let a = 0; a < 26; a++) { const an = a * .42, rr = 9 - a * .3; P(10 + cos(an) * rr, ch - 24 + sin(an) * rr, a % 3 ? gn : l); P(10 + cos(an) * rr + 1, ch - 24 + sin(an) * rr, gn); } for (let j = 2; j < 14; j += 3) { L(9, ch - j, 5, ch - j - 3, l); L(11, ch - j, 15, ch - j - 3, l); } }));
   /* ---- Bergen: un trol y secadero de pescado ---- */
-  push(22, cu(1.4, 22, 30, (w, ch) => { const sk = '#8a9a6a', d = dk(sk, .25); EB(4, ch - 18, 14, 18, '#7a5a3c'); EB(3, ch - 28, 16, 14, sk); EB(8, ch - 21, 6, 6, d); P(7, ch - 23, INK); P(14, ch - 23, INK); P(7, ch - 24, '#fff'); P(14, ch - 24, '#fff'); for (let x = 3; x < 19; x += 2) R(x, ch - 30 + (x % 4 ? 1 : 0), 1, 4, '#5a4a3a'); R(1, ch - 14, 4, 8, sk); R(17, ch - 14, 4, 8, sk); R(5, ch - 2, 5, 2, d); R(12, ch - 2, 5, 2, d); P(2, ch - 26, sk); P(19, ch - 26, sk); }),
+  push(22, { uni: 1, ...cu(1.4, 32, 40, (w, h0) => { const ch = 38, v = '#8cab5e', vd = '#64803f', pe = '#a85a2a', ro = '#8a3f4a', X = (q, m) => m ? 28 - q : q; // troll de cuento, con contorno y pocos colores como los NPC
+    g.drawImage(S(30, 38, () => {
+      L(6, ch - 6, 1, ch - 9, vd, 2); R(0, ch - 12, 2, 4, pe); // cola
+      for (const x of [8, 16]) R(x, ch - 6, 5, 6, vd);
+      EB(6, ch - 19, 17, 15, ro); R(7, ch - 10, 15, 2, '#4a3a3a'); R(13, ch - 10, 3, 2, GOLD);
+      for (const m of [0, 1]) { for (const [q, j, n] of [[0, 27, 2], [1, 27, 3], [2, 26, 4], [3, 26, 5], [4, 25, 5]]) R(X(q, m), ch - j, 1, n, v); R(m ? 22 : 4, ch - 17, 3, 11, v); } // orejas y brazos
+      EB(5, ch - 32, 19, 17, v); R(9, ch - 17, 11, 1, vd);
+      R(6, ch - 32, 17, 4, pe); for (const [q, n] of [[5, 2], [7, 4], [10, 3], [13, 6], [16, 4], [19, 5], [22, 2]]) R(q, ch - 32 - n, 2, n + 3, pe); // pelo
+      for (const x of [8, 18]) { R(x, ch - 27, 3, 3, '#fff'); R(x + 1, ch - 26, 1, 2, INK); }
+      EB(10, ch - 27, 9, 9, '#d08a5a'); R(12, ch - 26, 2, 2, '#f0b888'); R(9, ch - 18, 11, 1, INK); P(10, ch - 19, '#fff'); P(18, ch - 19, '#fff'); // narizota y colmillos
+    }), 0, h0 - 40); }) },
     cu(1.5, 38, 36, (w, ch) => { const wd = '#8a6a4a'; for (const x of [3, 18, 33]) R(x, ch - 34, 2, 34, wd); for (const y of [34, 22]) { R(0, ch - y, 38, 2, wd); for (let x = 5; x < 34; x += 4) if (x !== 17) { R(x, ch - y + 2, 2, 7, x % 8 ? '#e8dcc0' : '#d8c8a8'); P(x, ch - y + 9, '#c8b890'); } } }, [[0, 38, 34]]));
   /* ---- Tallin: pozo con techito y estandarte ---- */
   push(47, cu(1.5, 24, 34, (w, ch) => { const st = '#a8a098', d = dk(st, .22); R(4, ch - 10, 16, 10, st); for (let x = 4; x < 20; x += 5) R(x, ch - 10, 1, 10, d); R(3, ch - 11, 18, 2, lt(st, .25)); for (const x of [5, 18]) R(x, ch - 26, 1, 16, '#6a4a3a'); PG([[2, ch - 26], [12, ch - 34], [22, ch - 26]], '#b8553a'); R(2, ch - 26, 20, 1, '#8a3a2a'); R(6, ch - 22, 12, 1, '#6a4a3a'); R(12, ch - 21, 1, 7, '#c9c4b0'); R(10, ch - 15, 5, 4, '#6a4a3a'); }, [[3, 21, 12]]),

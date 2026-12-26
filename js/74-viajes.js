@@ -30,7 +30,9 @@ function hauntedHill(w,h,a,b,c){
   }
 }
 function hauntedSky(cy){
-  const x=rd((W+260)/2)-rd(clamp((viewX()-cityX0)*.065,0,240))-10,y=GY-42+rd(cy*.2);
+  for(const x0 of lejosX())hauntedEyes(x0+rd((W+260)/2),GY-42+rd(cy*.2));
+}
+function hauntedEyes(x,y){
   // En el óculo se abren dos ojos que miran hacia el gato.
   const look=clamp(rd((CX-x)/42),-1,1);
   if(sin(t*2.7)>-.76)for(const dx of [-10,-2]){
@@ -158,7 +160,7 @@ function resultPanel(){
   const info=$('info'),card=atlasEl('div','','fact288'),title=atlasEl('strong','');
   title.append(isCity(z)?travelFlag(z,.75):'✦',words280(' ¿Sabías que…?',' Did you know?',' Você sabia?'));
   card.append(title,atlasEl('span',resultFact(z)));
-  if(culpa){const c=atlasEl('div','','atrapo');c.append(culpaTxt());if(culpa.pic)c.append(bigCanvas(culpa.pic,culpa.pic.height<=20?2:1));info.append(c)} // quién lo atrapó
+  if(culpa){const c=atlasEl('div','','atrapo');c.append(culpaTxt());if(culpa.pic)c.append(bigCanvas(culpa.pic,culpa.pic.height<=20||(culpa.pic.height<=32&&innerHeight>570)?2:1));info.append(c)} // quién lo atrapó
   info.append(card);
   prizeIds=[...new Set(quizBank().map(c=>c.id))];
   rewardUpdate=0;refreshPrize();

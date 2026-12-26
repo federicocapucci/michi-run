@@ -89,3 +89,8 @@ mkBird = function (o) {
 
   for (const id in HZ) { const d = HZ[id], f0 = d.f, y0 = d.fly; if (!f0 || d.b === 'boat') continue; d.f = () => { const r = f0(); return Array.isArray(r) ? r.map(volumen) : r; }; if (typeof y0 === 'function') d.fly = () => { const r = y0(); return Array.isArray(r) ? r.map(volumen) : r; }; }
 }
+
+/* Todo lo sólido que lastima lleva contorno: esto es lo que se había dibujado sin él (sogas con cosas colgadas, vallas y guirnaldas).
+   Agua, fuego, hielo, luces y telarañas quedan sin contorno a propósito. */
+for (const id of ['pulpo', 'ropa', 'bacalao', 'nazar', 'guirnalda', 'alfombraVentana', 'mototaxi', 'ramaEspinas', 'limbo', 'shimenawa', 'cordaVe', 'estandartes', 'guirnaldaTul', 'cintaObra', 'alfombrasColg', 'iceGate', 'banderinesParis', 'collarCuentas', 'regalizBarra', 'guirnaldaLuz', 'alabardas', 'lianaHueso'])
+  if (HZ[id]) { const f0 = HZ[id].f; HZ[id].f = () => f0().map(s => outline(s)); }

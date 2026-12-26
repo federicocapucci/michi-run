@@ -76,7 +76,7 @@ function collectionGrid(bossPage){
   const box=$('stamps'),owned=albumIds(bossPage),all=cityIds().concat(SECRETS);
   bookTabs(bossPage?1:2);
   $('bookName').textContent=(bossPage?'Jefes vencidos':'Souvenirs')+' · '+owned.length+' / '+all.length;
-  const hint=atlasEl('section',owned.length?'Tocá una figura para leer su historia.':bossPage?'Vencé al jefe que cuida el portal cada 3 ciudades para abrir su ficha.':'Saltá para atrapar un recuerdo y abrir su ficha.','albumHint');
+  const hint=atlasEl('section',owned.length?'Elegí una figura para leer su historia.':bossPage?'Vencé al jefe que cuida el portal cada 3 ciudades para abrir su ficha.':'Saltá para atrapar un recuerdo y abrir su ficha.','albumHint');
   box.append(hint);
   for(const i of [...owned,...all.filter(id=>!owned.includes(id))]){
     if(!owned.includes(i)){

@@ -41,7 +41,7 @@ hz('mozo', { f: () => P_({ top: '#fff', bot: '#2b2440', apron: '#2b2440', prop: 
 hz('caballete', { f: () => [S(12, 17, () => { L(1, 16, 5, 1, '#8a5a3c'); L(11, 16, 7, 1, '#8a5a3c'); R(1, 3, 10, 9, '#fff4d8'); R(2, 4, 8, 4, '#7cc8ff'); R(2, 8, 8, 3, '#7ad06a'); R(5, 5, 2, 5, '#5a4a52'); P(8, 5, '#ffe94d'); })], b: 'st', k: 'smash', s: 0 });
 /* ---- 2 El Cairo ---- */
 hz('anfora', { f: () => [prop('amphora')], b: 'st', k: 'smash', s: 1, p: 1 });
-hz('escarabajo', { f: () => mkBall({ r: 5, c: '#8a5a3c', k: 'rock' }).map((b, i) => S(18, 11, () => { g.drawImage(b, 0, -1); EB(10, 5, 7, 5, '#2a5a6a'); R(11, 5, 5, 1, '#6fd0e0'); P(9, 7, INK); R(11, 10, 1, 1, INK); R(14, 10, 1, 1, INK); })), b: 'wk', v: 18, k: 'launch', s: 1, fps: 8 });
+hz('escarabajo', { f: () => mkBall({ r: 5, c: '#8a5a3c', k: 'rock' }).map((b, i) => S(19, 11, () => { /* empuja la bola: va adelante, a la izquierda, que es hacia donde camina */ const q = i % 2; g.drawImage(b, 0, -1); EB(11, 4, 8, 6, '#2a5a6a'); R(13, 4, 4, 1, '#6fd0e0'); P(12, 5, '#6fd0e0'); R(14, 6, 5, 1, '#1d4250'); R(10, 6, 2, 3, '#1d4250'); P(10, 6, '#ffe9a8'); P(10, 4, INK); P(9, 3 + q, INK); for (const x of [12, 15, 17]) P(x - (q && x !== 15 ? 1 : 0), 10, INK); })), b: 'wk', v: 18, k: 'launch', s: 1, fps: 8, noflip: 1 });
 hz('cobra', { f: () => [0, 1, 2].map(k => S(13, [24, 5], (w, h) => { EB(0, h - 9, 13, 9, '#c89a4a'); for (let i = 1; i < 12; i += 2) R(i, h - 7, 1, 6, '#a87a32'); R(0, h - 9, 13, 2, '#e0b862'); if (k) { const t = k === 2 ? 15 : 6; R(5, h - 9 - t, 3, t, '#5a9a4a'); if (k === 2) { EB(2, h - 9 - t - 4, 9, 7, '#5a9a4a'); EB(4, h - 9 - t - 2, 5, 4, '#e9d86a'); P(4, h - 9 - t - 2, INK); P(8, h - 9 - t - 2, INK); R(6, h - 9 - t + 2, 1, 3, '#e03a3a'); } } })), b: 'pp', per: 2.2, duty: .45, hbA: [9, 22], hbI: [11, 8], k: 0, s: 0 });
 hz('camello', { f: () => [S(34, [24, 3], (w, h) => { EB(2, 10, 24, 12, '#d9a45a'); EB(10, 3, 10, 11, '#d9a45a'); R(4, 19, 7, 4, '#c08a42'); R(17, 19, 8, 4, '#c08a42'); PG([[22, 12], [26, 2], [30, 2], [27, 14]], '#d9a45a'); EB(26, 0, 8, 6, '#d9a45a'); P(31, 2, INK); R(26, -1, 2, 2, '#c08a42'); R(9, 8, 12, 5, '#c8405e'); R(9, 12, 12, 1, GOLD); for (let i = 10; i < 21; i += 2) P(i, 14, GOLD); R(0, 12, 3, 2, '#c08a42'); })], b: 'st', k: 0, s: 0, solid: 1, top: 21, tx: [-8, 4], hb: [26, 12] });
 hz('alfombra', { f: () => [0, 1].map(k => S(34, 7, (w, h) => { for (let i = 0; i < w; i++) { const y = rd(sin(i / 5 + k * 2) * 1.2) + 2; R(i, y, 1, 3, i < 2 || i > w - 3 ? GOLD : (i % 6 < 3 ? '#b8323f' : '#33407a')); P(i, y + 1, i % 3 ? '#e8b84a' : '#b8323f'); } R(0, 2, 1, 5, GOLD); R(w - 1, 2, 1, 5, GOLD); })), b: 'vh', v: -30, fly: 44, top: 5, tx: [-16, 16], cls: 'carpet' });
@@ -152,7 +152,18 @@ hz('abanico', { f: () => [0, 1].map(k => S(12, 9, () => { for (let i = 0; i < 6;
 hz('bailaora', { f: () => P_({ dress: '#e03a3a', dress2: '#2b2440', top: '#e03a3a', hair: '#2b2440', hat: ['flower', '#e03a3a'], prop: 'fan', propC: '#ffd23a', skin: SKINS[1] }, [1, 2]), b: 'st', k: 0, s: 0, fps: 5 });
 hz('oso', { f: () => [S(22, 26, (w, h) => { R(0, h - 3, w, 3, '#8a8aa0'); R(14, 2, 3, h - 5, '#6a4a3a'); EB(10, 0, 12, 10, '#3f9a52'); P(13, 3, '#e03a3a'); P(18, 5, '#e03a3a'); P(16, 1, '#e03a3a'); EB(2, 8, 10, 14, '#5a4a42'); EB(4, 3, 8, 8, '#5a4a42'); P(4, 3, '#5a4a42'); P(11, 3, '#5a4a42'); P(9, 6, INK); R(10, 8, 3, 2, '#3a2a25'); R(10, 11, 4, 2, '#5a4a42'); R(3, h - 6, 3, 3, '#4a3a35'); R(8, h - 6, 3, 3, '#4a3a35'); })], b: 'st', k: 0, s: 0, solid: 1, top: 26, tx: [-1, 10], hb: [16, 18] });
 /* ---- 18 Barcelona ---- */
-hz('lagarto', { f: () => [0, 1, 2].map(k => S(26, [22, 7], (w, h) => { EB(0, h - 7, 20, 7, (i, j) => ['#3f8ad0', '#ffd23a', '#3fae6a', '#ff8a3a', '#fff'][(i * 3 + j * 5) % 5]); EB(15, h - 10, 10, 8, (i, j) => ['#3f8ad0', '#ffd23a', '#3fae6a'][(i + j * 2) % 3]); P(21, h - 8, INK); R(3, h - 1, 3, 1, '#3f8ad0'); R(12, h - 1, 3, 1, '#3f8ad0'); if (k) { const t = k === 2 ? 14 : 4; for (let j = 0; j < t; j++) P(24 + (j > t / 2 ? 0 : 0), h - 9 - j, '#8fd6ff'); if (k === 2) { EB(21, h - 27, 6, 5, '#bfeaff'); } } }, { ol: null })), b: 'pp', per: 2.2, duty: .4, hbA: [22, 18], hbI: [20, 6], k: 0, s: 0 });
+hz('lagarto', { f: () => [0, 1, 2].map(k => { // el dragón de mosaico: cola enrulada, cuatro patas y un chorro de agua por la boca
+  const s = S(26, [22, 7], (w, h) => {
+    const M = ['#3f8ad0', '#ffd23a', '#3fae6a', '#ff8a3a', '#fff4d8'], V = '#3fae9a', D = '#2a7f78';
+    R(0, h - 8, 2, 4, V); R(1, h - 9, 3, 2, V); R(1, h - 4, 5, 3, V); P(3, h - 7, V); // cola
+    R(5, h - 3, 3, 3, D); R(8, h - 1, 1, 1, D); R(13, h - 3, 3, 3, D); R(16, h - 1, 1, 1, D);
+    EB(3, h - 9, 15, 8, V); EB(4, h - 9, 13, 6, (i, j) => M[(fl(i / 2) * 3 + fl(j / 2) * 2) % 5]); R(6, h - 3, 9, 1, '#d8f0c8');
+    R(15, h - 11, 5, 6, V); EB(16, h - 14, 9, 8, V); R(21, h - 11, 5, 4, V); R(22, h - 8, 4, 1, '#8a2a3a'); // cabeza
+    R(17, h - 14, 2, 1, '#ffd23a'); R(15, h - 12, 1, 2, '#ff8a3a'); P(18, h - 9, '#ffd23a'); P(20, h - 8, '#fff4d8'); R(20, h - 12, 2, 2, '#fff'); P(21, h - 11, INK);
+  });
+  if (k) { const o = g; g = s.getContext('2d'); g.translate(1, 8); const n = k === 2 ? 13 : 3; R(24, 9 - n, 2, n, '#8fd6ff'); R(24, 9 - n, 1, n, '#e0f6ff'); if (k === 2) { EB(21, -7, 7, 5, '#bfeaff'); P(20, -2, '#8fd6ff'); P(26, -1, '#8fd6ff'); } g.setTransform(1, 0, 0, 1, 0, 0); g = o; } // el agua, sin contorno
+  return s;
+}), b: 'pp', per: 2.2, duty: .4, hbA: [22, 18], hbI: [20, 6], k: 0, s: 0 });
 hz('estatua', { f: () => P_({ top: '#c9a84a', bot: '#c9a84a', skin: '#e0c060', hair: '#a8883a', hat: ['top', '#c9a84a', '#a8883a'] }, [0, 1]), b: 'st', k: 0, s: 0, hb: [8, 20], fps: 1 });
 /* ---- 19 Toronto ---- */
 hz('mapacheTacho', { f: () => [0, 1, 2].map(k => S(13, 24, (w, h) => { R(1, h - 12, 11, 12, '#3f8a5a'); R(0, h - 13, 13, 2, '#2f6a45'); R(3, h - 9, 1, 7, '#2f6a45'); R(9, h - 9, 1, 7, '#2f6a45'); if (k) { const t = k === 2 ? 9 : 3; EB(2, h - 14 - t, 9, 8, '#8a8aa0'); P(2, h - 15 - t, '#8a8aa0'); P(10, h - 15 - t, '#8a8aa0'); R(3, h - 12 - t, 7, 2, '#2b2440'); P(4, h - 12 - t, '#fff'); P(8, h - 12 - t, '#fff'); P(6, h - 9 - t, INK); if (k === 2) { R(0, h - 9 - t, 2, 3, '#8a8aa0'); R(11, h - 9 - t, 2, 3, '#8a8aa0'); } R(0, h - 13, 13, 2, '#2f6a45'); } })), b: 'pp', per: 2.3, duty: .42, hbA: [11, 22], hbI: [11, 12], k: 0, s: 0 });
@@ -174,7 +185,21 @@ hz('garra', { f: () => [S(15, 14, () => { R(6, 0, 3, 5, '#c9c4d6'); EB(3, 3, 9, 
 hz('robotin', { f: () => [0, 1].map(k => S(13, 5, () => { EB(0, 0, 13, 6, '#e9e6ef'); R(0, 3, 13, 2, '#8a8aa0'); P(k ? 4 : 8, 1, '#7dff8a'); R(5, 0, 3, 1, '#3a3348'); })), b: 'wk', v: 40, k: 'launch', s: 1, noflip: 1 });
 hz('expendedora', { f: () => [S(15, 26, (w, h) => { R(0, 0, w, h, '#e03a3a'); R(0, 0, w, 2, '#ff7a7a'); R(2, 3, 11, 12, '#2b2440'); for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) R(3 + i * 3, 4 + j * 4, 2, 3, ['#59d0ff', '#ffe94d', '#7dff8a', '#ff8fab'][(i + j) % 4]); R(2, 17, 7, 3, '#fff'); R(11, 17, 2, 4, '#3a3348'); R(2, 22, 11, 2, '#8a2020'); })], b: 'st', k: 0, s: 0, solid: 1, top: 26, tx: [-7, 8], hb: [11, 20] });
 /* ---- 22 Bergen ---- */
-hz('troll', { f: () => [0, 1, 2].map(k => S(15, [26, 5], (w, h) => { if (k) { const t = k === 2 ? 12 : 4; EB(2, h - 14 - t, 11, 10, '#7a9a5a'); for (let i = 2; i < 13; i += 2) R(i, h - 17 - t + (i % 4 ? 1 : 0), 1, 4, '#c9a84a'); R(4, h - 10 - t, 2, 2, '#fff'); R(9, h - 10 - t, 2, 2, '#fff'); P(5, h - 9 - t, INK); P(9, h - 9 - t, INK); EB(6, h - 9 - t, 3, 4, '#5a7a42'); R(1, h - 14 - t, 2, 4, '#7a9a5a'); R(12, h - 14 - t, 2, 4, '#7a9a5a'); } g.drawImage(prop('barrel', '#6a8aa8'), 1, h - 15); })), b: 'pp', per: 2.4, duty: .4, hbA: [11, 24], hbI: [9, 13], k: 0, s: 0 });
+// troll de cuento noruego: nariz enorme, orejas largas y pelo revuelto. Se asoma agarrado del borde de su barril
+hz('troll', { f: () => [0, 1, 2].map(k => S([15, 3], [26, 5], () => {
+  const v = '#8cab5e', vd = '#64803f', pelo = '#a85a2a', y = k === 2 ? 1 : 7;
+  if (k) {
+    if (k === 2) { R(2, 11, 11, 4, '#8a3f4a'); R(6, 11, 3, 3, vd); } // hombros
+    for (const e of [0, 1]) { const X = q => e ? 14 - q : q; for (const [q, j, n] of [[-3, 3, 2], [-2, 3, 3], [-1, 4, 3], [0, 4, 4], [1, 4, 4]]) R(X(q), y + j, 1, n, v); P(X(-1), y + 5, '#d08a7a'); P(X(0), y + 5, '#d08a7a'); } // orejas
+    EB(2, y, 11, 12, v); R(4, y + 10, 7, 1, vd);
+    R(3, y - 1, 9, 3, pelo); for (const [q, n] of [[2, 1], [4, 3], [6, 2], [8, 4], [10, 2], [12, 1]]) R(q, y - n, 1, n + 2, pelo); // pelo
+    for (const q of [3, 10]) R(q, y + 4, 2, 2, '#fff'); P(4, y + 5, INK); P(10, y + 5, INK); R(3, y + 3, 2, 1, vd); R(10, y + 3, 2, 1, vd);
+    EB(5, y + 4, 5, 6, '#d08a5a'); P(6, y + 5, '#f0b888'); // narizota
+    R(4, y + 10, 7, 1, INK); P(4, y + 10, '#fff'); P(10, y + 10, '#fff');
+  }
+  g.drawImage(prop('barrel'), 1, 11);
+  if (k) for (const q of [1, 11]) { R(q, 12, 3, 3, v); P(q + 1, 14, vd); } // manos
+})), b: 'pp', per: 2.4, duty: .4, hbA: [11, 24], hbI: [9, 13], k: 0, s: 0 });
 hz('bacalao', { f: () => [S(42, 15, (w, h) => { R(0, 0, w, 2, '#8a5a3c'); for (let i = 0; i < 6; i++) { const x = 2 + i * 7; R(x + 2, 2, 1, 2, '#d9d4c8'); EB(x, 3, 5, 10 - (i % 2) * 2, '#d0c8a8'); PG([[x, 12 - (i % 2) * 2], [x + 2.5, 10 - (i % 2) * 2], [x + 5, 12 - (i % 2) * 2], [x + 2.5, 15 - (i % 2) * 2]], '#b8b090'); P(x + 2, 5, '#8a8468'); } }, { ol: null })], b: 'hg', y: [6, 6], hb: [38, 12], k: 0, s: 0 });
 hz('paraguas', { f: () => [0, 1].map(k => S([15, 3], [14, 3], () => { g.translate(7, 7); g.rotate(k ? .5 : .2); g.translate(-7, -7); PG([[0, 6], [7.5, 0], [15, 6]], '#e8455a'); PG([[5, 6], [7.5, 0], [10, 6]], '#ffd23a'); R(7, 6, 1, 7, '#3a3348'); P(6, 13, '#3a3348'); })), b: 'fl', v: 36, y: [6, 26], amp: 7, k: 'launch', s: 1, fps: 4 });
 hz('barrilPez', { f: () => mkBall({ r: 6, c: '#6a8aa8', k: 'barrel' }), b: 'rl', v: 30, k: 'smash', s: 1 });

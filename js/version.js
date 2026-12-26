@@ -1,1 +1,1 @@
-const MICHI_VERSION = '3.8.38';
+const MICHI_VERSION = '3.8.54';
