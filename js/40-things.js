@@ -500,3 +500,4 @@ function cutGem(blue) {
 }
 ITEMS.ruby = () => cutGem(false);
 ITEMS.diamond = () => cutGem(true);
+const patas4 = (k, y, h, w, l) => { for (const [x, f, c, pie] of l) { const q = (k + f) % 4, dx = [1, 0, -1, 0][q], up = q === 3 ? 2 : 0; R(x + dx, y, w, h - up, c); if (pie) R(x + dx, y + h - up - 1, w, 1, pie); } }; // las cuatro patas de un animal grande dibujado a mano: x, fase (0 o 2), color, uña

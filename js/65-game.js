@@ -258,7 +258,7 @@ function addObj(o) {
 /* vecina asomada al balcón: sostiene la cuerda de la canasta */
 const vecinaSpr = n => cache('vecina' + n, () => S(11, 12, () => { const p = ['#2b2440', '#8a8a96', '#5a3a2a'][n - 1], r = ['#e8455a', '#ffd23a', '#fff4d8'][n - 1]; EB(1, 0, 7, 7, p); EB(2, 1, 6, 6, SKINS[3]); R(2, 1, 6, 2, p); P(6, 4, INK); R(1, 7, 7, 5, r); L(6, 8, 10, 10, SKINS[3], 2); }));
 function addHz(id, x, h, extra) {
-  const d = HZ[id]; if (!d) return null;
+  const d = (extra && extra.vr) || HZ[id]; if (!d) return null; // vr: la misma ficha en otra talla (97-ataques)
   const o = { t: 'hz', d, x, h: h ?? 0, ph: rand() * 6.28, x0: x, tm: 0, st: 0, ...extra };
   if(d.b==='sw'){o.h=(o.b0||0)+78;o.ox=.32*max(0,x-dist-speedNow()*1.45-30)}
   if (d.b === 'fl' || d.b === 'hg') { const yy = d.y || [14, 40]; o.h = o.base = extra && extra.base != null ? extra.base : yy[0] + rand() * (yy[1] - yy[0]); }
@@ -583,7 +583,7 @@ function defeat(o, how) {
   }
   if(richArt()&&k==='smash')for(const sign of [-1,1])fx.push({spr:sign<0?spr:flipX(spr),x:sx,h:sh+5,vx:sign*36,vy:88,g:510,d:.15,spin:sign*9,rot:0});
   o.gone = true; save.hits++; hitsRun++;
-  if (k === 'flee') { const fl2 = d.fly ? d.fly() : frames(d); fx.push({ frames: fl2, x: sx, h: sh + 4, vx: d.slideAway ? 190 : 110 + rand() * 40, vy: d.slideAway ? 0 : 120, d: 1.6, g: d.slideAway ? 0 : -60, flip: 0 }); burst(sx, sh + 6, sprColors(spr), 6); floatTxt('+'+chainPoints(15), sx, sh + 18); sfx('flee'); }
+  if (k === 'flee') { const fd = frames(d), fl2 = d.fly ? d.fly() : fd.length === 6 ? fd.slice(4) : fd; fx.push({ frames: fl2, x: sx, h: sh + 4, vx: d.slideAway ? 190 : 110 + rand() * 40, vy: d.slideAway ? 0 : 120, d: 1.6, g: d.slideAway ? 0 : -60, flip: 0 }); burst(sx, sh + 6, sprColors(spr), 6); floatTxt('+'+chainPoints(15), sx, sh + 18); sfx('flee'); }
   else if (k === 'launch') { if (boss) bossAmmo(spr, sx, sh + 6); else fling(spr, sx, sh + 6, 240, 190); floatTxt((d.gol?'¡GOL! ':'')+'+'+chainPoints(d.gol?25:15), sx, sh + 18, d.gol ? '#7dff8a' : GOLD); sfx(d.gol ? 'gol' : 'launch'); burst(sx, sh + 6, GOLD, 5); }
   else { if (boss && how !== 'fire') bossAmmo(spr, sx, sh + 6); burst(sx, sh + 6, sprColors(spr), 14); floatTxt('+'+chainPoints(10), sx, sh + 18); sfx('smash'); if (d.coins) { money += d.coins; score += d.coins * 5; for (let i = 0; i < d.coins; i++) fx.push({ coin: 1, x: sx, h: sh + 8, vx: rand() * 80 - 20, vy: 120 + rand() * 80, d: .7, g: 500 }); floatTxt('+' + d.coins + ' ◉', sx, sh + 28, GOLD); } }
   if (o.pl) o.pl.dead = true; if (o.pl2) o.pl2.dead = true;
@@ -701,7 +701,7 @@ function tick(dt) {
     // en picada rompe lo que toca
     if (c.boom && !c.gr && d.k && hx0 < 9 && hx1 > -9 && hy1 > c.y - 5 && hy0 < c.y + ch + 2) { if (defeat(o, 'boom')) continue; }
     // patada
-    if (c.kick > .04 && d.k && hx0 < 21 + mod('kick') && hx1 > 0 && hy1 > c.y - 4 && hy0 < c.y + 15) { if (defeat(o, 'kick')) continue; }
+    if (c.kick > .04 && d.k && hx0 < 21 + mod('kick') && hx1 > 0 && hy1 > c.y - 4 && hy0 < c.y + 18) { if (defeat(o, 'kick')) continue; }
     // pisotón
     if (d.s && c.vy < -30 && prevY >= hy1 - 3 && c.y <= hy1 + 2 && hx0 < 5 && hx1 > -5 && !c.gr) {
       c.vy = d.superBounce ? 400 : 250; c.jumps = min(c.jumps, 1); c.manualJump = false; c.held = true; c.fast = c.boom = false; sfx('stomp'); puff(dist, c.y, 4, '#fff');
@@ -709,7 +709,7 @@ function tick(dt) {
     }
     if (hx0 < 3 && hx1 > -3 && hy0 < c.y + ch - 1 && hy1 > c.y + 1) {
       if (c.on && c.on.o === o) continue;
-      if (d.bounce) { c.vy = d.bv || 300; c.gr = false; c.on = null; c.jumps = 1; c.manualJump = false; c.held = true; sfx('boing'); floatTxt(d.bt || '¡BOING!', dist, c.y + 26, '#fff'); if (d.bt) { o.gone = true; fx.push({ frames: frames(d), x: o.x, h: o.h + 4, vx: 120, vy: 150, d: 1.4, g: 420 }); } continue; }
+      if (d.bounce) { c.vy = d.bv || 300; c.gr = false; c.on = null; c.jumps = 1; c.manualJump = false; c.held = true; sfx('boing'); floatTxt(d.bt || '¡BOING!', dist, c.y + 26, '#fff'); if (d.bt) { const fd = frames(d); o.gone = true; fx.push({ frames: fd.length === 6 ? fd.slice(4) : fd, x: o.x, h: o.h + 4, vx: 120, vy: 150, d: 1.4, g: 420 }); } continue; }
       if (power > 0) { if (!defeat(o, 'kick')) { } continue; }
       if (damage(false, o)) { if (state !== 'run') return; if (d.k && !d.solid) { o.gone = true; burst(o.x, o.h + 6, sprColors(curSpr(o)), 8); } }
     }
@@ -775,12 +775,19 @@ function collect(o) {
   if (k !== 'souv') noteT = min(noteT, 1.15);
   burst(x, h, ['#64ffff', '#fff', GOLD], 12);
 }
+// Zona de golpe sacada del dibujo: solo el cuerpo. Las colas, los picos, los cuernos y las puntas finas no lastiman. Quien trae hb la tiene medida a mano.
+const cajaDe = d => cache('caja' + d.id, () => {
+  const s = frames(d)[0], w = s.width, h = s.height, p = s.getContext('2d').getImageData(0, 0, w, h).data, co = new Array(w).fill(0), fi = new Array(h).fill(0);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (p[(j * w + i) * 4 + 3] > 120) { co[i]++; fi[j]++; }
+  const mc = Math.max(...co) * .3, mf = Math.max(...fi) * .34; let a = 0, b = w - 1, y = 0; while (a < b && co[a] < mc) a++; while (b > a && co[b] < mc) b--; while (y < h - 1 && fi[y] < mf) y++;
+  return [clamp(b - a - 2, 4, max(4, sprW(s) - 6)), clamp(s.ay - y - 2, 4, max(4, sprH(s) - 5))];
+});
 function hurtBox(o) { if(spectral(o))return null; // [ancho, alto, base]
   const d = o.d, f = curSpr(o);
   if (o.hid || d.b === 'boat' || d.cls === 'carpet') return null;
   if (d.b === 'pp') { const a = o.act ? d.hbA : d.hbI; return a && a[0] ? [a[0], a[1], o.h] : null; }
-  const hb = d.hb || [max(4, sprW(f) - 6), max(4, sprH(f) - 5)];
-  if (d.b === 'pd' || d.b === 'rp') return [hb[0], hb[1], o.h + (o.oy || 0)];
+  const hb = d.hb || (o.t !== 'fall' && ['wk', 'hp', 'fl', 'sw', 'st', 'vh'].includes(d.b) && !f.wh ? cajaDe(d) : [max(4, sprW(f) - 6), max(4, sprH(f) - 5)]);
+  if (o.fallIn || ['pd', 'rp', 'hp', 'wk', 'rl'].includes(d.b)) return [hb[0], hb[1], o.h + (d.by || 0) + (o.oy || 0)]; // lo que salta se lleva su zona para arriba
   if (d.solid) return [hb[0], min(hb[1], o.top - 5), o.h];
   return [hb[0], hb[1], o.h + (d.by || 0)];
 }
@@ -791,10 +798,10 @@ function updHz(o, dt, sp) {
   if (o.hid) { if (dx < sp * 1.5 + 10) { o.hid = 0; o.em = .4; sfx('door'); if (!zenWalk()) floats.push({ s: '!', x: o.x, h: 34, c: '#ff5a5a', d: .6 }); } return; }
   if (o.em > 0) o.em -= dt;
   switch (d.b) {
-    case 'wk': if (active && !o.still) { o.x -= d.v * dt; o.fr = (o.tm * fps) % 2; } break;
-    case 'rl': if (active) { o.x -= d.v * dt * (hills.length ? clamp(1 + (elev(o.x + 6) - elev(o.x - 6)) / 12 * 1.5, .7, 1.5) : 1); o.fr = (o.tm * (d.fps || 9)) % 4; if (d.bh) o.oy = abs(sin(o.tm * 4.2 + o.ph)) * d.bh; } break;
-    case 'hp': if (active) { const u = (o.tm / d.per + o.ph) % 1; o.oy = u < .7 ? sin(u / .7 * PI) * d.bh : 0; if (u < .7) o.x -= d.v * dt / .7; o.fr = u < .7 ? 1 : 0; } break;
-    case 'fl': o.x -= d.v * dt; o.h = o.base + sin(clock * 2.3 + o.ph) * (d.amp || 4); o.fr = (o.tm * fps) % frames(d).length; if (d.ghost) o.al = .55 + .4 * sin(clock * 3 + o.ph); break;
+    case 'wk': if (active && !o.still) { const n = frames(d).length, v = d.v * (o.vk || 1); o.x -= v * dt; o.fr = n === 6 ? (o.tm * clamp(v * .4, 5, 13)) % 4 : (o.tm * fps * (o.vk || 1)) % 2; } break;
+    case 'rl': if (active) { o.x -= d.v * (o.vk || 1) * dt * (hills.length ? clamp(1 + (elev(o.x + 6) - elev(o.x - 6)) / 12 * 1.5, .7, 1.5) : 1); o.fr = (o.tm * (d.fps || 9)) % 4; if (d.bh) o.oy = abs(sin(o.tm * 4.2 + o.ph)) * d.bh; } break;
+    case 'hp': if (active) { const u = (o.tm / d.per + o.ph) % 1; o.oy = u < .7 ? sin(u / .7 * PI) * d.bh : 0; if (u < .7) o.x -= d.v * (o.vk || 1) * dt / .7; o.fr = frames(d).length === 6 ? (u < .58 ? 4 : u < .78 ? 5 : u > .92 ? 5 : 0) : u < .7 ? 1 : 0; } break;
+    case 'fl': o.x -= d.v * (o.vk || 1) * dt; o.h = o.base + sin(clock * 2.3 + o.ph) * (d.amp || 4); o.fr = (o.tm * fps) % frames(d).length; if (d.ghost) o.al = .55 + .4 * sin(clock * 3 + o.ph); break;
     case 'sw': {
       o.fr=(o.tm*8)%frames(d).length;
       const base=o.b0||0;
@@ -816,7 +823,7 @@ function updHz(o, dt, sp) {
     case 'pp': { const per = calm ? d.per * 2 : d.per, u = ((clock + o.ph) % per) / per; o.act = u < d.duty; o.fr = o.act ? 2 : u > 1 - .34 / d.per ? 1 : 0; if (o.act && !o.was && dx < W - CX && dx > -20) sfx('pop'); o.was = o.act; break; }
     case 'rp': { const hi = max(d.lowTo + 6, (o.ah || 70) - sprH(frames(d)[0]) - 2), lo = calm ? max(d.lowTo, min(d.yoyo ? hi - 16 : hi, 34)) : d.lowTo; /* en el paseo queda colgando por encima del gato */ if (!o.st) { o.oy = hi; if (dx < sp * 1.7) o.st = 1; } else if (o.st === 1) { o.oy = max(lo, (o.oy ?? hi) - 150 * dt); if (dx < -26) o.st = 2; if (d.yoyo && o.oy <= lo) o.oy = min(hi, lo + abs(sin(o.tm * 3)) * 16); } else o.oy = min(hi, o.oy + 90 * dt); o.fr = (o.tm * fps) % frames(d).length; break; }
     case 'pd': { const a = sin(clock * 2.6 + o.ph) * (d.amp || .75), ah = d.ah || 50; o.ox = sin(a) * d.len; o.oy = ah - cos(a) * d.len - sprH(frames(d)[0]) + 4; o.ang = a; break; }
-    case 'vh': { o.x -= d.v * dt; if (d.fly) o.h = d.fly + sin(clock * 2 + o.ph) * 3; if (d.anim || d.fps) o.fr = (o.tm * (d.fps || 5)) % frames(d).length; break; }
+    case 'vh': { o.x -= d.v * (o.vk || 1) * dt; if (d.fly) o.h = d.fly + sin(clock * 2 + o.ph) * 3; if (d.anim || d.fps) { const n = frames(d).length; o.fr = n === 6 ? (o.tm * 6 * (o.vk || 1)) % 4 : (o.tm * (d.fps || 5)) % n; } break; }
     case 'boat': o.h = -3 + sin(clock * 2 + o.ph) * 1.2; break;
     case 'ice': {
       if (calm) break; // no se cae
@@ -826,7 +833,7 @@ function updHz(o, dt, sp) {
     }
     case 'sh': { if (calm) { o.fr = 0; break; } o.fr = (o.tm % d.per) > d.per - .35 ? 1 : 0; if (dx > 50 && dx < 230 && o.tm > (o.next || 1)) { o.next = o.tm + d.per; const p = addHz(d.proj, o.x - 8, o.h + 20); p.vx = -(dx - 10) / .9 + sp; p.vy = 190; } break; }
     case 'proj': o.x += o.vx * dt; o.vy -= 520 * dt; o.h += o.vy * dt; o.fr = (o.tm * 10) % 4; if (o.h < 0) { o.gone = true; burst(o.x, 1, '#fff', 5); } break;
-    default: if (d.fps) o.fr = (o.tm * d.fps) % frames(d).length;
+    default: if (d.fps) { const n = frames(d).length; o.fr = n === 6 ? fl(o.tm * d.fps) % 2 * 5 : (o.tm * d.fps) % n; } /* un animal quieto respira: baja y sube */
   }
   if (o.pl) { o.pl.x0 = o.x + o.tx[0]; o.pl.x1 = o.x + o.tx[1]; o.pl.h = o.h + o.top; if (o.pl2) { o.pl2.x0 = o.x - sprW(curSpr(o)) / 2 + 1; o.pl2.x1 = o.x + sprW(curSpr(o)) / 2 - 1; } }
   if (o.onPl && (o.x < o.onPl.x0 + 3 || o.x > o.onPl.x1 - 3)) { if (d.b === 'wk') o.x = clamp(o.x, o.onPl.x0 + 3, o.onPl.x1 - 3); }

@@ -3,40 +3,70 @@
    Un punto medio entre lo que había (siluetas planas) y el michi: mismas medidas, mismo contorno, pero con volumen, ojos con brillo, patas con articulación y plumas.
    1) moldes nuevos para cuadrúpedos, aves y personas (40-things.js); 2) un sombreado suave para todos los demás; 3) algunos muy vistos, a mano. */
 
-/* ---- cuadrúpedos: los puntos bx, by, hx, hy son los mismos de antes, porque muchos bichos dibujan cosas encima ---- */
+/* ---- cuadrúpedos: los puntos bx, by, hx, hy son los mismos de antes, porque muchos bichos dibujan cosas encima ----
+   Devuelve 6 cuadros: 0 a 3 el paso (las patas van en diagonal, como en un trote de verdad), 4 el salto estirado y 5 agachado.
+   TALLA -1 o 1 dibuja al mismo animal más chico o más grande (97-ataques): cambian las medidas, no la escala. */
+let TALLA = 0;
 mkQuad = function (o) {
-  const L0 = o.L || 14, Hh = o.H || 7, leg = o.leg ?? 5, neck = o.neck || 0, hd = o.head || 5, horn = o.horn || 0, c = o.c, cl = lt(c, .22), cd = dk(c, .16), cdd = dk(c, .32);
-  const w = L0 + hd + 9 + (o.snout || 0), h = Hh + leg + neck + fl(hd / 2) + 4 + horn + (o.hump || 0);
+  const q0 = TALLA, ch = q0 < 0, gr = q0 > 0, gd = (o.L || 14) > 12 && (o.leg ?? 5) > 4 ? 2 : 1, L0 = (o.L || 14) + (ch ? -2 * gd : gr ? 3 : 0), Hh = max(3, (o.H || 7) + (ch ? -gd : q0)), leg = max(1, (o.leg ?? 5) + (ch ? -gd : q0)), // gd: a los grandes la cría les sale bastante más chica
+    neck = o.neck ? max(1, o.neck + (ch && o.neck > 2 ? -1 : gr && o.neck > 2 ? 1 : 0)) : 0, hd = (o.head || 5) + (gr && o.head > 4 ? 1 : ch && gd > 1 ? -1 : 0), horn = o.horn || 0;
+  const c = ch ? lt(o.c, .12) : gr ? dk(o.c, .1) : o.c, cl = lt(c, .22), cd = dk(c, .16), cdd = dk(c, .32);
+  const w = L0 + hd + 9 + (o.snout || 0), h = Hh + leg + neck + fl(hd / 2) + 4 + horn + (o.hump || 0), A = leg > 5 ? 3 : leg > 2 ? 2 : 1, alto = leg > 3;
   const fr = k => S(w, h, () => {
-    const bx = 5, by = h - leg - Hh, lc = o.legC || cd, lej = dk(lc, .26), pez = dk(o.legC || c, .5), pata = (x, col, pie) => { R(x, h - leg - 1, 2, leg + 1, col); if (leg > 3) { P(x + 1, h - leg + 1, dk(col, .16)); R(x, h - 1, 2, 1, pie); } };
-    pata(bx + 3 + (k ? 1 : -1), lej, dk(pez, .2)); pata(bx + L0 - 6 + (k ? -1 : 1), lej, dk(pez, .2));
-    if (o.tail === 'long') { TL([[bx + 1, by + 2], [bx - 2, by + 5 + (k ? 1 : 0)]], cd, 2); R(bx - 3, by + 5 + (k ? 1 : 0), 2, 2, cdd); }
-    else if (o.tail === 'bush') { const tc = o.tailC || o.c2 || c, y = by - 3 + (k ? 1 : 0); EB(bx - 5, y, 7, 7, tc); EB(bx - 4, y, 4, 3, lt(tc, .3)); }
+    const paso = k < 4, sube = alto && (k === 1 || k === 3) ? 1 : k === 5 && leg > 2 ? -1 : 0; // el lomo sube al juntar las patas y baja al agacharse
+    const bx = 5, by = h - leg - Hh - sube, lc = o.legC || cd, lej = dk(lc, .26), pez = dk(o.legC || c, .5);
+    // pata: cadera x, de atrás o de adelante, fase del paso. El muslo es del color del cuerpo; la de atrás dobla el corvejón hacia atrás y la de adelante, la rodilla hacia adelante
+    const pata = (x, atras, fase, col, pie, muslo) => {
+      let dx, up; if (paso) { const n = (k + fase) % 4; dx = [A, 0, -A, 0][n]; up = n === 3 ? (leg > 4 ? 2 : 1) : 0; } else if (k === 4) { dx = atras ? -A - 1 : A + 1; up = max(1, fl(leg * .35)); } else { dx = atras ? -1 : 1; up = 0; }
+      const y0 = h - leg - 1 - sube, n = h - up - y0; if (n < 1) return;
+      const dob = leg > 4 ? (atras ? -1 : up ? 1 : 0) : 0;
+      for (let j = 0; j < n; j++) { const u = n > 1 ? j / (n - 1) : 1, xx = x + rd(dx * u + dob * sin(u * PI)), m = alto && u < .4; R(xx - (m && atras ? 1 : 0), y0 + j, m ? 3 : 2, 1, m ? muslo : col); if (alto && j > 1 && u > .4 && u < .6) P(xx + 1, y0 + j, dk(col, .16)); }
+      if (leg > 3) R(x + dx, h - up - 1, up ? 2 : 2 + (atras ? 0 : 1) * (leg > 5 ? 1 : 0), 1, pie);
+    };
+    const mz = dk(c, .24), cola = [0, 1, 0, -1, -2, 1][k];
+    pata(bx + 4, 1, 0, lej, dk(pez, .2), mz); pata(bx + L0 - 5, 0, 2, lej, dk(pez, .2), mz);
+    if (o.tail === 'long') { TL([[bx + 1, by + 2], [bx - 2, by + 5 + cola]], cd, 2); R(bx - 3, by + 5 + cola, 2, 2, cdd); }
+    else if (o.tail === 'bush') { const tc = o.tailC || o.c2 || c, y = by - 3 + max(-1, cola); EB(bx - 5, y, 7, 7, tc); EB(bx - 4, y, 4, 3, lt(tc, .3)); }
     else if (o.tail === 'short') { R(bx - 1, by + 1, 2, 2, c); P(bx - 1, by + 1, cl); }
-    else if (o.tail === 'up') { TL([[bx + 1, by + 2], [bx - 1, by - 3 + (k ? 1 : 0)]], c, 2); P(bx - 1, by - 3 + (k ? 1 : 0), cl); }
+    else if (o.tail === 'up') { const m = k === 4 ? 0 : cola; TL([[bx + 1, by + 2], [bx - 1 - (k === 4 ? 2 : 0), by - 3 + (k === 4 ? 2 : m)]], c, 2); P(bx - 1 - (k === 4 ? 2 : 0), by - 3 + (k === 4 ? 2 : m), cl); }
     if (o.hump) { EB(bx + fl(L0 / 2) - 4, by - o.hump + 1, 8, o.hump + 3, c); R(bx + fl(L0 / 2) - 2, by - o.hump + 1, 3, 1, cl); }
+    if (o.cruz) EB(bx + L0 - 10, by - 2, 9, 7, c); // la cruz alta del alce
     EB(bx, by, L0, Hh, c); if (Hh > 4) { EB(bx + 1, by + ce(Hh * .55), L0 - 2, fl(Hh * .45), cd); EB(bx + 1, by, L0 - 3, ce(Hh * .5), c); R(bx + 3, by, max(1, L0 - 7), 1, cl); R(bx + 2, by + 1, 2, 1, cl); } // lomo claro y panza en sombra
+    if (o.cruz) R(bx + L0 - 8, by - 2, 4, 1, cl);
+    if (Hh > 5 && alto) { EB(bx, by + 1, 6, Hh, c); EB(bx + L0 - 6, by + 1, 6, Hh, c); R(bx + 5, by + fl(Hh / 2), 1, 2, cd); } // anca y pecho
     if (o.belly) { EB(bx + 2, by + fl(Hh * .55), L0 - 4, ce(Hh * .45), o.c2); R(bx + 3, by + Hh - 1, L0 - 6, 1, dk(o.c2, .14)); }
     if (o.spots) for (let i = 0; i < L0 - 2; i += 3) { const y = by + 1 + (i * 5) % max(1, Hh - 2); P(bx + 1 + i, y, o.c2); if (Hh > 6 && i % 2) P(bx + 2 + i, y, o.c2); }
     if (o.stripes) for (let i = 2; i < L0 - 2; i += 3) R(bx + i, by + (i % 2), 1, Hh - 3, o.c2);
     if (o.pack) { const x = bx + fl(L0 / 2) - 4; R(x, by - 2, 8, 6, o.pack); R(x, by - 2, 8, 1, lt(o.pack, .35)); R(x, by + 3, 8, 1, dk(o.pack, .3)); R(x + 3, by - 2, 1, 6, dk(o.pack, .3)); P(x + 1, by, GOLD); P(x + 6, by, GOLD); for (let q = 0; q < 8; q += 2) P(x + q, by + 4, GOLD); }
-    pata(bx + 1 + (k ? -1 : 1), lc, pez); pata(bx + L0 - 3 + (k ? 1 : -1), lc, pez);
-    const hx = bx + L0 - 2, hy = by - neck - fl(hd / 2), hc = o.headC || c, hl = lt(hc, .22);
+    pata(bx + 1, 1, 2, lc, pez, cd); pata(bx + L0 - 3, 0, 0, lc, pez, cd);
+    const hx = bx + L0 - 2, hy = by - neck - fl(hd / 2) + (neck > 1 ? sube : 0) + (k === 5 ? 1 : 0), hc = (o.headC && o.headC !== o.c ? o.headC : c), hl = lt(hc, .22); // con cuello, la cabeza queda quieta mientras el lomo sube
     if (neck) { PG([[bx + L0 - 5, by + 2], [hx, hy + hd - 1], [hx + 3, hy + hd - 1], [bx + L0, by + 4]], c); if (neck > 1) L(hx + 2, hy + hd, bx + L0 - 1, by + 3, cd); }
+    if (o.barba) R(hx + 2, hy + hd, 2, 3, cdd);
+    if (o.antler) asta(hx + 5, hy, dk(o.hornC || '#e9dcc0', .22), o.antler, 1);
     if (o.ear === 'long' || o.ear === 'up') { const n = o.ear === 'long' ? 4 : 2; R(hx + 3, hy - n + 1, 1, n, dk(hc, .22)); }
     EB(hx, hy, hd + 2, hd, hc); if (hd > 3) { R(hx + 1, hy, hd - 1, 1, hl); R(hx + 1, hy + hd - 1, hd - 1, 1, dk(hc, .16)); }
-    if (o.snout) { const sc = o.snoutC || o.c2 || c, sh = max(2, fl(hd / 2)), sy = hy + fl(hd / 2) - 1; R(hx + hd, sy, o.snout, sh, sc); R(hx + hd, sy, o.snout, 1, lt(sc, .3)); if (sh > 1) P(hx + hd + 1, sy + sh - 1, dk(sc, .35)); }
-    if (hd > 4) { R(hx + hd - 1, hy + 1, 1, 2, INK); P(hx + hd - 2, hy + 1, '#fff'); if (!o.snout) P(hx + hd - 1, hy + hd - 2, '#f0909c'); } else P(hx + hd - 1, hy + 1, INK); P(hx + hd + 1 + (o.snout || 0), hy + fl(hd / 2), o.nose || INK);
+    if (o.hocico) { EB(hx + hd - 2, hy + 2, o.snout + 3, hd - 1, o.snoutC); R(hx + hd - 1, hy + 2, o.snout, 1, lt(o.snoutC, .25)); } // hocico largo y caído
+    else if (o.snout) { const sc = o.snoutC || o.c2 || c, sh = max(2, fl(hd / 2)), sy = hy + fl(hd / 2) - 1; R(hx + hd, sy, o.snout, sh, sc); R(hx + hd, sy, o.snout, 1, lt(sc, .3)); if (sh > 1) P(hx + hd + 1, sy + sh - 1, dk(sc, .35)); }
+    const ox = hx + hd - (o.hocico ? 3 : 1); if (hd > 4) { R(ox, hy + 1, 1, 2, INK); P(ox - 1, hy + 1, '#fff'); if (!o.snout) P(hx + hd - 1, hy + hd - 2, '#f0909c'); } else P(ox, hy + 1, INK); P(hx + hd + (o.hocico ? 0 : 1) + (o.snout || 0), hy + fl(hd / 2) + (o.hocico ? 1 : 0), o.nose || INK);
     if (o.ear === 'up') { R(hx + 1, hy - 2, 2, 3, hc); P(hx + 2, hy - 1, '#f0a0a8'); }
     else if (o.ear === 'long') { R(hx + 1, hy - 4, 2, 5, hc); R(hx + 2, hy - 3, 1, 3, '#e8b0a8'); P(hx + 1, hy - 4, hl); }
-    else if (o.ear === 'flop') { const e = o.earC || o.c2 || dk(c, .25); R(hx, hy + 1, 2, 4, e); P(hx, hy + 1, lt(e, .3)); }
+    else if (o.ear === 'flop') { const e = o.earC || o.c2 || dk(c, .25), m = k === 4 ? -1 : 0; R(hx + m, hy + 1 + m, 2, 4, e); P(hx + m, hy + 1 + m, lt(e, .3)); }
     else if (o.ear === 'round') { const e = o.earC || o.c2 || c; EB(hx, hy - 2, 4, 4, e); P(hx + 1, hy - 1, dk(e, .22)); }
-    if (horn) { const q = o.hornC || '#e9dcc0'; R(hx + 2, hy - horn, 1, horn, q); R(hx + 4, hy - horn + 1, 1, horn - 1, dk(q, .18)); if (o.antler) { P(hx + 1, hy - horn + 1, q); P(hx + 3, hy - horn, q); P(hx + 5, hy - horn + 1, q); P(hx + 1, hy - horn - 1, q); } }
+    else if (o.ear === 'lado') { R(hx - 2, hy + 1, 3, 2, cd); P(hx - 2, hy + 1, cl); }
+    if (o.antler) asta(hx + 1, hy, o.hornC || '#e9dcc0', o.antler, 0);
+    else if (horn) { const q = o.hornC || '#e9dcc0'; R(hx + 2, hy - horn, 1, horn, q); R(hx + 4, hy - horn + 1, 1, horn - 1, dk(q, .18)); }
     if (o.mask) { R(hx + hd - 2, hy + 1, 3, 2, o.mask); P(hx + hd - 1, hy + 1, '#fff'); }
-    if (o.extra) o.extra(bx, by, hx, hy, k);
+    if (o.extra) o.extra(bx, by, hx, hy, k, h);
   });
-  return [fr(0), fr(1)];
+  return [0, 1, 2, 3, 4, 5].map(fr);
 };
+/* cornamenta: 'palma', la pala ancha del alce, o ramas de ciervo. lejos = la del otro lado, más corta */
+function asta(x, y, c, tipo, lejos) {
+  const l = lt(c, .3);
+  if (tipo === 'palma') { if (lejos) { for (const [i, j, n] of [[0, 2, 2], [0, 3, 4], [0, 4, 5]]) R(x + i, y - j, n, 1, c); for (const i of [1, 3, 5]) P(x + i, y - 5, c); }
+    else { for (const [i, j, n] of [[-1, 1, 2], [-2, 2, 4], [-5, 3, 7], [-6, 4, 8]]) R(x + i, y - j, n, 1, c); for (const i of [-6, -4, -2, 0]) R(x + i, y - 6, 1, 2, i > -6 ? c : l); R(x - 5, y - 4, 3, 1, l); P(x + 2, y - 3, c); }
+  } else { for (const [i, j] of [[0, 1], [0, 2], [-1, 3], [-1, 4], [-2, 5], [1, 3], [2, 4], ...(lejos ? [] : [[-3, 3], [-2, 6], [0, 5]])]) P(x + i, y - j, j > 4 ? l : c); }
+}
 
 /* ---- aves ---- */
 mkBird = function (o) {
@@ -50,7 +80,7 @@ mkBird = function (o) {
     if (k === 2) { PG([[bx + 1, by + 2], [bx + L0 - 2, by + 2], [bx + fl(L0 / 2) - 2, by - 6]], wc); L(bx + 2, by + 1, bx + fl(L0 / 2) - 2, by - 5, wl); L(bx + fl(L0 / 2), by + 1, bx + fl(L0 / 2) - 1, by - 3, wd); }
     else if (k === 3) { PG([[bx + 1, by + 2], [bx + L0 - 2, by + 2], [bx + fl(L0 / 2) - 1, by + Hh + 3]], wc); R(bx + 2, by + 2, L0 - 5, 1, wl); L(bx + fl(L0 / 2), by + 4, bx + fl(L0 / 2) - 1, by + Hh + 1, wd); }
     else { const a = L0 - 3, b = max(2, Hh - 2); EB(bx + 1, by + 1, a, b, wc); R(bx + 2, by + 1, a - 2, 1, wl); for (let i = 1; i < a - 2; i += 2) P(bx + 1 + i, by + b, wd); if (b > 3) R(bx + 1, by + b - 1, 2, 1, wd); } // ala plegada con plumas
-    const hx = bx + L0 - 3, hy = by - neck - 2; if (neck) { R(hx + 1, hy + 3, 2, neck + 1, o.neckC || hc); P(hx + 2, hy + 4, lt(o.neckC || hc, .22)); } else R(hx + 1, hy + 4, 3, 1, lt(hc, .28));
+    const hx = bx + L0 - 3 + (k === 1 ? 1 : 0), hy = by - neck - 2; /* cabecea al caminar */ if (neck) { R(hx + 1, hy + 3, 2, neck + 1, o.neckC || hc); P(hx + 2, hy + 4, lt(o.neckC || hc, .22)); } else R(hx + 1, hy + 4, 3, 1, lt(hc, .28));
     EB(hx, hy, 5, 5, hc); R(hx + 1, hy, 2, 1, lt(hc, .3)); P(hx + 3, hy + 1, o.eye || INK); if (!o.eye) P(hx + 2, hy + 1, '#fff'); R(hx + 5, hy + 2, beak, o.beakH || 1, bc); P(hx + 5, hy + 2, lt(bc, .35)); if (beak > 1) P(hx + 5, hy + 3, dk(bc, .3));
     if (o.crest) { R(hx + 1, hy - 2, 3, 2, o.crest); P(hx + 1, hy - 2, lt(o.crest, .35)); } if (o.wattle) P(hx + 4, hy + 4, o.wattle);
   });
