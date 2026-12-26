@@ -1,8 +1,8 @@
 'use strict';
-/* ============ Mascotas: 8 amigos y una mascota secreta, con gorros, lentes, bufandas y ropa ============ */
-const CHUPA = 8, MANSION = 29;
+/* ============ Mascotas: los amigos de la tienda, una mascota secreta y un unicornio que se gana volviendo 10 días seguidos, con gorros, lentes, bufandas y ropa ============ */
+const CHUPA = 8, MANSION = 29, UNI = 12;
 const NAMES = [
-  ['Gatito', 'Zorrito', 'Perrito', 'Cerdito', 'Conejito', 'Panda', 'Mapache', 'Leoncito', 'Chupacabras', 'Tortuguita', 'Pingüino', 'Ajolote'],
+  ['Gatito', 'Zorrito', 'Perrito', 'Cerdito', 'Conejito', 'Panda', 'Mapache', 'Leoncito', 'Chupacabras', 'Tortuguita', 'Pingüino', 'Ajolote', 'Unicornio'],
   ['Quitar', 'Gorra', 'Corona', 'Sombrero', 'Pomponcito', 'Moño', 'Galera', 'Boina parisina', 'Sombrero mexicano', 'Kasa de Kioto', 'Fez', 'Chullo', 'Sombrero texano', 'Bombín', 'Ushanka', 'Corona de flores', 'Casco vikingo', 'Sombrero de mago'],
   ['Quitar', 'De sol', 'Redondos'],
   ['Quitar', 'Cereza', 'Menta', 'Lavanda', 'Miel', 'Cielo', 'Sandía', 'Arcoíris', 'Noche', 'Coral', 'Marina'],
@@ -12,7 +12,7 @@ const NAMES = [
     'Galaxia', 'Coral', 'Caramelo', 'Esqueleto', 'Navideño', 'Túnica arcana', 'Dino']
 ];
 // precios pensados para que completar la colección lleve varias horas de juego
-const COSTS = [[0, 220, 140, 180, 160, 320, 260, 380, 0, 240, 200, 420], [0, 40, 180, 75, 80, 55, 125, 90, 110, 90, 100, 120, 110, 130, 120, 100, 150, 250], [0, 55, 40], [0, 0, 30, 30, 35, 35, 55, 105, 60, 45, 65], [0, 75, 60, 90, 105, 70, 85, 80, 95, 135, 110, 120].concat(Array(29).fill(95), Array(7).fill(200))];
+const COSTS = [[0, 220, 140, 180, 160, 320, 260, 380, 0, 240, 200, 420, 0], [0, 40, 180, 75, 80, 55, 125, 90, 110, 90, 100, 120, 110, 130, 120, 100, 150, 250], [0, 55, 40], [0, 0, 30, 30, 35, 35, 55, 105, 60, 45, 65], [0, 75, 60, 90, 105, 70, 85, 80, 95, 135, 110, 120].concat(Array(29).fill(95), Array(7).fill(200))];
 // gorros propios de un lugar: [índice del gorro] → mundo que hay que visitar para que aparezca en la tienda
 const HAT_CITY = { 7: 1, 8: 5, 9: 0, 10: 45, 11: 41, 12: 31, 13: 37, 14: 12, 15: 38, 16: 22, 17: 48 };
 // trajes de un país o de un mundo secreto: aparecen en la tienda al visitar alguna de sus ciudades
@@ -30,10 +30,12 @@ const COATS = [
   [['Chupacabras', '#49cea2', '#9555e4']],
   [['Verde', '#a8dc78', '#3a7a52'], ['Marina', '#6ad0c8', '#2f7a9a'], ['Terrestre', '#d8c080', '#8a5a34'], ['Rubí', '#f0a088', '#b8323f'], ['Real', '#a8a0e8', '#e0a82a']], // tortuga: el segundo color es el caparazón
   [['Emperador', '#3a3a5c', '#ffb52e'], ['Azul', '#4a7ad0', '#ffd23a'], ['Penacho', '#4a3048', '#ff8a2a'], ['Chocolate', '#7a4a38', '#ffc060'], ['Gris', '#8a92aa', '#ff7a5a']],
-  [['Rosa', '#ffb8d0', '#f0608a'], ['Silvestre', '#7a7258', '#c8a860'], ['Dorado', '#ffe08a', '#ff9a3a'], ['Azul', '#a8c8ff', '#6a6ae8'], ['Melanoide', '#5a5270', '#b84ad0']] // ajolote: el segundo color son las branquias
+  [['Rosa', '#ffb8d0', '#f0608a'], ['Silvestre', '#7a7258', '#c8a860'], ['Dorado', '#ffe08a', '#ff9a3a'], ['Azul', '#a8c8ff', '#6a6ae8'], ['Melanoide', '#5a5270', '#b84ad0']], // ajolote: el segundo color son las branquias
+  [['Arcoíris', '#fff4fa', '#ff9ac8'], ['Algodón', '#ffcfe4', '#b98af0'], ['Cielo', '#cfe4ff', '#6f8cf0'], ['Noche', '#665a9c', '#c08af8'], ['Dorado', '#ffedb8', '#f0982e']] // unicornio: las crines van en CRIN
 ];
 // marcas por raza: c=manchas calicó  t=atigrado  p=puntas siamesas  o=lunares  k=medias  b=hocico claro  f=orejas grandes  l=orejas caídas  m=antifaz
-const PAT = [['cb', 't', '', 'b', 'p'], ['kb', 'b', 'kb', 'kbf', 'cb'], ['', 'cb', 'o', 'b', 'mb'], ['', '', 'o', 't', ''], ['', 'b', '', 'l', 'b'], ['P', 'b', '', 'Rb', 'A'], ['mb', 'mb', 'mb', 'mb', 'mb'], ['b', 'b', 'b', 'b', 'b'], [''], ['', '', '', '', ''], ['', '', '', '', ''], ['', '', '', '', '']];
+const PAT = [['cb', 't', '', 'b', 'p'], ['kb', 'b', 'kb', 'kbf', 'cb'], ['', 'cb', 'o', 'b', 'mb'], ['', '', 'o', 't', ''], ['', 'b', '', 'l', 'b'], ['P', 'b', '', 'Rb', 'A'], ['mb', 'mb', 'mb', 'mb', 'mb'], ['b', 'b', 'b', 'b', 'b'], [''], ['', '', '', '', ''], ['', '', '', '', ''], ['', '', '', '', ''], ['', '', '', '', '']];
+const CRIN = [['#ff6f91', '#ffd24a', '#5fc8ff'], ['#ffffff', '#ff8fc4', '#b98af0'], ['#5f8cff', '#8fe0ff', '#ffffff'], ['#ff8fd0', '#b86af0', '#5fd0ff'], ['#ff8a4a', '#ffc23a', '#fff6d0']]; // crin y cola del unicornio, de adelante hacia atrás
 const SCARF = [null, ['#e23b5a'], ['#6fe0b0'], ['#b79cf0'], ['#f5b83d'], ['#7cc8ff'], ['#3fbf6a', '#ff6f8f'], ['#ff5a5a', '#ffb23d', '#ffe94d', '#5fd36a', '#59a8ff', '#a66bff'], ['#3a3566'], ['#ff7f6b'], ['#2c4a9a', '#f4f6ff']];
 // Se agregan al final para conservar los números de las compras anteriores.
 const newLooks = [
@@ -195,11 +197,11 @@ const FLAGS = (() => {
 })();
 
 // Dibuja la mascota en una caja de 24×18 (pies en la fila 17). pose: run|jump|fall|slide|kick|hurt|idle
-function drawPet(wear, pose, f, blink) {
+function drawPet(wear, pose, f, blink, cabeza) { // cabeza: solo la cabeza, para los avatares de los perfiles
   const an = wear[0] | 0, br = wear[5] | 0, coat = COATS[an][br] || COATS[an][0], pat = PAT[an][br] || '';
   const F = coat[1], S2 = coat[2], Fd = dk(F, .2), Fl = lt(F, .45), has = c => pat.includes(c);
   const legC = (has('p') || has('P') || has('R') || has('A') || an === 10) ? S2 : F, legD = dk(legC, .2);
-  const sock = has('k') ? dk(S2, .35) : null;
+  const sock = has('k') ? dk(S2, .35) : an === UNI ? S2 : null;
   let bx = 5, by = 11, hx = 9, hy = 6, tail = 'up', bw = 8, bh = 5; const ph = (f % 6) / 6 * 2 * PI;
   if (pose === 'run') { const up = abs(sin(ph)) > .8 ? -1 : 0; by += up; hy += up; }
   if(pose==='land'||pose==='spring'){by+=1;hy+=pose==='land'?2:1;bx--;bw+=2;tail='back'}
@@ -208,6 +210,8 @@ function drawPet(wear, pose, f, blink) {
   if (pose === 'slide') { bx = 4; by = 13; bw = 10; hx = 10; hy = 10; tail = 'flat'; }
   if (pose === 'kick') { bx = 4; by = 10; hx = 7; hy = 5; tail = 'back'; }
   if (pose === 'idle') { hy += (f % 4 === 1 ? 1 : 0); }
+  const panda = an === 5 && has('P'), oso = an === 5 && !has('R') ? 1 : 0; // los osos: lomo ancho y redondo, patas gordas y la cabeza un poco más adelante
+  if (oso) { bx--; bw += 2; by--; bh++; hx++; }
   /* --- cola --- */
   const ox = bx, oy = by + 1, wag = pose === 'idle' || pose === 'run' ? [0, 1, 1, 0, -1, -1][f % 6] : 0;
   const tailTip = (has('c') || has('p') || has('t')) ? S2 : F;
@@ -236,32 +240,36 @@ function drawPet(wear, pose, f, blink) {
     else { R(ox - 3, oy + 2, 4, 1, F); EB(ox - 5, oy + 1, 3, 3, S2); }
   }
   else if (an === 11) { const q = tail === 'flat' ? 2 : tail === 'back' ? -1 : 0; PG([[ox + 1, oy + q], [ox - 4, oy - 2 + q + wag], [ox - 6, oy + q + wag], [ox - 4, oy + 3 + q + wag], [ox + 1, oy + 3 + q]], S2); R(ox - 4, oy + q + wag, 5, 2, F); } // cola con aleta
-  else { R(ox - 1, oy + 1, 2, 2, has('P') ? S2 : Fd); }
+  else if (an === UNI) { // cola larga de tres colores
+    const M = CRIN[br] || CRIN[0], q = tail === 'up' ? [[0, 0], [-1, -1], [-2, -1], [-3, 0], [-4, 2]] : tail === 'back' ? [[0, 0], [-1, -1], [-2, -1], [-3, -1], [-4, 0]] : [[0, 1], [-1, 1], [-2, 1], [-3, 2], [-4, 2]];
+    q.forEach(([x, y], i) => { const v = i > 2 ? wag : 0; for (let k = 0; k < 3; k++) if (oy + y + v + k < 18) P(ox + x, oy + y + v + k, M[k]); });
+  }
+  else { R(ox - 1, oy + 1, 2, 2, panda ? F : Fd); }
   /* --- patas: cortas y pegadas al cuerpo --- */
   const leg = (x, y, w, h, far) => { if (h < 1) return; R(x, y, w, h, far ? legD : legC); if (sock && h > 1 && !far) R(x, y + h - 1, w, 1, sock); };
   let nearLegs;
   if (pose === 'run' || pose === 'idle') {
     const mv = pose === 'run', y0 = by + bh - 1;
     const one = (x, w, k, p, far) => { const dx = mv ? rd(1.25 * k * sin(ph - p)) : 0, up = mv ? max(0, rd(1.1 * k * cos(ph - p))) : 0; leg(x + dx, y0, w, 18 - y0 - up, far); };
-    one(bx + 2, 1, -1, .8, true); one(bx + 6, 1, 1, .8, true);
-    nearLegs = () => { one(bx, 2, -1, 0, false); one(bx + 5, 2, 1, 0, false); };
+    if (!oso || !mv) { one(bx + 2 + oso, 1, -1, .8, true); one(bx + 6, 1, 1, .8, true); }
+    nearLegs = () => { one(bx, 2 + oso, -1, 0, false); one(bx + 5 + oso * 2, 2 + oso, 1, 0, false); };
   } else if(['land','spring','edge'].includes(pose)){
-    nearLegs=()=>{leg(bx,by+4,3,18-by-4,false);leg(bx+5,by+4,pose==='edge'?4:3,pose==='edge'?2:18-by-4,false)};
+    nearLegs=()=>{leg(bx,by+4,3,18-by-4,false);leg(bx+5+oso*2,by+4,pose==='edge'?4:3,pose==='edge'?2:18-by-4,false)};
   } else if (pose === 'jump') {
     leg(bx - 1, by + 4, 2, 1, true); leg(bx + 7, by + 3, 2, 1, true);
-    nearLegs = () => { leg(bx - 2, by + 3, 3, 2, false); leg(bx + 6, by + 4, 3, 2, false); };
+    nearLegs = () => { leg(bx - 2, by + 3, 3, 2, false); leg(bx + 6 + oso * 2, by + 4, 3, 2, false); };
   } else if (pose === 'fall' || pose === 'hurt') {
     leg(bx + 2, by + 4, 1, 2, true); leg(bx + 5, by + 4, 1, 2, true);
-    nearLegs = () => { leg(bx, by + 3, 2, 4, false); leg(bx + 6, by + 3, 2, 4, false); };
+    nearLegs = () => { leg(bx, by + 3, 2, 4, false); leg(bx + 6 + oso, by + 3, 2 + oso, 4, false); };
   } else if (pose === 'slide') {
     nearLegs = () => { leg(bx - 2, 16, 3, 2, false); leg(bx + 14, 16, 3, 2, false); };
   } else { // patada
     leg(bx + 4, by + 4, 1, 3, true);
-    nearLegs = () => { leg(bx + 2, by + 4, 2, 4, false); R(bx + 6, by + 2, 6, 2, legC); EB(bx + 11, by + 1, 4, 4, legC); P(bx + 13, by + 2, PINK); if (sock) R(bx + 10, by + 2, 2, 2, sock); };
+    nearLegs = () => { leg(bx + 2, by + 4, 2, 4, false); const kx = bx + oso * 2, ky = by + oso * 2; R(kx + 6, ky + 2, 6, 2, legC); EB(kx + 11, ky + 1, 4, 4, legC); P(kx + 13, ky + 2, PINK); if (sock) R(kx + 10, ky + 2, 2, 2, sock); };
   }
   /* --- cuerpo --- */
   EB(bx, by, bw, bh, (i, j) => {
-    if (has('P') && i > bw - 5 && i < bw - 2) return S2;
+    if (panda && i > 3) return S2; // la franja de los hombros sale de abajo de la cabeza y baja a las patas
     if (has('t') && j < 3 && i % 2 === 1 && i < bw - 2) return S2;
     if (has('c') && i > 0 && i < 4 && j < 2) return S2;
     if (has('o') && ((i * 7 + j * 5) % 11 < 2)) return S2;
@@ -276,7 +284,7 @@ function drawPet(wear, pose, f, blink) {
   nearLegs();
   /* --- cabeza --- */
   const X = hx, Y = hy, tapa = wear[1] && ![2, 5, 15].includes(wear[1]) && !(wear[1] >= 26); // gorro que cubre las orejas
-  EB(X - 1, Y + 1, 8, 7, dk(F, .32));
+  if (cabeza) { g.clearRect(-19, -9, 64, 40); if (an === 9) EB(X - 4, Y - 1, 9, 9, (i, j) => (i + j * 2) % 5 === 0 ? dk(S2, .28) : j < 2 ? lt(S2, .35) : S2); /* el caparazón asoma atrás */ } else EB(X - 1, Y + 1, 8, 7, panda ? S2 : dk(F, .32));
   const earS = (has('p') || has('c') || an === 2 || an === 3 || an === 5 || an === 6) ? S2 : F;
   if (an === 4) {
     if (has('l')) R(X - 1, Y + 2, 2, 5, earS === F ? Fd : earS);
@@ -285,6 +293,10 @@ function drawPet(wear, pose, f, blink) {
   }
   if (an === 5 && !has('P')) { EB(X - 1, Y - 1, 3, 3, S2); EB(X + 6, Y - 1, 3, 3, S2); }
   if (an === 7) EB(X - 2, Y - 2, 12, pose === 'slide' ? 9 : 11, (i, j) => (i + j * 2) % 5 === 0 ? dk(S2, .2) : S2); // melena
+  if (an === UNI) { // crin sobre la nuca
+    const M = CRIN[br] || CRIN[0], u = pose === 'run' ? [0, 1, 0, 0, -1, 0][f % 6] : 0;
+    for (let j = 0; j < 8 && Y - 1 + j < 17; j++) { const s = j > 5 ? 1 : 0; for (let k = 0; k < 3; k++) P(X + 1 - k - s - (j > 3 && j + u > 5 ? 1 : 0), Y - 1 + j, M[k]); }
+  }
   EB(X, Y, 8, 7, (i, j) => {
     if (has('t') && j < 1 && (i === 3 || i === 5)) return S2;
     if (has('c') && i < 3 && j < 3) return S2;
@@ -302,52 +314,54 @@ function drawPet(wear, pose, f, blink) {
   if (an === 7) { R(X, Y - 1, 2, 2, F); R(X + 6, Y - 1, 2, 2, F); P(X + 1, Y, dk(S2, .25)); P(X + 6, Y, dk(S2, .25)); }
   if (an === 3) { R(X + 1, Y - 1, 2, 2, S2); R(X + 5, Y - 1, 2, 2, S2); }
   /* --- cara --- */
-  const panda = an === 5 && has('P');
-  const ex = an === 2 || an === 3 ? -1 : 0, ey = Y + 3 + ex;
+  const ex = an === 2 || an === 3 || (an === 5 && !panda) || an === UNI ? -1 : 0, ey = Y + 3 + ex;
   if (panda) {
     const colors = {d:'#342b47',a:'#605270',f:'#fffdf5',s:'#e0dceb',b:'#ff9b9f',n:'#281b36',w:'#ffffff'};
-    const mask = [
-      '.dd.......dd.',
-      'daad.fff.daad',
-      'dddfffffffddd',
-      '.fffffffffff.',
-      '.ffddfffddff.',
-      '.fdnwdfdnwdf.',
-      '.fdnndfdnndf.',
-      '.fbbffnffbbf.',
-      '..ffffbffff..',
-      '...sfffffs...'
+    const mask = [ // tres cuartos: la mancha de adelante queda contra el borde y la nariz, en la punta
+      '.dd...dd..',
+      'dadfffdad.',
+      'ddffffffd.',
+      '.fffffffff',
+      '.fffddffdd',
+      '.ffdddffdd',
+      '.ffddfnnff',
+      '.fbbfffffb',
+      '..sfffff..'
     ];
-    if (blink || pose === 'hurt') {
-      mask[5]='.fddddfddddf.';
-      mask[6]='.fawwdfdwwaf.';
-    }
-    mask.forEach((row,y)=>[...row].forEach((key,x)=>{if(colors[key])P(X-2+x,Y-3+y,colors[key]);}));
+    if (blink || pose === 'hurt') { mask[5] = '.ffaaaffaa'; }
+    mask.forEach((row,y)=>[...row].forEach((key,x)=>{if(colors[key])P(X-1+x,Y-2+y,colors[key]);}));
   } else {
     const dark = an === 5 && has('A');
     if (has('m')) R(X + 2, Y + 2, 6, 2, an === 6 ? dk(S2, .35) : S2);
-    if (has('P') || has('A')) { R(X + 3, Y + 2, 2, 3, S2); R(X + 6, Y + 2, 2, 3, S2); }
+    if (has('P') || has('A')) { R(X + 2, Y + 1, 2, 4, S2); R(X + 5, Y + 1, 2, 3, S2); }
     if (has('p')) EB(X + 3, Y + 3, 5, 4, S2);
-    if (has('R')) { P(X + 4, Y + 1, '#fff'); P(X + 6, Y + 1, '#fff'); }
-    if (has('b') || an === 1) EB(X + 3, Y + 4, 5, 3, an === 1 ? '#fff8ee' : Fl);
+    if (has('R')) { P(X + 3, Y, '#fff'); P(X + 5, Y, '#fff'); }
+    if (an === 1) { EB(X + 3, Y + 4, 5, 3, '#fff8ee'); R(X + 7, Y + 4, 2, 2, '#fff8ee'); } else if (has('b')) EB(X + 3, Y + 4, 5, 3, Fl);
     const eyeC = an === 6 ? '#fff' : INK;
-    if (an === 2) { EB(X + 4, Y + 3, 5, 4, Fl); P(X + 8, Y + 4, INK); }
+    if (an === 2 || an === 5) { EB(X + 4, Y + 3, 5, 4, an === 5 && br === 2 ? '#fff' : dark ? lt(S2, .35) : Fl); P(X + 8, Y + 4, INK); }
     else if (an === 3) { EB(X + 4, Y + 3, 5, 3, S2); P(X + 6, Y + 4, dk(S2, .5)); P(X + 8, Y + 4, dk(S2, .5)); }
-    else if (an === 1) P(X + 7, Y + 4, INK);
-    else P(X + 5, Y + 4, an === 7 ? '#7a3a2a' : an === 5 || an === 6 ? INK : PINK);
+    else if (an === UNI) { EB(X + 4, Y + 3, 5, 4, Fl); P(X + 7, Y + 4, dk(S2, .15)); }
+    else if (an === 1) P(X + 8, Y + 4, INK); /* hocico en punta, con la nariz adelante */
+    else P(X + 5, Y + 4, an === 7 ? '#7a3a2a' : an === 6 ? INK : PINK);
     if (pose === 'hurt' || blink) { R(X + 3 + ex, ey, 2, 1, eyeC); R(X + 6 + ex, ey, 2, 1, eyeC); }
-    else { P(X + 4 + ex, ey, eyeC); P(X + 6 + ex, ey, eyeC); if (an !== 2 && an !== 3 && an !== 5 && an !== 6) { P(X + 4, ey - 1, eyeC); P(X + 6, ey - 1, eyeC); } }
-    if (!dark && an !== 6 && an !== 2 && an !== 3) { P(X + 3, Y + 4, PINK); P(X + 7, Y + 4, PINK); }
+    else { P(X + 4 + ex, ey, eyeC); P(X + 6 + ex, ey, eyeC); if (an !== 2 && an !== 3 && an !== 6) { P(X + 4 + ex, ey - 1, eyeC); P(X + 6 + ex, ey - 1, eyeC); } }
+    if (!dark && an !== 6 && an !== 2 && an !== 3) { P(X + 3 + ex, Y + 4, PINK); if (an !== UNI && an !== 1 && an !== 5) P(X + 7, Y + 4, PINK); }
     if (an === 2) R(X, Y + 1, 2, 5, earS);
   }
   if (an === 10) { // cara blanca, pico y cejas
     const shut = blink || pose === 'hurt'; EB(X + 2, Y + 2, 6, 5, '#ffffff'); if (shut) { R(X + 3, Y + 3, 2, 1, INK); R(X + 6, Y + 3, 2, 1, INK); } else for (const q of [X + 4, X + 6]) { P(q, Y + 2, INK); P(q, Y + 3, INK); }
     R(X + 5, Y + 4, 4, 1, S2); R(X + 5, Y + 5, 2, 1, dk(S2, .25)); P(X + 3, Y + 4, PINK);
   }
-  if (an === 11) { // branquias: tres atrás y un par adelante
-    const u = pose === 'run' ? [0, 1, 0, -1, 0, 1][f % 6] : 0, tip = lt(S2, .35);
-    for (let i = 0; i < 3; i++) { const y = Y - 1 + i * 3; L(X, y + 1, X - 3, y - 1 + (i ? 0 : u), S2, 2); P(X - 3, y - 1 + (i ? 0 : u), tip); }
-    L(X + 6, Y, X + 8, Y - 2 + u, S2, 2); P(X + 8, Y - 2 + u, tip); P(X + 8, Y + 1, S2);
+  if (an === 11) { // cabeza ancha, tres branquias gorditas y sonrisa; mira hacia adelante, así que del otro lado solo asoma la de arriba
+    const u = pose === 'run' ? [0, 1, 0, 0, -1, 0][f % 6] : pose === 'fall' ? -1 : 0, c1 = lt(S2, .3), c2 = dk(S2, .22), shut = blink || pose === 'hurt';
+    const rama = (x, y, w) => { R(x, y, w, 2, S2); R(x, y, 2, 1, c1); P(x + w - 1, y + 1, c2); };
+    const top = tapa ? 0 : 1, T2 = Y - 3 - top + u; // sin gorro, la cabeza es un píxel más alta
+    if (!tapa) { R(X - 1, T2, 2, 2, S2); R(X, T2 + 1, 2, 2 - u, S2); P(X - 1, T2, c1); P(X, T2, c1); P(X + 1, Y - 2, c2); R(X + 7, T2, 2, 3 - u, S2); P(X + 8, T2, c1); P(X + 7, Y - 2, c2); }
+    EB(X, Y - top, 9, 7 + top, F); R(X + 4, Y - top, 3, 1, Fl);
+    rama(X - 4, Y + u, 5); rama(X - 3, Y + 3, 4);
+    const oj = br === 4 ? '#fff4ff' : INK, ej = Y + 1 + (wear[2] ? 1 : 0), rub = br === 0 ? '#ff7f9f' : PINK; // con lentes, los ojos bajan a donde van los cristales
+    if (shut) { R(X + 3, ej + 1, 2, 1, oj); R(X + 7, ej + 1, 2, 1, oj); } else for (const q of [X + 4, X + 7]) R(q, ej, 1, 2, oj);
+    P(X + 2, ej + 2, rub); P(X + 3, ej + 2, rub); P(X + 8, ej + 2, rub); P(X + 4, Y + 4, oj); P(X + 6, Y + 4, oj); P(X + 5, Y + 5, oj);
   }
   if (an === CHUPA) {
     for (const side of [-1,1]) {
@@ -363,12 +377,13 @@ function drawPet(wear, pose, f, blink) {
     R(X+3,Y+5,5,2,INK); P(X+4,Y+5,'#fffdeb'); P(X+7,Y+5,'#fffdeb');
     R(X+5,Y+4,1,1,INK); P(X+1,Y+1,Fl);
   }
+  if (an === UNI && !tapa) { const M = CRIN[br] || CRIN[0]; R(X + 1, Y - 1, 2, 2, F); P(X + 1, Y - 2, F); P(X + 2, Y - 1, PINK); R(X + 3, Y - 1, 2, 1, M[0]); P(X + 3, Y, M[1]); P(X + 4, Y, M[0]); } // oreja y flequillo
   /* --- bufanda --- */
   const sc = wear[3] | 0;
   if (sc) realza(() => {
   if (pixelWear[3][sc]) {
     const rows=pixelWear[3][sc], tie=rows[0].length===3;
-    const neck=min(15,Y+(panda?7:6));
+    const neck=min(15,Y+6);
     const center=X+3;
     R(X,neck,7,1,'#ffeedb');
     if (tie) {
@@ -384,7 +399,7 @@ function drawPet(wear, pose, f, blink) {
     const cs = SCARF[sc], col = i => cs.length > 2 ? cs[i % cs.length] : sc === 10 ? cs[i & 1] : cs[0];
     const fla = pose === 'run' ? [0, -1, -1, 0, 1, 0][f % 6] : pose === 'jump' || pose === 'kick' ? -1 : pose === 'fall' ? -2 : 0;
     for (let i = 0; i < 4; i++) R(X - 1 - i, Y + 5 + rd(fla * i / 3), 1, i > 2 ? 1 : 2, sc === 6 && i > 2 ? cs[1] : col(i + 2));
-    const neck=Y+(panda?7:6);
+    const neck=Y+6;
     RF(X, neck, 7, 1, i => col(i));
     if (sc>=11) {
       if (pose!=='slide') RF(X,neck+1,6,1,i=>col(i+1));
@@ -400,25 +415,14 @@ function drawPet(wear, pose, f, blink) {
   const gl = wear[2] | 0;
   if (gl) realza(() => {
   if (gl >= 19 && pixelWear[2][gl]) {
-    const patchX=X+(panda?2:3)+ex;
+    const patchX=X+3+ex;
     R(X-1,ey-1,patchX-X+1,1,INK);
     P(patchX+2,ey-2,INK);
     P(patchX+3,ey-3,INK);
     wearArt(pixelWear[2][gl],patchX,ey+1);
   } else if (pixelWear[2][gl]) {
     const rows=pixelWear[2][gl];
-    wearArt(rows,X+(panda?4:5)+ex,ey+(gl===11?3:rows.length>3||gl===18?1:0));
-  } else if (panda && gl) {
-    R(X - 1, ey-1, 11, 1, gl===1 ? INK : '#ad6437');
-    for (const x of [X,X+5]) {
-      if (gl===1) {R(x,ey-1,4,2,INK);R(x+1,ey+1,2,1,INK);P(x+1,ey-1,'#85caff');}
-      else {
-        R(x,ey-1,1,2,GOLD); R(x+3,ey-1,1,2,GOLD);
-        R(x+1,ey-2,2,1,GOLD); R(x+1,ey+1,2,1,'#ad6437');
-        R(x+1,ey-1,2,2,INK);
-        if (!blink && pose!=='hurt') P(x+2,ey-1,'#fff');
-      }
-    }
+    wearArt(rows,X+5+ex,ey+(gl===11?3:rows.length>3||gl===18?1:0));
   } else if (gl === 1) { R(X + 3 + ex, ey - 1, 5, 2, '#1d1a2e'); R(X + 1, ey, 2, 1, '#1d1a2e'); P(X + 3 + ex, ey - 1, '#8fd6ff'); P(X + 6 + ex, ey - 1, '#8fd6ff'); }
   });
   /* --- gorros --- */
@@ -446,7 +450,9 @@ function drawPet(wear, pose, f, blink) {
   if (hat === 17) { R(X, Y, 9, 1, '#4a2a8a'); R(X + 2, Y - 2, 5, 2, '#5a3a9a'); R(X + 3, Y - 4, 3, 2, '#5a3a9a'); P(X + 5, Y - 5, '#5a3a9a'); P(X + 6, Y - 6, '#5a3a9a'); P(X + 4, Y - 2, '#ffe94d'); R(X + 2, Y - 1, 5, 1, '#ffd24a'); }
   if (hat === 6) { R(X + 2, Y - 5, 5, 5, '#51487a'); R(X + 2, Y - 5, 1, 4, '#7a70a8'); R(X, Y, 9, 1, '#51487a'); R(X + 2, Y - 1, 5, 1, '#c8405e'); }
   });
+  if (an === UNI) { R(X + 6, Y - 1, 2, 2, '#ffc93a'); R(X + 7, Y - 3, 1, 2, '#ffe27a'); P(X + 7, Y - 2, '#e89a2a'); P(X + 8, Y - 5, '#fff3b8'); P(X + 8, Y - 4, '#ffd95a'); } // el cuerno asoma también con gorro
 }
+const petHead = (a, s) => cache('cabeza' + a + '-' + s, () => S(24, [18, 6], () => drawPet([a, 0, 0, 0, 0, s], 'idle', 0, false, true)));
 function petSprite(wear, pose = 'run', f = 0, blink = false) {
   const key = 'pet' + wear.slice(0, 6).join('.') + pose + f + (blink ? 'b' : '');
   return cache(key, () => S(24, [18, 6], () => drawPet(wear, pose, f, blink), { ax: 9, ay: 18 }));

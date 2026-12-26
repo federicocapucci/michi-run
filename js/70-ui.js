@@ -89,6 +89,8 @@ function normalizeSave(o) {
   };
   clean.runs = clean.runs.map(oneRun).filter(Boolean).slice(0, 100);
   clean.top = clean.top.map(oneRun).filter(Boolean).sort((a, b) => b.points - a.points).slice(0, 10);
+  const Q = o.dias; // días seguidos que volvió (99-racha): último día, cuántos lleva y su mejor marca
+  clean.dias = Q && typeof Q === 'object' && typeof Q.d === 'string' && /^(\d{4}-\d{2}-\d{2})?$/.test(Q.d) ? { d: Q.d, n: fl(num(Q.n, 9999)), top: fl(max(num(Q.n, 9999), num(Q.top, 9999))) } : { d: '', n: 0, top: 0 };
   const D = o.daily;
   clean.daily = D && typeof D === 'object' && typeof D.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(D.day) && Array.isArray(D.tasks) && D.tasks.length === 3 && D.tasks.every(q => q && typeof q === 'object' && Number.isInteger(q.i) && q.i >= 0)
     ? { day: D.day, streak: fl(num(D.streak, 9999)), all: !!D.all, tasks: D.tasks.map(q => ({ i: q.i, goal: fl(num(q.goal)), base: fl(num(q.base)), best: fl(num(q.best)), done: !!q.done })) } : null;
@@ -99,7 +101,8 @@ function normalizeSave(o) {
 // Hasta 3 perfiles por dispositivo (99-perfiles.js): michiRun1 es el de siempre; michiRun2 y michiRun3, los otros. michiPerfiles guarda nombres, avatares y cuál está en uso.
 let saveKey = 'michiRun1';
 try { const q = JSON.parse(localStorage.michiPerfiles || 'null'); if (q && [1, 2, 3].includes(q.act)) saveKey = 'michiRun' + q.act; } catch { }
-function leeSave(key) { const s = normalizeSave(JSON.parse(localStorage[key] || '{}')), v = save; save = s; /* available() mira save */ if (s.wear[0] === CHUPA && !available(MANSION)) s.wear[0] = 0; save = v; return s; }
+const mascotaCerrada = i => i === CHUPA ? !available(MANSION) : i === UNI && !((save.dias && save.dias.top) >= 10); // las dos que no se compran: una pide la Mansión y la otra, 10 días seguidos
+function leeSave(key) { const s = normalizeSave(JSON.parse(localStorage[key] || '{}')), v = save; save = s; /* mascotaCerrada() mira save */ if (mascotaCerrada(s.wear[0])) s.wear[0] = 0; save = v; return s; }
 try { save = leeSave(saveKey); } catch { local = false; }
 function write() { try { localStorage[saveKey] = JSON.stringify(save); local = true; } catch { local = false; } }
 
@@ -511,19 +514,19 @@ function store() {
   }
   const names = breed ? COATS[animal].map(v => v[0]) : NAMES[tab], costs = breed ? BREED_COST : COSTS[tab];
   names.forEach((name, i) => {
-    if (tab === 0 && i === CHUPA && !available(MANSION)) {
+    if (tab === 0 && mascotaCerrada(i)) {
       const b = document.createElement('button'), label = document.createElement('small');
-      const pic = bigCanvas(petSprite([CHUPA,0,0,0,0,0], 'idle'), 4);
+      const pic = bigCanvas(petSprite([i,0,0,0,0,0], 'idle'), 4);
       const ctx = pic.getContext('2d');
       ctx.globalCompositeOperation = 'source-in';
       ctx.fillStyle = '#160e28'; ctx.fillRect(0,0,pic.width,pic.height);
       pic.style.filter = 'drop-shadow(0 0 3px #cca1ff)';
-      b.className = 'locked'; label.textContent = 'Sin descubrir';
-      b.append(pic, '???', label);
+      b.className = 'locked'; label.textContent = i === UNI ? words280('10 días seguidos', '10 days in a row', '10 dias seguidos') : 'Sin descubrir';
+      b.append(pic, i === UNI ? tr(name) : '???', label);
       b.onclick = () => {
         pendingWear = null; $('buy').hidden = true;
         for (const item of $('items').children) item.classList.remove('pick');
-        $('notice').textContent = 'Desbloqueá la Mansión del susto para conseguir esta mascota gratis.';
+        $('notice').textContent = i === UNI ? words280('Volvé a jugar 10 días seguidos y es tuyo. Llevás ', 'Come back 10 days in a row and it’s yours. So far: ', 'Volte 10 dias seguidos e ele é seu. Até agora: ') + ((save.dias && save.dias.n) || 0) + '.' : 'Desbloqueá la Mansión del susto para conseguir esta mascota gratis.';
       };
       $('items').append(b); return;
     }
@@ -729,7 +732,7 @@ function loadCode(str) {
   try {
     const m = /MICHI1\.([A-Za-z0-9+/=]+)/.exec(String(str).replace(/\s+/g, '')); if (!m) return false;
     const o = JSON.parse(decodeURIComponent(escape(atob(m[1])))); if (typeof o.money !== 'number' || !Array.isArray(o.visited) || !Array.isArray(o.owned) || !Array.isArray(o.wear)) return false;
-    save = normalizeSave(o); write(); return true;
+    save = normalizeSave(o); if (mascotaCerrada(save.wear[0])) save.wear[0] = 0; write(); return true;
   } catch { return false; }
 }
 /* ---- logros: metas con premio en monedas ---- */
@@ -855,6 +858,7 @@ function desbloqueaTodo() {
   for (const q of POWERS) save.plv[q[0]] = q[2].length;
   suma('owned', POWERS.map(q => q[0]).concat([0, 1, 2, 3, 4, 7].flatMap(q => COSTS[q].map((c, i) => q + '-' + i)), COATS.flatMap((q, a) => q.map((c, i) => 'skin-' + a + '-' + i))));
   if (!save.cards) save.cards = {}; for (const c of MAZO.CARDS) save.cards[c.id] = save.cards[c.id] || 1;
+  save.dias = { d: '', n: 0, ...save.dias, top: max(10, (save.dias && save.dias.top) || 0) }; // el unicornio
   suma('ach', ACH.map(a => a[0])); write(); hudTop(); if (state === 'home' || state === 'over') $('passportCount').textContent = save.visited.filter(isCity).length + ' / ' + cityIds().length;
 }
 const CHEATS = [
@@ -995,6 +999,7 @@ function bindUI() {
     if (e.ctrlKey || e.metaKey || e.altKey) return; // los atajos del navegador no son del juego
     if ($('quitDialog').open || (e.target === $('quitRun') && ['Enter',' '].includes(e.key))) return;
     if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return; /* escribiendo el código de progreso */
+    if (!$('dias').hidden) { if (e.key === 'Escape') $('closeDias').click(); return; }
     if (!$('perfiles').hidden) { if (e.key === 'Escape') $('closePerfiles').click(); return; }
     if (!$('daily').hidden || !$('codeSheet').hidden) { if (e.key === 'Escape') { $('daily').hidden = $('codeSheet').hidden = true; } return; }
     if (e.repeat) return; const k = e.key;

@@ -261,6 +261,7 @@ function addObj(o) {
 }
 /* vecina asomada al balcón: sostiene la cuerda de la canasta */
 const vecinaSpr = n => cache('vecina' + n, () => S(11, 12, () => { const p = ['#2b2440', '#8a8a96', '#5a3a2a'][n - 1], r = ['#e8455a', '#ffd23a', '#fff4d8'][n - 1]; EB(1, 0, 7, 7, p); EB(2, 1, 6, 6, SKINS[3]); R(2, 1, 6, 2, p); P(6, 4, INK); R(1, 7, 7, 5, r); L(6, 8, 10, 10, SKINS[3], 2); }));
+let haciaAve = () => false; // ¿la caída va derecho a un pájaro de una bandada? (97-ataques)
 const CUELGA = ['ice', 'rp', 'pd', 'hg']; // lo que cae o cuelga (carámbanos, sogas, péndulos, tendederos): en el paseo no aparece
 function addHz(id, x, h, extra) {
   const d = (extra && extra.vr) || HZ[id]; if (!d || zenWalk() && CUELGA.includes(d.b)) return null; // vr: la misma ficha en otra talla (97-ataques)
@@ -309,7 +310,7 @@ function populate(x0, x1, lot) {
         const bl = d.balcon ? lot.B.plats.filter(q => q.k === 'balc' && q.h >= 40 && q.h <= 100 && lot.x + q.x1 - 8 >= x).pop() : null; if (bl) x = max(x, lot.x + bl.x0 + 8);
         addHz(id, x, 0, { ah: bl ? bl.h : min(lot.B.top - 7, lot.B.viga || 92), vec: bl ? 1 + fl(rand() * 3) : 0 });
       } else if (cls === 'pend' || cls === 'hang') { const ah = lot.B ? min(lot.B.top, 100) : 70; addHz(id, x, d.b === 'ice' ? min(ah, 86) - 13 : 0, { ah }); }
-      else if (cls === 'air') { addHz(id, x + (d.b === 'sw' ? 60 : 0), 0, d.b === 'fl' && d.y && d.y[0] < 20 && rand() < .6 ? { base: 6 + rand() * 2 } : {}); if (rand() < .2) coinArc(x - 26, 9, 2, 12); }
+      else if (cls === 'air') { const o = addHz(id, x + (d.b === 'sw' ? 60 : 0), 0, d.b === 'fl' && d.y && d.y[0] < 20 && rand() < .6 ? { base: 6 + rand() * 2 } : {}); if (o && o.largo) gap += o.largo; /* una bandada reserva la calle que ocupa */ else if (rand() < .2) coinArc(x - 26, 9, 2, 12); }
       else {
         const o = addHz(id, x, gh); const sH = sprH(frames(d)[0]);
         if (d.b !== 'pp' && rand() < .85) coinArc(x, gh + clamp(sH + 21, 32, 43), 5, 10);
@@ -657,7 +658,7 @@ function tick(dt) {
   }
   for (const p of plats) {
     if (p.dead || p === c.drop) continue;
-    if (dist >= p.x0 - 5 && dist <= p.x1 + 5 && py >= p.h - .5 && ny <= p.h && c.vy <= 0 && p.h > floor) { floor = p.h; on = p; }
+    if (dist >= p.x0 - 5 && dist <= p.x1 + 5 && py >= p.h - .5 && ny <= p.h && c.vy <= 0 && p.h > floor && !haciaAve(p.h)) { floor = p.h; on = p; }
   }
   if (c.drop && py < c.drop.h - 6) c.drop = null;
   if (ny <= floor) {
@@ -893,7 +894,8 @@ const camYE = () => camY + camE + (roofMode ? ROOF_LIFT : 0); // en los techos l
 function drawBack(routeY = rd(camY)) {
   const camY = camYE(); // al subir una cuesta el fondo queda más abajo, como visto desde arriba
   g.drawImage(L_sky, 0, 0); if(sky.live){travelLight();travelSky()} else cieloNoche(); // de noche, luna y estrellas en vez del sol (86-noche.js)
-  if (T.cloudC) for (const c of clouds) { const s = cache('cl' + c.k + T.cloudC, () => tinted(cloudSpr(c.k), T.cloudC)); g.drawImage(s, rd(c.x), rd(c.y + camY * .1)); }
+  const nub = nublado(); if (nub > 0) cieloGris(nub);
+  if (T.cloudC && nub < 1) for (const c of clouds) { const s = cache('cl' + c.k + T.cloudC, () => tinted(cloudSpr(c.k), T.cloudC)); g.globalAlpha = 1 - nub; g.drawImage(s, rd(c.x), rd(c.y + camY * .1)); g.globalAlpha = 1; }
   if (L_far && !(roofMode && RS().noFar)) {
     const y=GY-L_far.height+10+rd(camY*.2)-(richArt()?LEJOS_SUBE[z]||0:0);
     if(z===15){
@@ -1304,7 +1306,10 @@ function dayPart() {
   if (sky.live) return sky.night > .5 ? 'noche' : max(sky.dusk || 0, sky.dawn || 0) > .35 ? 'tarde' : base;
   return sky.tint === '#ffb88a' ? 'tarde' : base;
 }
-const hourSpr = (h, k) => cache('hora' + h + k, () => h === 'dia' ? draw(9, 9, () => { // k alterna dos cuadros: rayos que giran, estrella que titila
+const hourSpr = (h, k) => cache('hora' + h + k, () => h === 'lluvia' ? draw(9, 9, () => { // nube con gotas que caen
+  R(2, 0, 5, 1, INK); R(1, 1, 7, 1, INK); R(0, 2, 9, 4, INK); R(3, 1, 3, 1, '#e4ebf5'); R(1, 3, 7, 2, '#b4bfce'); R(2, 2, 5, 1, '#e4ebf5'); R(2, 4, 6, 1, '#97a4b8');
+  for (const [x, y] of k ? [[2, 6], [6, 6], [4, 7]] : [[2, 7], [6, 7], [4, 6]]) R(x, y, 1, 2, '#7cc8ff');
+}) : h === 'dia' ? draw(9, 9, () => { // k alterna dos cuadros: rayos que giran, estrella que titila
   EB(1, 1, 7, 7, INK); EB(2, 2, 5, 5, '#ffd83a'); R(3, 3, 2, 1, '#fff6b0'); P(3, 4, '#fff6b0'); for (const [x, y] of k ? [[1, 1], [7, 1], [1, 7], [7, 7]] : [[4, 0], [4, 8], [0, 4], [8, 4]]) P(x, y, '#ffe070');
 }) : S(7, 7, () => {
   if (h === 'tarde') { EB(0, 0, 7, 7, (i, j) => j < 4 ? (j < 2 ? '#ffd25a' : '#ff9a3a') : null); R(0, 4, 7, 1, '#ff6a7a'); R(1, 5, 5, 1, '#c84a8a'); R(2, 6, 3, 1, '#8a3a8a'); }
@@ -1335,7 +1340,7 @@ function drawHUD() {
   const x0=rd((W-flagSpace-tw(cityLabel)-hourSpace-tw(tailLabel))/2), x1=x0+flagSpace, x2=x1+tw(cityLabel);
   if(flagSpace)tripFlag(x0,by+5);
   txo(cityLabel, x1, by + 6, CREAM, INK);
-  if(hourOn)g.drawImage(hourSpr(dayPart(),fl(t*1.5)%2),x2+4,by+4);
+  if(hourOn)g.drawImage(hourSpr(nublado() > .5 ? 'lluvia' : dayPart(),fl(t*1.5)%2),x2+4,by+4);
   if(tailLabel)txo(tailLabel, x2+hourSpace, by + 6, CREAM, INK);
   { // poderes activos: una ficha por cada uno, con su ícono y lo que le queda
     const ch = []; if (suit) ch.push(['armor', '']); if (djUses > 0) ch.push(['wings', '×' + djUses]); if (fireShots > 0) ch.push(['fire0', '×' + fireShots]);
@@ -1403,6 +1408,22 @@ function travelLight(){
  sky.amount=ramp(u/4)*ramp((20-u)/4);
  sky.bolt=sky.kind==='storm'?max(0,1-abs(u-10)*2):0;
 }
+/* Cielo de lluvia, igual para todas las ciudades: vela gris, techo de nubes con dos formas y una nube siempre delante del sol. */
+const nublado = () => roofMode && RS().indoor ? 0 : T.amb?.[0] === 'rain' ? 1 : sky.rain ? (sky.live ? sky.amount : 1) : 0;
+const FORMAS = [[84, 26, [[0, 12, 30, 14], [14, 4, 28, 20], [36, 0, 26, 22], [56, 7, 27, 18]]], [58, 20, [[0, 8, 24, 12], [14, 1, 24, 17], [32, 6, 25, 13]]]];
+const nubeGris = (k, n) => cache('nubeGris' + k + '_' + n, () => { // n: 0 de día a 4 de noche
+  const [w, h, bolas] = FORMAS[k], c = (d, o) => mix(d, o, n / 4), cl = c('#b4bfce', '#4a5478'), me = c('#97a4b8', '#363e60'), os = c('#7c8aa2', '#272e4c');
+  return S(w, h, () => { for (const [x, y, a, b] of bolas) EB(x, y, a, b, cl); for (const [x, y, a, b] of bolas) EB(x + 1, y + 3, a - 2, b - 3, me); for (const [x, y, a, b] of bolas) EB(x + 3, y + fl(b * .62), a - 5, ce(b * .38), os); }, { ol: null });
+});
+function cieloGris(k) {
+  const a = g.globalAlpha, n = sky.live ? rd(sky.night * 4) : sky.tint === '#99a1ea' || T.dark || lum(T.sky[0]) < .3 ? (T.sun && !T.sun[4] ? 2 : 4) : 0, y0 = rd(camY * .1);
+  g.globalAlpha = a * k * .62; R(0, 0, W, H, mix('#a3afc0', '#2a3152', n / 4)); g.globalAlpha = a * k;
+  const fila = (f, y, paso, v) => { const o = t * v + viewX() * .02 + f * 31, i0 = fl(o / paso); for (let i = i0 - 1; i * paso - o < W + 4; i++) { const s = nubeGris((i * 7 + f & 3) === 0 ? 1 : f, n); g.drawImage(s, rd(i * paso - o), y + y0 + (i * 5 + f * 3 & 7)); } };
+  fila(1, rd(GY * .15), 71, 2.2); fila(0, rd(GY * .03), 62, 3.4); fila(0, -12, 54, 4.6);
+  if (T.sun) { const x = T.sun[0] * W + sin(t * .25) * 4, y = (nocheN() > .5 ? clamp(T.sun[1], .2, .36) : T.sun[1]) * GY; for (const [k2, dx, dy] of [[1, 6, -8], [0, 0, 3]]) { const s = nubeGris(k2, n); g.drawImage(s, rd(x + dx - s.width / 2), rd(y + dy - s.height / 2)); } } // de noche la luna va más arriba
+  if (sky.bolt) { g.globalAlpha = a * sky.bolt; const x = fl(.73 * W), y = rd(GY * .15) + 14; L(x, y, x - 11, y + 18, CREAM); L(x - 11, y + 18, x - 3, y + 16, CREAM); L(x - 3, y + 16, x - 16, y + 38, CREAM); } // el rayo sale de la base de las nubes
+  g.globalAlpha = a;
+}
 function travelSky(){
  const alpha=g.globalAlpha;
  function veil(a,color){if(a>0){g.globalAlpha=alpha*a;R(0,0,W,H,color)}}
@@ -1411,7 +1432,6 @@ function travelSky(){
  g.globalAlpha=alpha*sky.night;
  if(!LUNA[z])for(let i=1;i<=45;i++)R(i*83%W,fl((i*47)%(GY*.53)),i%6?1:2,1,CREAM);
  veil((sky.rain?.32:0)*sky.amount,'#344366');
- if(sky.bolt){g.globalAlpha=alpha*sky.bolt;const x=fl(.73*W);L(x,0,x-11,18,CREAM);L(x-11,18,x-3,16,CREAM);L(x-3,16,x-16,38,CREAM)}
  g.globalAlpha=alpha;
 }
 function cityStrip(cv,x,y){

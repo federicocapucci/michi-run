@@ -105,8 +105,57 @@ const esQuad = f => f.length === 6; // los animales de mkQuad: 4 cuadros de paso
     }
   };
 
+  /* ---- pájaros (y todo lo que vuela como ellos) ----
+     Cada uno sale con un plan: atacar (picada, rasante o cambio de altura), pasar de largo a su altura, o venir en bandada.
+     El que pasa de largo tiene fijo el punto donde se cruza con el michi (o.x) y llega volando hacia ahí (o.ox): así nunca se junta con otro peligro.
+     La bandada va separada justo lo que dura un rebote: si se pisa al primero, los demás quedan abajo de los pies. */
+  const VUELO = .32; // cuánto avanza el pájaro por cada píxel que avanza el michi
+  const ave = d => d.b === 'sw' || d.b === 'fl' && d.k === 'flee' && !d.ghost && !d.ry;
+  const REBOTE = 250; // la velocidad con la que se sale de un pisotón
+  const nivel = () => { const r = rand(); return r < .25 ? 6 + rand() * 2 : r < .65 ? 20 + rand() * 12 : 42 + rand() * 18; }; // a ras (saltar o deslizar), media altura (quedarse abajo o pisarlo) o alto
+  const dePaso = (o, base, piso = 0) => { o.pasa = 1; o.pat = null; o.piso = piso; o.base = piso + base; o.h = o.base; o.ox = max(0, o.x - dist) * VUELO; o.st = 0; return o; };
+  function bandada(o, id) {
+    const G = GRAV * (T.g || 1), sp = speedNow(), n = 3 + (rand() < .35 + stage * .04) + (stage > 5 && rand() < .3), paso = pick([0, 0, 5, -4]);
+    let base = paso < 0 ? 30 : 21 + rand() * 4, x = o.x + sp * .35; const grupo = { n, k: 0 }, x0 = o.x; o.x = x; dePaso(o, base); o.band = grupo;
+    coinArc(x - sp * .22, base + 4, 2, 10);
+    for (let i = 1; i < n; i++) { const dx = sp * (REBOTE + sqrt(REBOTE * REBOTE - 2 * G * paso)) / G; coinArc(x + dx / 2, base + 38, 1); x += dx; base += paso; const q = addHz0(id, x, 0, {}); if (!q) break; dePaso(q, base); q.band = grupo; }
+    o.largo = x - x0 + sp * .55; // y lugar para caer
+    return o;
+  }
+  const addHz1 = addHz;
+  addHz = function (id, x, h, extra) {
+    const o = addHz1(id, x, h, extra); if (!o || demo || zenWalk() || boss || !ave(o.d)) return o;
+    if (roofMode) { // en los techos el lugar ya está medido: solo cambia la altura
+      if (o.d.b === 'sw' && rand() < .45) dePaso(o, rand() < .5 ? 22 + rand() * 8 : 42 + rand() * 14, o.b0 || 0); else if (o.d.b === 'fl' && o.d.v >= 60 && rand() < .35) { o.base += 17; o.h = o.base; }
+      return o;
+    }
+    if (!enCalle) return o; const r = rand();
+    return r < .4 ? o : r < .72 ? dePaso(o, nivel()) : bandada(o, id);
+  };
+  const cruza = q => { const qx = q.x + (q.pasa ? 0 : q.ox || 0), sp = speedNow(), v = q.pasa || q.d.b === 'sw' ? 0 : (q.vv || q.d.v || 0) * (q.vv ? 1 : q.vk || 1); return dist + sp * (qx - dist) / (sp + v); }; // dónde se va a encontrar con el michi
+  function vuela(o, dt, sp) {
+    if (o.corre) { const m = clamp(o.corre, -45 * dt, 45 * dt); o.x += m; o.corre -= m; }
+    o.tm += dt; o.fr = (o.tm * (o.d.fps || 8)) % frames(o.d).length; const dx = o.x - dist; o.ox = dx * VUELO;
+    if (!o.sube && !roofMode && dx > sp * .55 && dx < sp * 2.6) { // si ahí también hay algo para saltar o un pozo, se va para arriba
+      const m = o.x, a = sp * .42; if (isPitNear(m, 44) || objs.some(q => q !== o && !q.gone && !q.onPl && (q.t === 'drop' || q.t === 'hz' && !q.hid && !(q.pasa && (q.band === o.band || q.sube))) && abs((q.t === 'hz' ? cruza(q) : q.x) - m) < a + (q.t === 'hz' ? sprW(frames(q.d)[0]) / 2 : 0))) for (const q of o.band ? objs.filter(q => q.band === o.band) : [o]) q.sube = 1;
+    }
+    if (o.sube) o.base += clamp(o.piso + 66 - o.base, 0, 110 * dt);
+    o.h = o.base + (o.band ? 0 : sin(clock * 2.3 + o.ph) * 2);
+  }
+  haciaAve = h => { // en la calle, el balcón o el toldo que se cruza no corta la cadena de rebotes
+    if (roofMode || boss) return false; const G = GRAV * (T.g || 1), sp = speedNow();
+    return objs.some(q => { if (!q.band || q.gone || q.sube) return false; const hb = hurtBox(q), top = hb ? hb[2] + hb[1] : 1e9; return top < h && abs(q.x + (q.corre || 0) - dist - sp * (cat.vy + sqrt(cat.vy ** 2 + 2 * G * max(0, cat.y - top))) / G) < 9; });
+  };
+  const defeat1 = defeat;
+  defeat = function (o, how) {
+    const r = defeat1(o, how); if (r && o.band && how === 'stomp') for (const q of objs) if (q !== o && q.band === o.band && !q.gone) q.corre = (q.corre || 0) + dist - o.x; // los que quedan se acomodan a donde cayó el michi: el próximo rebote vuelve a dar justo
+    if (r && o.band && how === 'stomp' && ++o.band.k === o.band.n) { score += 50; floatTxt(words280('¡BANDADA! +50', 'FLOCK! +50', 'REVOADA! +50'), dist, cat.y + 34, '#8dfff6'); sfx('star'); }
+    return r;
+  };
+
   const updHz0 = updHz;
   updHz = function (o, dt, sp) {
+    if (o.pasa && !zenWalk()) return vuela(o, dt, sp);
     if (o.madre) { if (o.madre.gone) o.madre = null; else { updHz0(o, dt, sp); o.x = o.madre.x + o.md; return; } } // la cría no se separa de la madre
     if (o.pat && !zenWalk() && !boss && !roofMode && !o.onPl && !o.gone) {
       const dx = o.x - dist; if (o.at || dx > 0) { o.tm += dt; if (PATRON[o.pat](o, dt, sp, dx, W - CX - 14)) return; o.tm -= dt; }

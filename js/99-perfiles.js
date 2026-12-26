@@ -60,7 +60,7 @@ const recorta = s => { // sin los bordes transparentes, para que el dibujo llene
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (d[(j * w + i) * 4 + 3]) { x0 = min(x0, i); x1 = max(x1, i); y0 = min(y0, j); y1 = max(y1, j); }
   const c = mk(x1 - x0 + 1, y1 - y0 + 1); c.getContext('2d').drawImage(s, -x0, -y0); return c;
 };
-const avatar = (p, e = 2) => { const c = bigCanvas(cache('avatar' + p.a + '-' + p.s, () => recorta(petSprite([p.a, 0, 0, 0, 0, p.s], 'idle', 0))), e); c.setAttribute('aria-hidden', 'true'); return c; };
+const avatar = (p, e = 3) => { const c = bigCanvas(cache('avatar' + p.a + '-' + p.s, () => recorta(petHead(p.a, p.s))), e); c.setAttribute('aria-hidden', 'true'); return c; };
 const nombreEl = (p, tag = 'b') => { const b = atlasEl(tag, nombreDe(p)); b.setAttribute('translate', 'no'); return b; }; // los nombres no se traducen
 const nota = (msg, malo) => { const n = $('perfilNota'); n.textContent = msg || ''; n.className = malo ? 'malo' : ''; };
 function pintaPerfil() { const p = perfilActivo(), b = $('perfilBtn'); if (!p) return; b.replaceChildren(avatar(p), nombreEl(p, 'span')); b.setAttribute('aria-label', words280('Perfiles. Ahora juega ', 'Profiles. Now playing: ', 'Perfis. Agora joga ') + nombreDe(p)); }
@@ -72,7 +72,7 @@ function abrePerfiles() {
     const row = atlasEl('div', '', 'pfila'), b = atlasButton('', () => { sfx('ui'); if (p.k !== perfiles.act && !usaPerfil(p.k)) nota(words280('No se pudo guardar en este navegador.', 'Couldn’t save in this browser.', 'Não foi possível salvar neste navegador.'), true); else { perfilElegido = true; $('perfiles').hidden = true; if (state === 'cover') mode('home'); } }, 'pficha' + (p.k === perfiles.act ? ' gold' : ''));
     let s = save; if (p.k !== perfiles.act) try { s = leeSave('michiRun' + p.k); } catch { s = fresh(); }
     const n = s.visited.filter(isCity).length;
-    b.append(avatar(p, 3), nombreEl(p), atlasEl('small', n + words280(n === 1 ? ' ciudad' : ' ciudades', n === 1 ? ' city' : ' cities', n === 1 ? ' cidade' : ' cidades') + ' · ' + s.money + words280(' monedas', ' coins', ' moedas')));
+    b.append(avatar(p, 4), nombreEl(p), atlasEl('small', n + words280(n === 1 ? ' ciudad' : ' ciudades', n === 1 ? ' city' : ' cities', n === 1 ? ' cidade' : ' cidades') + ' · ' + s.money + words280(' monedas', ' coins', ' moedas')));
     if (p.k === perfiles.act) b.setAttribute('aria-current', 'true');
     const e = atlasButton('✎', () => { sfx('ui'); editaPerfil(p); }, 'pedit'); e.setAttribute('aria-label', words280('Editar ', 'Edit ', 'Editar ') + nombreDe(p)); row.append(b, e); box.append(row);
   }
@@ -84,14 +84,13 @@ function editaPerfil(p) { // p = null: perfil nuevo
   box.replaceChildren(); box.className = 'pform'; nota(''); $('perfilTitulo').textContent = p ? words280('Editar perfil', 'Edit profile', 'Editar perfil') : words280('Nuevo perfil', 'New profile', 'Novo perfil');
   const vista = atlasEl('div', '', 'pvista'), lab = atlasEl('label', words280('Nombre', 'Name', 'Nome')), inp = document.createElement('input');
   inp.type = 'text'; inp.id = 'perfilNombre'; inp.maxLength = 24; inp.autocomplete = 'off'; inp.spellcheck = false; inp.enterKeyHint = 'done'; inp.value = p ? nombreDe(p) : ''; inp.placeholder = nombrePorDefecto(d.k); lab.htmlFor = inp.id; lab.append(inp); inp.oninput = () => { inp.removeAttribute('aria-invalid'); nota(''); };
-  const animales = atlasEl('div', '', 'pgrilla'), razas = atlasEl('div', '', 'pgrilla');
-  const boton = (a, s, etiqueta, f) => { const b = atlasButton('', f); b.append(avatar({ a, s }, 2)); b.setAttribute('aria-label', tr(etiqueta)); b.title = tr(etiqueta); return b; };
-  const marca = () => {
-    vista.replaceChildren(avatar(d, 5)); [...animales.children].forEach(b => { const on = +b.dataset.a === d.a; b.classList.toggle('gold', on); b.setAttribute('aria-pressed', String(on)); });
-    razas.replaceChildren(...COATS[d.a].map((c, s) => { const b = boton(d.a, s, c[0], () => { d.s = s; sfx('ui'); marca(); razas.children[s].focus({ preventScroll: true }); }); b.classList.toggle('gold', s === d.s); b.setAttribute('aria-pressed', String(s === d.s)); return b; }));
-  };
-  COATS.forEach((c, a) => { if (a === CHUPA && !available(MANSION) && d.a !== CHUPA) return; const b = boton(a, 0, NAMES[0][a], () => { d.a = a; d.s = 0; sfx('ui'); marca(); }); b.dataset.a = a; animales.append(b); }); // el Chupacabras sigue siendo secreto
-  marca();
+  // un solo menú: primero todos los animales con su color de siempre y después las demás razas. El Chupacabras y el unicornio aparecen cuando se consiguen
+  const cual = atlasEl('span', ''), tira = atlasEl('div', '', 'ptira'), menu = atlasEl('div', '', 'pavatares'), nombreAv = (a, s) => tr(NAMES[0][a]) + ' · ' + tr(COATS[a][s][0]); cual.setAttribute('translate', 'no');
+  const marca = () => { vista.replaceChildren(avatar(d, innerHeight > 480 ? 7 : 5), cual); cual.textContent = nombreAv(d.a, d.s); [...tira.children].forEach(b => { const on = +b.dataset.a === d.a && +b.dataset.s === d.s; b.classList.toggle('gold', on); b.setAttribute('aria-pressed', String(on)); }); };
+  for (let s = 0; s < 5; s++) COATS.forEach((c, a) => { if (!c[s] || (mascotaCerrada(a) && d.a !== a)) return; const b = atlasButton('', () => { d.a = a; d.s = s; sfx('ui'); marca(); }); b.append(avatar({ a, s }, 3)); b.dataset.a = a; b.dataset.s = s; b.title = nombreAv(a, s); b.setAttribute('aria-label', b.title); tira.append(b); });
+  const pasa = v => { const b = atlasEl('span', v < 0 ? '‹' : '›', 'ppasa'); b.setAttribute('aria-hidden', 'true'); b.onclick = () => { sfx('ui'); tira.scrollBy({ left: v * tira.clientWidth * .8, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' }); }; return b; }; // no es un botón a propósito: con teclado o control se pasa de tarjeta en tarjeta
+  tira.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault(); tira.scrollLeft += e.deltaY; }, { passive: false });
+  menu.append(pasa(-1), tira, pasa(1)); marca();
   const pie = atlasEl('div', '', 'ppie'), guardar = atlasButton(words280('Guardar', 'Save', 'Salvar'), () => {
     leePerfiles(); if (!p && perfiles.list.some(q => q.k === d.k)) { d.k = [1, 2, 3].find(k => !perfiles.list.some(q => q.k === k)); if (!d.k) { abrePerfiles(); return; } } // otra pestaña ocupó el lugar: nunca se pisa un progreso
     const err = nombreError(inp.value, d.k); if (err) { nota(err, true); inp.setAttribute('aria-invalid', 'true'); inp.focus(); beep(185); return; }
@@ -100,7 +99,8 @@ function editaPerfil(p) { // p = null: perfil nuevo
     sfx('souv'); if (!p) { usaPerfil(d.k, ajustesDe(save)); $('perfiles').hidden = true; } else { pintaPerfil(); abrePerfiles(); }
   }, 'gold');
   pie.append(atlasButton(words280('Volver', 'Back', 'Voltar'), abrePerfiles), guardar); inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); guardar.click(); } };
-  box.append(vista, lab, atlasEl('small', words280('Elegí tu animal', 'Pick your animal', 'Escolha seu animal')), animales, atlasEl('small', words280('y su raza', 'and its breed', 'e a raça')), razas, pie);
+  box.append(vista, lab, atlasEl('small', words280('Elegí tu avatar', 'Pick your avatar', 'Escolha seu avatar')), menu, pie);
+  { const on = tira.querySelector('.gold'); if (on) tira.scrollLeft = on.offsetLeft - tira.offsetLeft - (tira.clientWidth - on.offsetWidth) / 2; } // al editar, arranca en el que ya tiene
   if (p && perfiles.list.length > 1) box.append(atlasButton(words280('Borrar este perfil', 'Delete this profile', 'Apagar este perfil'), () => borraPerfil(p), 'pborrar'));
 }
 function borraPerfil(p) {
@@ -113,13 +113,24 @@ function borraPerfil(p) {
 }
 function iniciaPerfiles() {
   leePerfiles(); pintaPerfil(); $('perfilBtn').onclick = () => { wake(); sfx('ui'); abrePerfiles(); }; $('closePerfiles').onclick = () => { $('perfiles').hidden = true; if (state === 'cover') mode('home'); };
-  const enter0 = $('enter').onclick; $('enter').onclick = e => { enter0(e); if (perfiles.list.length > 1 && !perfilElegido) { perfilElegido = true; abrePerfiles(); } else avisaNavidad(); }; // con varios perfiles, la primera vez pregunta quién juega
-  $('aviso').onclick = () => { $('aviso').hidden = true; };
+  const enter0 = $('enter').onclick; $('enter').onclick = e => { enter0(e); if (perfiles.list.length > 1 && !perfilElegido) { perfilElegido = true; abrePerfiles(); } else if (!premioPendiente()) avisaNavidad(); }; // con varios perfiles, la primera vez pregunta quién juega
 }
 
 /* ---- avisos de abajo ---- */
 let avisoT = 0;
-function avisa(msg, f) { const a = $('aviso'); clearTimeout(avisoT); a.textContent = msg; a.hidden = false; a.onclick = () => { a.hidden = true; if (f) f(); }; avisoT = setTimeout(() => { a.hidden = true; }, 8000); }
+// queda siempre arriba del botón de abajo (Empezar en la portada, Portada en el menú), sin taparlo
+function ubicaAviso() {
+  const a = $('aviso'); if (a.hidden) return; const b = [$('enter'), $('backCover')].find(q => q.offsetParent || q.getClientRects().length); 
+  const r = b ? b.getBoundingClientRect() : { top: innerHeight - 24, left: 0, width: innerWidth }; /* en el menú corto no hay botón abajo */ a.style.bottom = innerHeight - r.top + (innerHeight > 480 ? 14 : 6) + 'px'; a.style.left = r.left + r.width / 2 + 'px';
+}
+function guardaAviso() { const a = $('aviso'); clearTimeout(avisoT); a.classList.remove('se'); avisoT = setTimeout(() => { a.hidden = true; }, 360); }
+// aparece solo, se queda un rato y se va; solo se puede tocar si lleva a algún lado
+function avisa(msg, f) {
+  const a = $('aviso'); clearTimeout(avisoT); a.textContent = msg; a.classList.toggle('toca', !!f); a.tabIndex = f ? 0 : -1; a.hidden = false; ubicaAviso(); void a.offsetWidth; a.classList.add('se');
+  a.onclick = () => { guardaAviso(); if (f) f(); }; avisoT = setTimeout(guardaAviso, f ? 6500 : 4200);
+}
+addEventListener('resize', () => requestAnimationFrame(ubicaAviso));
+{ const mode0 = mode; mode = function (...q) { const r = mode0(...q); ubicaAviso(); return r; }; }
 // una partida que quedó abierta cuando se cerró el juego: se cobra una sola vez al volver
 function cobraPend() {
   let q = null; try { q = normalizeSave({ pend: JSON.parse(localStorage[saveKey + 'Pend'] || 'null') }).pend; } catch { }

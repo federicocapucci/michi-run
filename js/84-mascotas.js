@@ -1,27 +1,28 @@
 'use strict';
 /* ============ Habilidades de las mascotas, cartas de mejora al cruzar un portal y comodidades ============
    PERKS[i].m suma a las cuentas del motor (ver mod() en 65-game.js): life corazones · jump salto · magnet radio del imán · luck chance de moneda
-   extra · items mejoras más seguido · slide deslizada más larga · kick alcance de la patada · score puntos · air doble salto cada 6 s. */
+   extra · items mejoras más seguido · cards tarjetas de más para elegir · slide deslizada más larga · kick alcance de la patada · score puntos · air doble salto cada 6 s. */
 const PERKS = [
-  { es: 'Equilibrado: 10% más puntos al correr y pegar.', en: 'Balanced: 10% more points for running and hitting.', pt: 'Equilibrado: 10% mais pontos ao correr e bater.', m: { score: .1 } },
+  { es: '10% más puntos al correr y pegar.', en: '10% more points for running and hitting.', pt: '10% mais pontos ao correr e bater.', m: { score: .1 } },
   { es: 'Salta más alto.', en: 'Jumps higher.', pt: 'Pula mais alto.', m: { jump: .1 } },
-  { es: 'Olfato: atrae monedas de lejos.', en: 'Keen nose: attracts coins from afar.', pt: 'Faro: atrai moedas de longe.', m: { magnet: 26 } },
-  { es: 'Ahorrador: 1 de cada 4 monedas vale una más.', en: 'Saver: 1 in 4 coins is worth one more.', pt: 'Poupador: 1 em cada 4 moedas vale uma a mais.', m: { luck: .25 } },
+  { es: 'Atrae monedas de lejos.', en: 'Attracts coins from afar.', pt: 'Atrai moedas de longe.', m: { magnet: 26 } },
+  { es: '1 de cada 4 monedas vale una más.', en: '1 in 4 coins is worth one more.', pt: '1 em cada 4 moedas vale uma a mais.', m: { luck: .25 } },
   { es: 'Doble salto cada 6 segundos.', en: 'Double jump every 6 seconds.', pt: 'Pulo duplo a cada 6 segundos.', m: { air: 1 } },
   { es: 'Un corazón extra.', en: 'One extra heart.', pt: 'Um coração extra.', m: { life: 1 } },
-  { es: 'Encuentra mejoras un 35% más seguido.', en: 'Finds power-ups 35% more often.', pt: 'Encontra melhorias 35% mais vezes.', m: { items: .35 } },
-  { es: 'Rugido: cada 10 segundos, la patada espanta a todos.', en: 'Roar: every 10 seconds, a kick scares everyone.', pt: 'Rugido: a cada 10 segundos, o chute espanta todos.', m: { roar: 1 } },
-  { es: 'Vampiro: recupera un corazón cada 8 enemigos.', en: 'Vampire: heals a heart every 8 enemies.', pt: 'Vampiro: recupera um coração a cada 8 inimigos.', m: { vamp: 8 } },
-  { es: 'Caparazón: empieza con escudo y lo recupera cada 3 ciudades.', en: 'Shell: starts with a shield, renewed every 3 cities.', pt: 'Casco: começa com escudo, renovado a cada 3 cidades.', m: { shell: 1 } },
+  { es: 'Elige entre 3 tarjetas. Y halla mejoras un 35% más seguido.', en: 'Picks from 3 cards. Finds power-ups 35% more often.', pt: 'Escolhe entre 3 cartas. E acha melhorias 35% mais vezes.', m: { items: .35, cards: 1 } },
+  { es: 'Cada 10 segundos, la patada espanta a todos.', en: 'Every 10 seconds, a kick scares everyone.', pt: 'A cada 10 segundos, o chute espanta todos.', m: { roar: 1 } },
+  { es: 'Recupera un corazón cada 8 enemigos.', en: 'Heals a heart every 8 enemies.', pt: 'Recupera um coração a cada 8 inimigos.', m: { vamp: 8 } },
+  { es: 'Empieza con escudo y lo recupera en cada ciudad.', en: 'Starts with a shield, renewed in every city.', pt: 'Começa com escudo, renovado em cada cidade.', m: { shell: 1 } },
   { es: 'Desliza el doble de tiempo.', en: 'Slides twice as long.', pt: 'Desliza pelo dobro do tempo.', m: { slide: 1 } },
-  { es: 'Se regenera: un corazón cada 45 segundos.', en: 'Regenerates a heart every 45 seconds.', pt: 'Regenera um coração a cada 45 segundos.', m: { regen: 45 } }
+  { es: 'Recupera un corazón cada 45 segundos.', en: 'Regenerates a heart every 45 seconds.', pt: 'Regenera um coração a cada 45 segundos.', m: { regen: 45 } },
+  { es: 'Nada lo lastima 4 segundos en cada ciudad nueva.', en: 'Nothing hurts it for 4 seconds in each new city.', pt: 'Nada o machuca por 4 segundos em cada cidade nova.', m: { light: 1 } }
 ];
 const perkText = i => { const p = PERKS[i]; return p ? words280(p.es, p.en, p.pt) : ''; };
 
 {
   const tr3 = (es, en, pt) => { I18N.en[es] = en; I18N.pt[es] = pt; };
-  tr3('Tortuguita', 'Little turtle', 'Tartaruguinha'); tr3('Pingüino', 'Penguin', 'Pinguim'); tr3('Ajolote', 'Axolotl', 'Axolote');
-  for (const [es, en, pt] of [['Verde', 'Green', 'Verde'], ['Marina', 'Sea turtle', 'Marinha'], ['Terrestre', 'Tortoise', 'Terrestre'], ['Rubí', 'Ruby', 'Rubi'], ['Real', 'Royal', 'Real'], ['Emperador', 'Emperor', 'Imperador'], ['Azul', 'Blue', 'Azul'], ['Penacho', 'Crested', 'Penacho'], ['Chocolate', 'Chocolate', 'Chocolate'], ['Gris', 'Gray', 'Cinza'], ['Silvestre', 'Wild', 'Selvagem'], ['Dorado', 'Golden', 'Dourado'], ['Rosa', 'Pink', 'Rosa'], ['Melanoide', 'Melanoid', 'Melanoide']]) if (!I18N.en[es]) tr3(es, en, pt);
+  tr3('Tortuguita', 'Little turtle', 'Tartaruguinha'); tr3('Pingüino', 'Penguin', 'Pinguim'); tr3('Ajolote', 'Axolotl', 'Axolote'); tr3('Unicornio', 'Unicorn', 'Unicórnio');
+  for (const [es, en, pt] of [['Verde', 'Green', 'Verde'], ['Marina', 'Sea turtle', 'Marinha'], ['Terrestre', 'Tortoise', 'Terrestre'], ['Rubí', 'Ruby', 'Rubi'], ['Real', 'Royal', 'Real'], ['Emperador', 'Emperor', 'Imperador'], ['Azul', 'Blue', 'Azul'], ['Penacho', 'Crested', 'Penacho'], ['Chocolate', 'Chocolate', 'Chocolate'], ['Gris', 'Gray', 'Cinza'], ['Silvestre', 'Wild', 'Selvagem'], ['Dorado', 'Golden', 'Dourado'], ['Rosa', 'Pink', 'Rosa'], ['Melanoide', 'Melanoid', 'Melanoide'], ['Algodón', 'Cotton candy', 'Algodão-doce']]) if (!I18N.en[es]) tr3(es, en, pt);
 
   /* ---- dibujos de las cartas que no existían ---- */
   ITEMS.garra = () => S(13, 12, () => { for (const x of [1, 5, 9]) { L(x + 3, 0, x, 11, '#ffffff', 2); L(x + 4, 1, x + 1, 11, '#ff5a7a'); } });
@@ -50,7 +51,7 @@ const perkText = i => { const p = PERKS[i]; return p ? words280(p.es, p.en, p.pt
     { id: 'air', ic: 'nube', max: 1, ok: () => !pet('air'), n: ['Nube de bolsillo', 'Pocket cloud', 'Nuvem de bolso'], d: ['Un salto más en el aire cada 6 segundos.', 'One more jump in the air every 6 seconds.', 'Um pulo a mais no ar a cada 6 segundos.'], f: () => give('air', 1) },
     { id: 'shell', ic: 'caparazon', max: 1, ok: () => !pet('shell') && gmode !== 'endless', n: ['Caparazón prestado', 'Borrowed shell', 'Casco emprestado'], d: ['Escudo ahora y otro cada 3 ciudades.', 'A shield now and another every 3 cities.', 'Um escudo agora e outro a cada 3 cidades.'], f: () => { give('shell', 1); suit = true; } },
     { id: 'regen', ic: 'ronroneo', max: 2, ok: () => !pet('regen') && maxLife() > 1, n: ['Ronroneo', 'Purring', 'Ronronar'], d: ['Recuperás un corazón cada 60 segundos.', 'Restore a heart every 60 seconds.', 'Recupera um coração a cada 60 segundos.'], f: () => { runMods.regen = has('regen') ? 40 : 60; } },
-    { id: 'light', ic: 'burbuja', max: 2, ok: () => gmode !== 'endless', n: ['Burbuja', 'Bubble', 'Bolha'], d: ['Nada te lastima 4 segundos en cada ciudad nueva.', 'Nothing hurts you for 4 seconds in each new city.', 'Nada machuca você por 4 segundos em cada cidade nova.'], f: () => give('light', 1) },
+    { id: 'light', ic: 'burbuja', max: 2, ok: () => gmode !== 'endless' && !pet('light'), n: ['Burbuja', 'Bubble', 'Bolha'], d: ['Nada te lastima 4 segundos en cada ciudad nueva.', 'Nothing hurts you for 4 seconds in each new city.', 'Nada machuca você por 4 segundos em cada cidade nova.'], f: () => give('light', 1) },
     { id: 'thorn', ic: 'puas', max: 1, n: ['Pelo erizado', 'Bristled fur', 'Pelo arrepiado'], d: ['Si te pegan, caen todos los enemigos a la vista.', 'When you get hit, every enemy in sight falls.', 'Se você for atingido, todos os inimigos à vista caem.'], f: () => give('thorn', 1) },
     { id: 'roar', ic: 'rugido', max: 1, ok: () => !pet('roar'), n: ['Rugido', 'Roar', 'Rugido'], d: ['Cada 10 segundos, la patada espanta a todos.', 'Every 10 seconds, a kick scares everyone.', 'A cada 10 segundos, o chute espanta todos.'], f: () => give('roar', 1) },
     { id: 'combo', ic: 'rayo', max: 2, n: ['Racha eléctrica', 'Electric streak', 'Sequência elétrica'], d: ['Los golpes seguidos aguantan 3 segundos más.', 'Your hit streak lasts 3 more seconds.', 'Os golpes seguidos duram mais 3 segundos.'], f: () => give('combo', 1) },
@@ -81,7 +82,9 @@ const perkText = i => { const p = PERKS[i]; return p ? words280(p.es, p.en, p.pt
   const css = document.createElement('style'); css.textContent = `
 #cards{z-index:7;background:#150b28c9}#cards article{width:min(96vw,640px);display:grid;gap:12px;text-align:center;background:none;border:0;box-shadow:none;overflow:visible}
 #cards h2{margin:0;font-size:clamp(19px,4.6vw,27px);color:#ffe07b;text-shadow:0 3px #2b1838}
-#cardRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#cardRow{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:10px;width:100%;max-width:calc(var(--n,2)*207px);margin:0 auto}
+#cardTime{display:grid;grid-template-columns:1fr 34px;align-items:center;gap:8px;width:min(100%,300px);margin:0 auto;font-size:18px;font-weight:900;color:#fff5db}#cardTime i{height:12px;border:3px solid #fff4d8;background:linear-gradient(90deg,var(--t,#6fe0a0) var(--p,100%),#1c1036 var(--p,100%))}#cardTime.poco{--t:#ff5a7a;color:#ffb3bd}
+#cardRow.azar button:not(.on){opacity:.35}
 #cardRow button{--c:#ffbb36;--k:5px;position:relative;display:grid;grid-template-rows:auto auto auto 1fr auto;justify-items:center;align-content:start;gap:8px;padding:0 9px 13px;min-height:218px;white-space:normal;border:0;border-radius:0;box-shadow:none;color:#fff5db;
  background:linear-gradient(var(--c),var(--c)) top/100% 25px no-repeat,#2f1b4d;
  clip-path:polygon(0 var(--k),var(--k) var(--k),var(--k) 0,calc(100% - var(--k)) 0,calc(100% - var(--k)) var(--k),100% var(--k),100% calc(100% - var(--k)),calc(100% - var(--k)) calc(100% - var(--k)),calc(100% - var(--k)) 100%,var(--k) 100%,var(--k) calc(100% - var(--k)),0 calc(100% - var(--k)));
@@ -104,15 +107,29 @@ const perkText = i => { const p = PERKS[i]; return p ? words280(p.es, p.en, p.pt
 .nextGoal{display:block;grid-column:1/-1;white-space:pre-line;margin-top:8px;padding:7px 10px;border-radius:10px;background:#1d1036;color:#9ff0d8;font:700 14px/1.35 system-ui}`;
   document.head.append(css);
   const box = document.createElement('div'); box.id = 'cards'; box.className = 'sheet'; box.hidden = true;
-  box.innerHTML = '<article role="dialog" aria-modal="true" aria-labelledby="cardsTitle"><h2 id="cardsTitle"></h2><div id="cardRow"></div></article>';
+  box.innerHTML = '<article role="dialog" aria-modal="true" aria-labelledby="cardsTitle"><h2 id="cardsTitle"></h2><div id="cardTime" role="timer"><i></i><span></span></div><div id="cardRow"></div></article>';
   document.body.append(box);
   const row = box.querySelector('#cardRow');
+  /* 10 segundos para elegir; si se acaban, sale una al azar. El reloj se frena si la pestaña queda oculta o si se abren los trucos. */
+  const ELEGIR = 10, reloj = box.querySelector('#cardTime'); let queda = 0, relojId = 0, relojT = 0, azar = false;
+  function pintaReloj() { const n = ce(queda); reloj.style.setProperty('--p', queda / ELEGIR * 100 + '%'); reloj.lastChild.textContent = n; reloj.classList.toggle('poco', n <= 3); }
+  function paraReloj() { clearInterval(relojId); relojId = 0; azar = false; row.classList.remove('azar'); }
+  function arrancaReloj() {
+    paraReloj(); queda = ELEGIR; relojT = performance.now(); pintaReloj();
+    relojId = setInterval(() => {
+      const now = performance.now(), dt = min(.3, (now - relojT) / 1000); relojT = now; if (box.hidden || state !== 'pick') { paraReloj(); return; }
+      if (document.hidden || !$('cheats').hidden) return;
+      const antes = ce(queda); queda -= dt; if (azar) { if (queda <= -.7) take(sel, true); return; }
+      if (queda <= 0) { azar = true; sel = fl(rand() * shown.length); mark(); row.classList.add('azar'); queda = 0; pintaReloj(); sfx('star'); return; } // se ve cuál salió antes de seguir
+      pintaReloj(); if (ce(queda) < antes && ce(queda) <= 3) sfx('ui');
+    }, 100);
+  }
   const mark = () => [...row.children].forEach((b, i) => b.classList.toggle('on', i === sel));
   function openCards() {
     const pool = CARDS.filter(c => (picks[c.id] || 0) < c.max && (!c.ok || c.ok())); shown = [];
-    while (shown.length < 3 && pool.length) shown.push(pool.splice(fl(rand() * pool.length), 1)[0]);
+    const cuantas = 2 + mod('cards'); while (shown.length < cuantas && pool.length) shown.push(pool.splice(fl(rand() * pool.length), 1)[0]);
     if (!shown.length) return;
-    row.replaceChildren(); sel = 0; openAt = performance.now(); state = 'pick'; cancelDown(); releaseJump(); inL = inR = tL = tR = 0;
+    row.replaceChildren(); row.style.setProperty('--n', shown.length); sel = 0; openAt = performance.now(); state = 'pick'; cancelDown(); releaseJump(); inL = inR = tL = tR = 0;
     $('controls').hidden = $('pause').hidden = true; box.querySelector('h2').textContent = words280('Elegí una mejora', 'Choose an upgrade', 'Escolha uma melhoria');
     const li = LANG === 'en' ? 1 : LANG === 'pt' ? 2 : 0;
     shown.forEach((c, i) => {
@@ -124,18 +141,19 @@ const perkText = i => { const p = PERKS[i]; return p ? words280(p.es, p.en, p.pt
       const desc = el('span', 'desc', c.d[li]); if (n && UP[c.id]) desc.append(el('span', 'up', UP[c.id](n)[li]));
       const cinta = el('span', 'kind'), rotulo = kind[li].toUpperCase(); cinta.setAttribute('aria-label', rotulo); cinta.append(bigCanvas(draw(tw(rotulo), 9, () => txt(rotulo, 0, 3, '#2b1838')), 2)); // con las letras de píxeles del juego
       b.append(cinta, slot, el('b', '', c.n[li]), desc, lvl);
-      b.onpointerenter = () => { sel = i; mark(); }; b.onclick = () => take(i); row.append(b);
+      b.onpointerenter = () => { if (azar) return; sel = i; mark(); }; b.onclick = () => take(i); row.append(b);
     });
-    mark(); box.hidden = false; sfx('star');
+    mark(); box.hidden = false; sfx('star'); arrancaReloj();
   }
-  function take(i) {
-    const c = shown[i]; if (!c || box.hidden || performance.now() - openAt < 600) return; // medio segundo de gracia: no se elige sin querer por venir saltando
+  function take(i, solo) {
+    const c = shown[i]; if (!c || box.hidden || azar && !solo || performance.now() - openAt < 600) return; // medio segundo de gracia: no se elige sin querer por venir saltando
+    paraReloj();
     picks[c.id] = (picks[c.id] || 0) + 1; seenPicks.push(c); const mz = save.cards || (save.cards = {}); mz[c.id] = (mz[c.id] || 0) + 1; stat('cartas'); c.f(); write(); box.hidden = true; state = 'run'; $('controls').hidden = $('pause').hidden = false;
     resumeT = .9; inv = max(inv, 1.6); say('✦ ' + c.n[LANG === 'en' ? 1 : LANG === 'pt' ? 2 : 0].toUpperCase() + ' ✦', 2); sfx('buy');
   }
   document.addEventListener('keydown', e => {
     if (!box.hidden) {
-      const k = e.key; e.stopImmediatePropagation(); if (e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); if (e.repeat) return;
+      const k = e.key; e.stopImmediatePropagation(); if (e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); if (e.repeat || azar) return;
       if ('123'.includes(k)) take(+k - 1); else if (k === 'ArrowLeft' || k === 'a') { sel = (sel + shown.length - 1) % shown.length; mark(); } else if (k === 'ArrowRight' || k === 'd') { sel = (sel + 1) % shown.length; mark(); } else if (k === 'Enter' || k === ' ') take(sel);
       return;
     }
@@ -146,11 +164,11 @@ const perkText = i => { const p = PERKS[i]; return p ? words280(p.es, p.en, p.pt
   /* ---- arranque y cambio de ciudad ---- */
   const run0 = startRun;
   startRun = function () {
-    picks = {}; seenPicks = []; offerT = 0; orbCd = []; hairT = koN = regenT = roarCd = airCd = resumeT = 0; endlessStage = 0; due = thornDue = false; comboTop = 0; box.hidden = true; run0();
+    picks = {}; seenPicks = []; offerT = 0; orbCd = []; hairT = koN = regenT = roarCd = airCd = resumeT = 0; endlessStage = 0; due = thornDue = false; comboTop = 0; box.hidden = true; paraReloj(); run0();
     if (mod('shell')) suit = true;
   };
   const next0 = nextCity;
-  nextCity = function () { next0(); if (demo || gmode === 'zen') return; if (has('light')) bless = max(bless, 1 + 3 * has('light')); if (mod('shell') && stage % 3 === 0) suit = true; if (!warping && stage % 2) offerT = .001; }; // una carta cada 2 ciudades (en el 1.er cruce, el 3.º, el 5.º...); las cartas salen en el momento de cruzar, antes de que el gato esté en plena carrera
+  nextCity = function () { next0(); if (demo || gmode === 'zen') return; if (mod('light')) bless = max(bless, 1 + 3 * mod('light')); if (mod('shell') && (pet('shell') || stage % 3 === 0)) suit = true; if (!warping && stage % 2) offerT = .001; }; // una carta cada 2 ciudades (en el 1.er cruce, el 3.º, el 5.º...); las cartas salen en el momento de cruzar, antes de que el gato esté en plena carrera
 
   /* ---- en cada cuadro ---- */
   // pelo erizado y jefes sin golpes: se anota el golpe acá y los enemigos caen en el cuadro siguiente
@@ -235,7 +253,7 @@ const perkText = i => { const p = PERKS[i]; return p ? words280(p.es, p.en, p.pt
   const store0 = store;
   store = function () {
     store0(); if (tab !== 0) return;
-    [...$('items').children].forEach((b, i) => { if (!PERKS[i] || b.querySelector('.perk') || (i === CHUPA && !available(MANSION))) return; const s = document.createElement('small'); s.className = 'perk'; s.textContent = '✦ ' + perkText(i); b.append(s); });
+    [...$('items').children].forEach((b, i) => { if (!PERKS[i] || b.querySelector('.perk') || mascotaCerrada(i)) return; const s = document.createElement('small'); s.className = 'perk'; s.textContent = '✦ ' + perkText(i); b.append(s); });
     $('notice').textContent = tr(NAMES[0][save.wear[0]]) + ' · ' + perkText(save.wear[0]);
   };
 
