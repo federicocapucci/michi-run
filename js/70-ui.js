@@ -4,6 +4,9 @@
 /* ---- guardado (se conserva lo del juego original: clave michiRun1) ---- */
 const fresh = () => ({ balance289:true, routes: [], offered: [], graphics:"auto", rumble:false, rich: 0, hits: 0, fruit: 0, watches: 0, skins: Array(NAMES[0].length).fill(0), visits: {}, quizWon: [], visited: [], lastStart: -1, recentStarts: [], runs: [], top: [], games: 0, bestDate: 0, best: 0, money: 0, owned: [], plv: {}, splitLife: true, splitRain: true, bosses: [], bossWins: 0, earned: 0, wear: [0, 0, 0, 1, 0], mute: false, musicOff: false, souv: [], legacySecrets: [], cards: {} });
 let save = fresh(), local = true, pendingWear = null;
+// Trucos: solo para Fede. Se activan por dispositivo con una clave (10 toques sobre la versión, en «Sobre el juego»; ver 99-app). Acá va su huella, nunca la clave.
+const CLAVE_TRUCOS = 'c4787d00bf315ea3cec79b77140576b58eb21041d876cb65e818184b354371c3';
+let esDueno = false; try { esDueno = localStorage.michiDueno === CLAVE_TRUCOS; } catch { }
 function normalizeSave(o) {
   o = o && typeof o === 'object' && !Array.isArray(o) ? o : {};
   const clean = Object.assign(fresh(), o);
@@ -11,7 +14,7 @@ function normalizeSave(o) {
   if(!['auto','high','low'].includes(clean.graphics))clean.graphics='auto';
   clean.rumble=clean.rumble===true;
   clean.zenStay=clean.zenStay===true;
-  for(const k of ['trucos','invicto'])if(o[k]===true)clean[k]=true;else delete clean[k]; // botón de trucos a la vista y truco de invencible
+  for(const k of ['trucos','invicto'])if(esDueno&&o[k]===true)clean[k]=true;else delete clean[k]; // botón de trucos a la vista y truco de invencible: sin la clave se apagan, también en un guardado o un código viejo
   for (const k of ['visited','owned','wear','skins','runs','top','souv','bosses','legacySecrets']) {
     if (!Array.isArray(clean[k])) clean[k] = fresh()[k];
   }
@@ -848,7 +851,7 @@ function pickCity(m, name, all) {
   for (const i of ids) { const b = document.createElement('button'); b.append(cityThumb(i, true), (doble(i) ? '★ ' : '') + TH[i].name); b.onclick = () => { if (doble(i)) { sfx('ui'); pickCamino(i, name); } else { zenVia = ''; startMode(m, i, all); } }; box.append(b); }
 }
 
-/* ---- trucos para probar: se abren escribiendo MIAU, o con 10 toques seguidos sobre las monedas o el cartel de pausa ---- */
+/* ---- trucos para probar: solo en un dispositivo con la clave (esDueno). Se abren escribiendo MIAU, o con 10 toques seguidos sobre las monedas o el cartel de pausa ---- */
 let cheatBuf = '';
 function cheatRun(f) { $('cheats').hidden = true; if (state !== 'pause' && state !== 'run') startRun(); mode('run'); f(); }
 let todoT = 0; // desbloquear todo se confirma con un segundo toque
@@ -878,6 +881,7 @@ const CHEATS = [
   ['Subir un nivel todas las mejoras', () => { if (!save.plv) save.plv = {}; for (const q of POWERS) { const lv = plv(q[0]); if (lv < q[2].length) { save.plv[q[0]] = lv + 1; if (!save.owned.includes(q[0])) save.owned.push(q[0]); } } write(); return 'Mejoras: ' + POWERS.map(q => q[1] + ' ' + plv(q[0])).join(' · '); }]
 ];
 function openCheats() {
+  if (!esDueno) return;
   if (state === 'run') mode('pause'); $('cheatList').replaceChildren();
   for (const s of document.querySelectorAll('.sheet')) if (s.id !== 'cheats' && s.id !== 'cards') s.hidden = true;
   clearTimeout(shopClosing); shopClosing = 0; pendingWear = null; $('mSay').hidden = true; musicSync(); // por si estaba abierta la tienda
@@ -885,8 +889,8 @@ function openCheats() {
   for (const [name, f, on] of CHEATS) { const b = document.createElement('button'), pinta = () => { b.textContent = typeof name === 'function' ? name() : name; if (on) { b.className = on() ? 'gold' : ''; b.setAttribute('aria-pressed', String(!!on())); } }; pinta(); b.onclick = () => { sfx('ui'); const msg = f(); pinta(); if (msg) $('cheatNote').textContent = msg; }; $('cheatList').append(b); }
   $('cheats').hidden = false;
 }
-function trucosBtn() { $('trucosBtn').hidden = !save.trucos || state === 'cover'; }
-function multiTap(el) { let n = 0, t0 = 0; el.addEventListener('click', () => { const now = performance.now(); if (now - t0 > 2000) n = 0; t0 = now; if (++n >= 10) { n = 0; openCheats(); } }); }
+function trucosBtn() { $('trucosBtn').hidden = !esDueno || !save.trucos || state === 'cover'; }
+function multiTap(el, f = openCheats) { let n = 0, t0 = 0; el.addEventListener('click', () => { const now = performance.now(); if (now - t0 > 2000) n = 0; t0 = now; if (++n >= 10) { n = 0; f(); } }); }
 function bindUI() {
   paintMenuIcons();
   $('full').innerHTML = icon('M2 2h8v3H5v5H2z M14 2h8v8h-3V5h-5z M2 14h3v5h5v3H2z M19 14h3v8h-8v-3h5z');

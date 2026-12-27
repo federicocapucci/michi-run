@@ -49,6 +49,7 @@ const NOVEDADES = [
 #hojaCaja>p{margin:0;text-align:center;font-size:14px;line-height:1.35;color:#fff1d6}#hojaCaja>small{text-align:center;color:#ffde75;font-size:12px;line-height:1.35}
 .patitas{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.patitas button{min-width:0;padding:7px 2px 10px}.patitas canvas{image-rendering:pixelated;opacity:.38}.patitas .si canvas{opacity:1}
 .temas{display:grid;grid-template-columns:1fr 1fr;gap:6px}.temas button{font-size:14px;min-width:0}
+#hojaClave{width:100%;box-sizing:border-box;border-radius:10px;border:3px solid #251332;background:#2a184a;color:#fff2cc;font-size:17px;padding:10px;user-select:text;-webkit-user-select:text}
 #hojaTexto{width:100%;box-sizing:border-box;height:96px;resize:none;border-radius:10px;border:3px solid #251332;background:#2a184a;color:#fff2cc;font-size:16px;line-height:1.3;padding:8px 10px;user-select:text;-webkit-user-select:text}
 #appBotones{display:grid;gap:7px;margin-top:10px}#appBotones button{font-size:14px;min-height:40px}#appBotones a{color:#ffde75;font-size:13px;text-underline-offset:3px;padding:6px}`;
   document.head.append(css);
@@ -154,6 +155,21 @@ const NOVEDADES = [
   const start0 = startRun; startRun = function (...q) { const r = start0(...q); cuentaJuego('partida-' + gmode, 'Partida: ' + gmode); return r; };
   const over0 = gameOver; gameOver = function (...q) { const r = over0(...q); cuentaJuego('final-' + (stage + 1), 'Terminó en la ciudad n.º ' + (stage + 1)); if (culpa?.jefe != null) cuentaJuego('perdio-jefe/' + TH[culpa.jefe].name, 'Perdió con el jefe de ' + TH[culpa.jefe].name); return r; };
   const win0 = bossWin; bossWin = function (...q) { cuentaJuego('vencio-jefe/' + TH[z].name, 'Venció al jefe de ' + TH[z].name); return win0(...q); };
+
+  /* ---- clave de los trucos: 10 toques sobre la versión ---- */
+  function abreClave() {
+    abre(words280('Clave', 'Key', 'Chave')); const inp = document.createElement('input'); let ocupado = false;
+    if (esDueno) { caja.append(atlasEl('p', words280('Los trucos están activados en este dispositivo.', 'Cheats are on for this device.', 'Os truques estão ativados neste dispositivo.')), atlasButton(words280('Ver los trucos', 'See the cheats', 'Ver os truques'), () => { hoja.hidden = true; vuelve = false; openCheats(); }, 'gold'), atlasButton(words280('Apagarlos acá', 'Turn them off here', 'Desativar aqui'), () => { esDueno = false; try { localStorage.removeItem('michiDueno'); } catch { } delete save.trucos; delete save.invicto; write(); trucosBtn(); cierra(); })); return; }
+    inp.id = 'hojaClave'; inp.type = 'text'; inp.maxLength = 60; inp.autocomplete = 'off'; inp.autocapitalize = 'none'; inp.spellcheck = false; inp.setAttribute('aria-label', words280('Clave', 'Key', 'Chave'));
+    const va = atlasButton(words280('Entrar', 'Enter', 'Entrar'), async () => {
+      if (ocupado) return; ocupado = va.disabled = true; let h = ''; const s = inp.value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim().replace(/\s+/g, ' ');
+      try { h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('michi-run|' + s)))].map(b => b.toString(16).padStart(2, '0')).join(''); } catch { }
+      if (h !== CLAVE_TRUCOS) { await new Promise(r => setTimeout(r, 800)); ocupado = va.disabled = false; avisoHoja(words280('No es esa.', 'That’s not it.', 'Não é essa.'), true); return; }
+      ocupado = va.disabled = false; esDueno = true; try { localStorage.michiDueno = h; } catch { } sfx('souv'); if (hoja.hidden) return; hoja.hidden = true; vuelve = false; openCheats();
+    }, 'gold');
+    inp.oninput = () => avisoHoja(''); inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); va.click(); } }; caja.append(inp, va);
+  }
+  multiTap($('gameVersion').parentElement, abreClave);
 
   /* ---- botones en Opciones ---- */
   const esIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), comoApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
