@@ -10,6 +10,8 @@
 
 En el celular o en la compu, sin instalar nada.
 
+<img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmichirun.goatcounter.com%2Fcounter%2F%252Fmichi-run%252F.json&amp;query=%24.count&amp;label=visitas&amp;color=ff5077" alt="Visitas al juego">
+
 <img src="docs/michi-run.gif" width="270" alt="El michi corriendo por París, saltando por los techos de Barcelona y peleando con un jefe en Buenos Aires">
 
 </div>
