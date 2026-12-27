@@ -155,7 +155,16 @@ const pasGen = (label, a, b, acc) => () => { const letra = Array.isArray(label) 
   const tw2 = tw(letra), y = 6 - sube, x = max(0, 24 - fl(tw2 / 2) - 3), w = min(50 - x, tw2 + 6); R(x, y, w, 9 + sube, acc); R(x, y, w, 1, lt(acc, .35)); R(x, 14, w, 1, dk(acc, .3)); txt(letra, x + fl((w - tw2) / 2), WD[letra] ? y + 2 + fl(sube / 2) : 8, '#fff');
 }); };
 const pasCartel = () => cache('rpas' + z + LANG, RS().pas || pasGen(['ATAJO', 'SHORTCUT', 'ATALHO'], '#8a7a9a', '#d9c9b0', '#e8455a'));
-const pasArrow = () => cache('pasArrow', () => S(13, 13, () => { PG([[4, 0], [9, 0], [9, 6], [13, 6], [6, 13], [0, 6], [4, 6]], '#ffd24a'); R(5, 1, 3, 1, '#fff0a0'); }));
+// arriba de la entrada, la tecla que hay que apretar y para qué: ↓ ENTRAR. Se hunde como en la guía, y queda dorada mientras deslizar te mete adentro
+function pasBoton() {
+  const cerca = !!roofPas && !roofDown && !wipe && dist >= roofPas.x0 - speedNow() * .12;
+  document.body.classList.toggle('entra', cerca && state === 'run'); // en táctil también se enciende el botón Deslizar de verdad
+  if (!roofPas || roofDown || wipe || zenWalk()) return;
+  const l = lots.find(q => q.pas && q.x === roofPas.x0 + 16); if (!l) return;
+  const s = words280('ENTRAR', 'ENTER', 'ENTRAR'), w = tw(s) + 23, cx = rd(l.x + l.w / 2 - (viewX() - CX)), x = cx - (w >> 1), y = GY + rd(camY) - l.cv.height - 23, on = cerca || t % .8 < .32 ? 1 : 0; if (x > W + 4 || x + w < -4) return;
+  R(x - 1, y - 1, w + 2, 18, cerca ? GOLD : INK); R(x, y, w, 16, '#1a1030'); PG([[cx - 5, y + 16], [cx + 5, y + 16], [cx, y + 21]], cerca ? GOLD : INK);
+  R(x + 3, y + 3 + on, 11, 10 - on, '#8a5a3c'); R(x + 3, y + 3 + on, 11, 9, on ? GOLD : CREAM); txt('↓', x + 8.5, y + 5 + on, INK, 1, .5); txt(s, x + 18, y + 6, cerca ? GOLD : CREAM);
+}
 function addRoofPass() {
   const stl = RS(), sp = speedNow(), cv = pasCartel(), w = cv.width;
   genX += 8; const x = genX; lots.push({ x, w, cv, pl: [], roofSay: 1, pas: 1 }); genX += w + 8;
@@ -229,7 +238,7 @@ function roofStairs(dt) {
   return true;
 }
 function drawWipe() {
-  if (roofPas && !roofDown && !richArt()) for (const l of lots) if (l.pas && fl(elapsed * 5) % 2 === 0) { const x = rd(l.x + l.w / 2 - (viewX() - CX)); if (x > -10 && x < W + 10) B(pasArrow(), x, GY - 58 + rd(camY) + fl(elapsed * 5) % 4, false); }
+  pasBoton();
   if (roofDown) { const u = roofDown.t, a = u < .3 ? u / .3 : u < .75 ? 1 : max(0, 1 - (u - .75) / .3), o = g.globalAlpha; g.globalAlpha = a; R(0, 0, W, H, '#120a26');
     if(T.roofs)passage291(u,roofDown.up);
     g.globalAlpha = o; }

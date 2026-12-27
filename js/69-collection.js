@@ -125,7 +125,7 @@ function collectionDetail(i,bossPage,scroll){
     note('⚔️ Sus ataques',cfg.a.map(k=>tr(attackNames[k])).join(' · ')+'. '+tr(kind==='quiz'?'Solo se lo vence respondiendo bien.':cfg.pin?'Pincha: no lo pises.':'Se lo puede pisar.')+(cfg.g==='viento'?' '+tr('En su escenario hay ráfagas de viento.'):cfg.g==='hielo'?' '+tr('Su escenario tiene el piso helado.'):''));
     if(log&&log.n)note('🏆 Tu marca','Lo venciste '+log.n+(log.n===1?' vez':' veces')+(log.t?' · Mejor tiempo: '+log.t.toLocaleString(localeTag())+' s':''));
   }else{
-    note('📍 Dónde buscarlo','En '+TH[i].name+', buscá la parte más alta de este escenario del juego: '+LM[i][0].n+'. Si no aparece ahí, mirá las plataformas del último tramo.');
+    note('📍 Dónde buscarlo','En '+TH[i].name+', buscalo al pasar por este lugar: '+LM[i][0].n+'. Si no está ahí, aparece en el último tramo de la ciudad. La altura cambia en cada partida.');
   }
   box.append(actions,page);box.scrollTop=outer.scrollTop=0;
 }

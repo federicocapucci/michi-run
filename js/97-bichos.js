@@ -122,7 +122,7 @@ mkBird = function (o) {
 
 /* Todo lo sólido que lastima lleva contorno: esto es lo que se había dibujado sin él (sogas con cosas colgadas, vallas y guirnaldas).
    Luces, cortinas de hielo y telarañas quedan sin contorno a propósito. */
-for (const id of ['pulpo', 'ropa', 'bacalao', 'nazar', 'guirnalda', 'alfombraVentana', 'mototaxi', 'ramaEspinas', 'limbo', 'shimenawa', 'cordaVe', 'estandartes', 'guirnaldaTul', 'cintaObra', 'alfombrasColg', 'iceGate', 'banderinesParis', 'collarCuentas', 'regalizBarra', 'guirnaldaLuz', 'alabardas', 'lianaHueso'])
+for (const id of ['pulpo', 'ropa', 'bacalao', 'nazar', 'guirnalda', 'alfombraVentana', 'ramaEspinas', 'limbo', 'shimenawa', 'cordaVe', 'estandartes', 'guirnaldaTul', 'cintaObra', 'alfombrasColg', 'iceGate', 'banderinesParis', 'collarCuentas', 'regalizBarra', 'guirnaldaLuz', 'alabardas', 'lianaHueso'])
   if (HZ[id]) { const f0 = HZ[id].f; HZ[id].f = () => f0().map(s => outline(s)); }
 /* Los chorros y lo demás que brota del piso y lastima también: sin borde negro parecían adorno (pedido de Fede). */
 for (const id of ['chorro', 'vapor', 'baldosa', 'petardos', 'ola', 'petroleo', 'wok', 'lava', 'remolino', 'pocion', 'baldazo', 'chorroPlasma', 'chorroHielo', 'chorroChoco', 'manoTinta', 'vaporTaller', 'chispaMagica', 'chorroLava'])

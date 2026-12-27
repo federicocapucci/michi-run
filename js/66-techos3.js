@@ -142,7 +142,7 @@
   });
 
   /* ---------- Miami: la playa. Arena, orilla y mar; las olas entran por los huecos ---------- */
-  hz('gaviotaPie', { f: () => bird('gavP', { c: '#f4f6ff', wing: '#a8b0c8', headC: '#ffffff', beakC: '#ffb347', legC: '#ffb347' }).walk, b: 'wk', v: 14, k: 'flee', s: 1, p: 1 });
+  hz('gaviotaPie', { f: () => bird('gavP', { c: '#f4f6ff', wing: '#a8b0c8', headC: '#ffffff', beakC: '#ffb347', legC: '#ffb347' }).walk, fly: () => bird('gavP').fly, b: 'wk', v: 14, k: 'flee', s: 1, p: 1 });
   hz('pelicanoV', { f: () => bird('pelV', { L: 11, c: '#f4f0e0', wing: '#a89878', headC: '#fff8e8', beak: 5, beakC: '#ffb347', legC: '#8a8e9c', tailC: '#8a7a5e' }).fly, b: 'fl', v: 70, y: [7, 9], amp: 1, k: 'flee', s: 1, fps: 10 });
   hz('castilloArena', { f: () => [S(13, 14, (w, h) => { // castillo de arena
     const a = '#e8c880', b = '#d0a860', c = '#f4dca0'; R(0, 8, 13, h - 8, a); R(0, 8, 13, 1, c); R(1, 4, 4, 5, a); R(8, 4, 4, 5, a); R(4, 1, 5, 8, a); for (const x of [1, 3, 8, 10]) P(x, 3, a); for (const x of [4, 6, 8]) P(x, 0, a); R(5, 10, 3, h - 10, b); R(2, 6, 1, 2, b); R(9, 6, 1, 2, b); R(12, 8, 1, h - 8, b); R(6, -3 + 3, 1, 1, IR); PG([[7, 0], [10, 1], [7, 2]], '#e8455a');

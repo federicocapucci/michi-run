@@ -104,8 +104,8 @@ function routeSignal(camX,cy){
   if(demo||zenWalk())return;
   if(roofMode&&roofExitX!==null&&routeClean&&abs(roofExitX-dist)<W)
     chest280(rd(roofExitX-camX)-CHEST_DX,GY-(groundH(roofExitX-CHEST_DX)??0)+cy-2,routeOpen);
-  for(const lot of lots)if(lot.roofSay&&(!lot.pas||richArt())&&lot.x+lot.w>dist-8&&lot.x-camX<W+8){
-    const x=rd(lot.x+lot.w/2-camX),y=GY+cy-lot.cv.height-10-rd(2*sin(t*6)),d=lot.pas?1:-1;
+  for(const lot of lots)if(lot.roofSay&&!lot.pas&&lot.x+lot.w>dist-8&&lot.x-camX<W+8){
+    const x=rd(lot.x+lot.w/2-camX),y=GY+cy-lot.cv.height-10-rd(2*sin(t*6)),d=-1;
     for(let i=0;i<3;i++){const a=y+i*d*3;L(x-4,a,x,a+3*d,INK);L(x,a+3*d,x+4,a,INK);L(x-3,a,x,a+2*d,i===fl(t*6)%3?CREAM:GOLD);L(x,a+2*d,x+3,a,i===fl(t*6)%3?CREAM:GOLD)}
   }
 }

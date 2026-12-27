@@ -834,6 +834,7 @@ function openModes() {
 function pickCity(m, name, all) {
   const box = $('modeList'); box.replaceChildren(); box.className = 'pick'; $('modesName').textContent = name + ' · elegí la ciudad';
   const ids = TH.map((q, i) => i).filter(i => all || (save.visited.includes(i) && available(i))); if (all) $('modes').hidden = false;
+  if (all) { const n = i => tr(TH[i].name); ids.sort((a, b) => n(a).localeCompare(n(b), save.lang || 'es')); } // en el truco están las 50: por orden alfabético, en el idioma puesto
   if (!ids.length) { const p = document.createElement('small'); p.style.gridColumn = '1/-1'; p.style.color = '#eddffc'; p.textContent = 'Todavía no visitaste ninguna ciudad. Jugá una Vuelta al mundo primero.'; box.append(p); return; }
   if(m==='zen'&&!all){ // quedarse en una ciudad o seguir viaje al llegar al portal
     const stay=atlasButton('',()=>{save.zenStay=!save.zenStay;write();sfx('ui');label()});

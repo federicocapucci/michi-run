@@ -52,7 +52,7 @@ const SOUV = [
   /* 44 máscara */ '.v..b..r... ..vvbbrr... ..yyyyyyy.. .ywwwwwwwy. wwwwwwwwwwW wkkkwwwkkkW wwkkwwwkkwW .wwwwwwwwW. ..wrwwwrW.. ...wwrwW... ....wW.....',
   /* 45 ojo turco */ '....y.... ...y.y... ..BbbbB.. .BbsbbbB. BbwwwwwbB BwwssswwB BwwskswwB BwwssswwB BbwwwwwbB .BbbbbbB. ..BBBBB..',
   /* 46 dallah */ '....y..... ...yYy.... ...yyY.... y..cyY.YY. yyycyYY.Y. .yycyyY.Y. ...cyY..Y. ..ycyyYY.. .yycyyyY.. .ycyyyyY.. ..YYYYY...',
-  /* 47 mazapán */ 'pp.....pp pPpppppPp .ppppppP. ppkpppkpP pplllllpP pplPlPlpP .pllllPP. ..pPPPP..',
+  /* 47 mazapán: cerdito glaseado, mordido */ 'ttt.....ttT tpptttttppT .tpppppppT. tppppppppPT tpkppppkpPT tpplllllpT. tpplPlPl... tppllll.... .tppppPtT.. ..TTTTTT...',
   /* 48 varita */ '.......y... ......ycy.. ....yyycyyy .....ycccy. ......ycyy. .....ny..y. ....nt..... ...nt...... ..nt....... .nt........ nt.........',
   /* 49 huevo de dino */ '..wwee.. .wwggee. wwwggeee wweeeege wgeeeegT wggeeeeT weeeggeT weeeggTT .eeeeTT. ..TTTT..'
 ].map(s => s.split(' '));

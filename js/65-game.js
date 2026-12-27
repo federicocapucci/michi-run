@@ -1034,7 +1034,7 @@ function drawObj(o, camX, cy) {
   const mirror = (d.b === 'wk' || d.b === 'rl' || d.b === 'hp' || d.b === 'fl' || d.b === 'sw' || d.b === 'proj' || d.b === 'sh') ? !d.noflip : !!d.flip;
   if (o.em > 0) { g.save(); g.beginPath(); g.rect(sx - 30, sy - 60, 60, 60 - rd(o.em / .4 * 4)); g.clip(); B(f, sx, sy + rd(o.em / .4 * 10), mirror && !d.face); g.restore(); }
   else if (d.b === 'hg') B(f, sx, sy + 1);
-  else if (f.wh) { const back = d.v < 0; B(f, sx, sy, back); if (autoVivo && richArt()) { const q = back ? flipX(f) : f; autoVivo(f, rd(sx) - (q.ax ?? fl(q.width / 2)), rd(sy) - (q.ay ?? q.height), 1, back, d.v && !zenWalk() ? abs(d.v) : 0); } } // los que vienen de frente miran hacia el michi
+  else if (f.wh) { const back = d.v > 0; B(f, sx, sy, back); if (autoVivo && richArt()) { const q = back ? flipX(f) : f; autoVivo(f, rd(sx) - (q.ax ?? fl(q.width / 2)), rd(sy) - (q.ay ?? q.height), 1, back, d.v && !zenWalk() ? abs(d.v) : 0); } } // están dibujados mirando a la derecha: con v negativa avanzan hacia ahí, igual que el michi; solo se espeja el que viene de frente
   else B(f, sx, sy, d.face ? false : mirror);
   g.globalAlpha = 1;
   if (d.b === 'pp' && o.fr === 1 && fl(t * 10) % 2 && !zenWalk()) txo('!', sx, sy - f.height - 6, '#ffe94d', INK, 1, .5);

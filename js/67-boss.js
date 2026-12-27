@@ -150,11 +150,13 @@ const fanSpr = (i, k) => cache('fan' + i + k, () => S(10, 9, () => { const [c, e
 function drawRing(camX, cy) {
   const r = ring, x0 = r.cam - camX; if (x0 < -W - 20) { ring = null; return; } if (x0 > W + 10) return;
   const y = GY + cy + EY(portalX - 30), cheer = r.joy > t, cs = [T.pal[6], '#fff4d8', '#ff5a7a', '#ffd23a', '#59d0ff'];
+  const gy = max(24, GY - 104) + cy; // altura de los banderines
+  for (const u of [0, 1 / 3, 2 / 3, 1]) { const px = x0 + rd(u * (W - 2)); R(px, gy - 2, 2, y - gy + 2, '#7a5238'); R(px, gy - 2, 1, y - gy + 2, '#a8785a'); R(px - 1, gy - 1, 4, 2, '#5a3a28'); R(px - 1, gy - 5, 4, 3, '#e0b040'); R(px, gy - 5, 1, 1, '#ffe9a0'); } // postes: donde la soga queda más alta. Van atrás de todo y sin contorno, porque son adorno
   for (let i = 0, x = 8; x < W - 6; x += 12, i++) { const s = fanSpr((i * 7 + z) % 6, cheer ? 1 : 0), j = cheer ? abs(sin(t * 11 + i * 1.7)) * 5 : max(0, sin(t * 2.2 + i * 2.1)) * 1.6; B(s, x0 + x, y - 9 - rd(j)); }
   if (r.pre) { const cfg = bossExtra(z); for (const q of ARENA[cfg.l] || []) { const [hx, w] = arenaX(q, r.cam), [px, ph] = arenaPos(q, w, hx, r.cam + 12, r.cam + W - 14, 0); B(platSpr(cfg.p, w), rd(px - camX), y - rd(ph)); } } // antes de la pelea, las plataformas son solo dibujo
   R(x0 + 2, y - 11, W - 4, 2, '#fff4d8'); R(x0 + 2, y - 5, W - 4, 2, '#fff4d8'); R(x0 + 2, y - 9, W - 4, 1, INK); R(x0 + 2, y - 3, W - 4, 1, INK);
   for (let x = 2; x < W; x += 24) { R(x0 + x, y - 14, 4, 14, INK); R(x0 + x + 1, y - 13, 2, 13, T.pal[6]); }
-  const gy = max(24, GY - 104) + cy; for (let x = 4; x < W - 6; x += 9) { const yy = gy + rd(sin((x / W) * PI * 3) ** 2 * 8), i = (x / 9 | 0); R(x0 + x, yy, 9, 1, INK); PG([[x0 + x + 1, yy + 1], [x0 + x + 8, yy + 1], [x0 + x + 4.5 + sin(t * 3 + i) * 1.2, yy + 8]], cs[i % 5]); }
+  R(x0, gy, 4, 1, INK); for (let x = 4; x < W - 6; x += 9) { const yy = gy + rd(sin((x / W) * PI * 3) ** 2 * 8), i = (x / 9 | 0); R(x0 + x, yy, 9, 1, INK); PG([[x0 + x + 1, yy + 1], [x0 + x + 8, yy + 1], [x0 + x + 4.5 + sin(t * 3 + i) * 1.2, yy + 8]], cs[i % 5]); }
   for (const x of [6, W - 7]) { const f = fl(t * 9 + x) % 3; R(x0 + x - 2, y - 30, 5, 30, INK); R(x0 + x - 1, y - 29, 3, 29, '#8a5a3c'); R(x0 + x - 4, y - 32, 9, 4, INK); R(x0 + x - 3, y - 31, 7, 2, GOLD); PG([[x0 + x - 4, y - 32], [x0 + x - 1 + f, y - 43 - f], [x0 + x + 5, y - 32]], '#ff8a2a'); PG([[x0 + x - 2, y - 32], [x0 + x + f - .5, y - 38], [x0 + x + 3, y - 32]], '#ffe94d'); }
 }
 
@@ -193,6 +195,8 @@ onResize.push(() => {
 });
 const type0 = b => b.type === 'flyer' || b.type === 'serpent';
 const bossPace = b => min(2, (b.rage ? 1.28 : 1) * b.lvl);
+// por cada energía que pierde se mueve un 8% más rápido (pedido de Fede). Los avisos antes de atacar y el rato que queda mareado duran siempre lo mismo
+const prisa = b => b.st === 'tele' || b.cast ? 1 : 1 + min(.35, (b.max - b.hp) * .08);
 const INTRO = () => gmode === 'rush' ? 1.5 : 2.2; // segundos de presentación
 // lo que patea el gato sale derecho hacia donde mira; si no fue una patada, solo vuela por el aire
 function bossAmmo(spr, x, h) { if (!boss) return; if (cat.kick > 0) boss.ammo.push({ spr, x, h, d: 1.6, vx: face * 320, vy: 62 }); else fling(spr, x, h, face * 120, 170); }
@@ -296,7 +300,7 @@ function bossTick(dt, wdt, sp) {
   else if (b.stun > 0) { b.stun -= wdt; b.soft = true; b.hurt = false; b.tm = 0; if (!b.hats && b.type !== 'quiz') b.h = max(b.on && !b.on.dead ? b.base : 0, b.h - 150 * wdt); }
   else {
     if (b.cast) { b.cast.t -= wdt; if (b.cast.t <= 0) { const n = b.cast.n; b.cast = null; b.act = .22; b.cnt++; b.tm = 0; ATK[n](b, m); } }
-    b.act = max(0, (b.act || 0) - wdt); MOVE[b.type](b, c, m, wdt, sp);
+    b.act = max(0, (b.act || 0) - wdt); const p = prisa(b); b.tm += wdt * (p - 1); MOVE[b.type](b, c, m, b.type === 'quiz' ? wdt : wdt * p, sp);
   }
   if (!boss || state !== 'run') return;
   mobTick(b, c, m, wdt); if (state !== 'run' || !boss) return;
