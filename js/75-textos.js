@@ -18,7 +18,7 @@ const I18X = { en: {}, pt: {} }, I18M = { en: [], pt: [] };
     'Torta de cumpleaños': ['Birthday Cake', 'Bolo de aniversário'], 'Torre del reloj': ['Clock Tower', 'Torre do relógio'], 'Gran árbol de Navidad': ['Big Christmas Tree', 'Grande árvore de Natal'],
     'Torre Reunion': ['Reunion Tower', 'Torre Reunion'], 'Puerta de Brandeburgo': ['Brandenburg Gate', 'Portão de Brandemburgo'], 'Puerta Sungnyemun': ['Sungnyemun Gate', 'Portão Sungnyemun'], 'Wat Arun': ['Wat Arun', 'Wat Arun'],
     'Sky Tower': ['Sky Tower', 'Sky Tower'], 'Duomo de Florencia': ['Florence Cathedral', 'Catedral de Florença'], 'Puente de la Torre': ['Tower Bridge', 'Ponte da Torre'], 'Volcán Kilauea': ['Kilauea Volcano', 'Vulcão Kilauea'],
-    'Torre Capitol Records': ['Capitol Records Tower', 'Torre da Capitol Records'], 'Cerro Santa Lucía': ['Santa Lucía Hill', 'Morro Santa Lucía'], 'Machu Picchu': ['Machu Picchu', 'Machu Picchu'], 'Puerta de la India': ['Gateway of India', 'Portal da Índia'],
+    'Teatro Chino': ['Chinese Theatre', 'Teatro Chinês'], 'Torre Capitol Records': ['Capitol Records Tower', 'Torre da Capitol Records'], 'Cerro Santa Lucía': ['Santa Lucía Hill', 'Morro Santa Lucía'], 'Machu Picchu': ['Machu Picchu', 'Machu Picchu'], 'Puerta de la India': ['Gateway of India', 'Portal da Índia'],
     'Partenón': ['Parthenon', 'Partenon'], 'Puente de Rialto': ['Rialto Bridge', 'Ponte de Rialto'], 'Santa Sofía': ['Hagia Sophia', 'Santa Sofia'], 'Burj Khalifa': ['Burj Khalifa', 'Burj Khalifa'], 'Puerta de Viru': ['Viru Gate', 'Portão de Viru'],
     'Torre de las Escaleras': ['Tower of Stairs', 'Torre das Escadas'], 'Esqueleto gigante': ['Giant Skeleton', 'Esqueleto gigante'],
     /* mundos secretos */

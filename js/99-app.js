@@ -8,6 +8,10 @@
 let BUZON = 'https://script.google.com/macros/s/AKfycbzlqBO1uCLYs9W58SKYm_iFaTIsm-HMJCWF7CepNWLAy4E9LFJpFYe__Wj3_kZ_W5yP8g/exec';
 const PUBLICADO = location.hostname === 'federicocapucci.github.io', PEDIR_PUNTAJE = 5; // partidas antes de pedir las patitas, una sola vez
 const NOVEDADES = [
+  ['3.9.4', [
+    ['Los Ángeles nueva: el cerro con el cartel, el muelle, el teatro para trepar y las estrellas en la vereda.', 'A new Los Angeles: the hill with the sign, the pier, a theatre to climb and stars on the sidewalk.', 'Los Angeles nova: o morro com o letreiro, o píer, o teatro para escalar e as estrelas na calçada.'],
+    ['La gente de la calle cambia de pelo, de piel y de ropa.', 'People on the street now come with different hair, skin and clothes.', 'As pessoas da rua agora mudam de cabelo, pele e roupa.'],
+    ['La tarjeta Regalo sorpresa trae monedas al azar, ¡hasta 100!', 'The Surprise gift card now gives random coins, up to 100!', 'A carta Presente surpresa traz moedas ao acaso, até 100!']]],
   ['3.9.0', [
     ['Esta lista de novedades, y reportes y puntaje desde Opciones.', 'This list of what’s new, plus reports and ratings from Options.', 'Esta lista de novidades, e avisos e notas pelas Opções.']]],
   ['3.8.89', [

@@ -34,6 +34,7 @@ const perkText = i => { const p = PERKS[i]; return p ? words280(p.es, p.en, p.pt
 
   /* ---- cartas: duran toda la partida y se acumulan ---- */
   const has = k => runMods[k] || 0, give = (k, v) => { runMods[k] = has(k) + v; }, pet = k => (PERKS[save.wear[0]] || PERKS[0]).m[k];
+  const premioRegalo = () => { const r = rand(); return r < .05 ? 100 : r < .17 ? 40 + fl(rand() * 21) : 8 + fl(rand() * 19); }; // regalo sorpresa: 25 de promedio. Casi siempre de 8 a 26; a veces de 40 a 60, y 1 de cada 20, 100
   const CARDS = [
     { id: 'jump', ic: 'resorte', max: 3, n: ['Patas con resorte', 'Springy paws', 'Patas com mola'], d: ['Saltás un 5% más fuerte.', 'Jump 5% stronger.', 'Pula 5% mais forte.'], f: () => give('jump', .05) },
     { id: 'life', ic: 'hearts', max: 2, n: ['Corazón grande', 'Big heart', 'Coração grande'], d: ['+1 corazón, y viene lleno.', '+1 heart, already full.', '+1 coração, já cheio.'], f: () => { give('life', 1); life++; } },
@@ -57,7 +58,7 @@ const perkText = i => { const p = PERKS[i]; return p ? words280(p.es, p.en, p.pt
     { id: 'combo', ic: 'rayo', max: 2, n: ['Racha eléctrica', 'Electric streak', 'Sequência elétrica'], d: ['Los golpes seguidos aguantan 3 segundos más.', 'Your hit streak lasts 3 more seconds.', 'Os golpes seguidos duram mais 3 segundos.'], f: () => give('combo', 1) },
     { id: 'rich', ic: 'chanchito', max: 2, n: ['Chanchito', 'Piggy bank', 'Cofrinho'], d: ['Cada enemigo vencido deja 1 moneda.', 'Each defeated enemy drops 1 coin.', 'Cada inimigo vencido deixa 1 moeda.'], f: () => give('rich', 1) },
     { id: 'bag', ic: 'mochila', max: 2, n: ['Mochila viajera', 'Travel backpack', 'Mochila de viagem'], d: ['Las mejoras aparecen un 15% más seguido.', 'Power-ups show up 15% more often.', 'As melhorias aparecem 15% mais vezes.'], f: () => give('items', .15) },
-    { id: 'gift', ic: 'regalo', max: 99, n: ['Regalo sorpresa', 'Surprise gift', 'Presente surpresa'], d: ['Te llevás 25 monedas ahora.', 'You get 25 coins right now.', 'Você leva 25 moedas agora.'], f: () => { money += 25; stat('coins', 25); sfx('coin'); } },
+    { id: 'gift', ic: 'regalo', max: 99, n: ['Regalo sorpresa', 'Surprise gift', 'Presente surpresa'], d: ['¿Cuántas monedas trae? ¡Hasta 100!', 'How many coins inside? Up to 100!', 'Quantas moedas tem? Até 100!'], f: () => { const n = premioRegalo(); money += n; stat('coins', n); sfx(n === 100 ? 'star' : 'coin'); return (n === 100 ? words280('¡PREMIO! ', 'JACKPOT! ', 'PRÊMIO! ') : '') + '+' + n + words280(' MONEDAS', ' COINS', ' MOEDAS'); } },
     { id: 'fruit', ic: 'frutero', max: 1, ok: () => maxLife() > 2, n: ['Sandía jugosa', 'Juicy watermelon', 'Melancia suculenta'], d: ['Cada sandía cura un corazón más.', 'Each watermelon heals one more heart.', 'Cada melancia cura um coração a mais.'], f: () => give('fruit', 1) },
     { id: 'spicy', ic: 'aji', max: 99, n: ['Ají picante', 'Hot chili', 'Pimenta ardida'], d: ['Tus próximas 5 patadas lanzan fuego.', 'Your next 5 kicks shoot fire.', 'Seus próximos 5 chutes lançam fogo.'], f: () => { fireShots += 5; } }
   ];
@@ -148,8 +149,8 @@ const perkText = i => { const p = PERKS[i]; return p ? words280(p.es, p.en, p.pt
   function take(i, solo) {
     const c = shown[i]; if (!c || box.hidden || azar && !solo || performance.now() - openAt < 600) return; // medio segundo de gracia: no se elige sin querer por venir saltando
     paraReloj();
-    picks[c.id] = (picks[c.id] || 0) + 1; seenPicks.push(c); const mz = save.cards || (save.cards = {}); mz[c.id] = (mz[c.id] || 0) + 1; stat('cartas'); c.f(); write(); box.hidden = true; state = 'run'; $('controls').hidden = $('pause').hidden = false;
-    resumeT = .9; inv = max(inv, 1.6); say('✦ ' + c.n[LANG === 'en' ? 1 : LANG === 'pt' ? 2 : 0].toUpperCase() + ' ✦', 2); sfx('buy');
+    picks[c.id] = (picks[c.id] || 0) + 1; seenPicks.push(c); const mz = save.cards || (save.cards = {}); mz[c.id] = (mz[c.id] || 0) + 1; stat('cartas'); const dice = c.f(); /* el regalo devuelve lo que tocó */ write(); box.hidden = true; state = 'run'; $('controls').hidden = $('pause').hidden = false;
+    resumeT = .9; inv = max(inv, 1.6); say('✦ ' + (typeof dice === 'string' ? dice : c.n[LANG === 'en' ? 1 : LANG === 'pt' ? 2 : 0].toUpperCase()) + ' ✦', 2); sfx('buy');
   }
   document.addEventListener('keydown', e => {
     if (!box.hidden) {
