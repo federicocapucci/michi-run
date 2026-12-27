@@ -1,6 +1,6 @@
 'use strict';
 /* ============ caminos especiales, tercera parte ============
-   Los tulipanes (Ámsterdam), la Acrópolis (Atenas), la feria (Dallas), las dunas (Dubái), la ola (Hawái) y el cartel del cerro (Los Ángeles). */
+   Los tulipanes (Ámsterdam), la Acrópolis (Atenas), la feria (Dallas), las dunas (Dubái) y la ola (Hawái). */
 {
   const { ed, IR, swoop, kite, hut, legs, agua, arcos, persona, st13, st20, barra, flota, comba, postes, torre2, tabla } = RK, toldo = RK.toldo, salida = RK.salida;
   const G1 = '#3f8a4a', G2 = '#5aa85a', G3 = '#2f6a3a';
@@ -209,46 +209,5 @@
       for (const x of [230, 330]) { R(x - 8, 17, 18, 2, '#b07a4a'); PG([[x, 17], [x, 3], [x + 9, 17]], '#fff8e0'); R(x - 10, 20, 22, 1, '#8a5a3c'); } } }
   });
 
-  /* ---------- Los Ángeles: el cartel del cerro. Por arriba de letras gigantes, con la ciudad abajo ---------- */
-  const LET = { M: ['X...X', 'XX.XX', 'X.X.X', 'X...X', 'X...X'], I: ['XXXXX', '..X..', '..X..', '..X..', 'XXXXX'], C: ['.XXXX', 'X....', 'X....', 'X....', '.XXXX'], H: ['X...X', 'X...X', 'XXXXX', 'X...X', 'X...X'], W: ['X...X', 'X...X', 'X.X.X', 'XX.XX', 'X...X'], O: ['.XXX.', 'X...X', 'X...X', 'X...X', '.XXX.'], D: ['XXXX.', 'X...X', 'X...X', 'X...X', 'XXXX.'] };
-  const SEQ = ['M', 'I', 'C', 'H', 'I', 0, 'W', 'O', 'O', 'D', 0];
-  st13('focoCine', (w, h) => { L(6, 8, 2, h, '#5a546e'); L(6, 8, 10, h, '#5a546e'); R(6, 7, 1, h - 7, '#5a546e'); PG([[2, 2], [10, 0], [12, 6], [4, 8]], '#3a3442'); PG([[10, 0], [12, 6], [13, 5], [11, 0]], '#ffe9a8'); R(4, 3, 5, 1, '#8a8e9c'); });
-  st20('sillaDirector', (w, h) => { R(3, 5, 14, 2, '#e03a3a'); R(3, 0, 14, 3, '#e03a3a'); R(5, 1, 10, 1, '#ffffff'); L(3, h, 16, 5, '#3a3442'); L(16, h, 3, 5, '#3a3442'); R(2, 0, 1, 7, '#3a3442'); R(17, 0, 1, 7, '#3a3442'); R(1, 4, 3, 1, '#3a3442'); R(16, 4, 3, 1, '#3a3442'); });
-  Object.assign(ROOF_PROPS, {
-    torreRadio: torre2((w, h) => { // antena de radio
-      for (const [x0, x1] of [[10, 17], [32, 25]]) L(x0, h, x1, h - 47, '#c8282a', 2); for (let y = h - 6, k = 0; y > h - 46; y -= 8, k++) { const a = 10 + (h - y) * .15, b2 = 32 - (h - y) * .15; R(rd(a), y, rd(b2 - a), 1, k % 2 ? '#ffffff' : '#c8282a'); L(rd(a), y, rd(b2 - 1.2), y - 8, '#8a8e9c'); }
-      tabla(h, '#8a8e9c', '#5a5e70'); EB(2, h - 34, 9, 9, '#e4e8f0'); EB(4, h - 32, 5, 5, '#8a8e9c'); R(20, 0, 2, 6, '#c8282a'); EB(19, 0, 4, 3, '#ff5a5a'); }),
-    casetaLA: hut('#f4f6ff', '#c9c4d6', '#ffffff', '#8a8e9c', '#5a5e70', '#3f6fd0', '#2f4fa0'),
-    cartelCine: cartel((w, h) => { R(1, 1, 56, 18, '#1a1030'); for (let x = 3; x < 56; x += 5) { P(x, 2, '#ffe94d'); P(x, 17, '#ffe94d'); } R(4, 7, 13, 9, '#3a3442'); for (let x = 4; x < 17; x += 4) PG([[x, 7], [x + 2, 4], [x + 4, 4], [x + 2, 7]], '#ffffff'); R(4, 4, 13, 1, '#3a3442'); txt('CINE', 21, 4, '#fff'); txt('MIAU', 21, 11, '#ff5ab4'); }),
-    salidaLA: () => salida({ wall: '#f4f6ff', line: '#c9c4d6', cap: '#8a8e9c', capS: '#5a5e70', frame: '#ffffff', door: '#3f6fd0', plain: 1 })
-  });
-  roofCity(39, { p: .6, secs: 26, st: 'letras', entry: 'pasillo', say: 'EL CARTEL ↓', h0: 50, back: '#6a5a3a', lit: ['#ffe9a8', '#ffb060', '#ff9ad0'] }, {
-    noFar: 1, pHigh: .3, pDeco: .5, pas: pasGen('THE SIGN', '#b89868', '#f4f6ff', '#ff5ab4'),
-    hs: { flat: 1, min: 46, max: 54, steps: [0, 0, 4, -4], noGapRope: 1, len: (n, sp) => { const q = SEQ[(n - 1) % SEQ.length]; return q ? { len: max(60, sp * .85) + 6, tag: q } : null; } },
-    hz: { chimenea: 'focoCine', aireTecho: 'sillaDirector', vapor: 'focoCine' },
-    pr: { caseta: 'casetaLA', tanque: 'torreRadio', cartel: 'cartelCine', salida: 'salidaLA' },
-    statics: ['chim', 'aire', 'cable', 'cajas'], cajas: ['claqueta', 'cono', 'caja'], deco: ['palmerita', 'antena', 'huerta'],
-    hh: seg => seg.rb.tag ? seg.h + 12 : max(190, H - GY + 70) + seg.h,
-    canvas(c) { const { w, hh, rb, rng } = c;
-      if (rb.tag) { const gl = LET[rb.tag], cw = (w - 10) / 5, lw = '#f4f6ff', ls = '#c9c4d6'; // una letra gigante de chapa blanca, con su pasarela arriba
-        for (const x of [6, rd(w / 2), w - 8]) { R(x, 6, 2, hh - 6, '#5a546e'); L(x, hh, x + 8, hh - 14, '#5a546e'); }
-        for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) if (gl[j][i] === 'X') { const x = rd(5 + i * cw), y = 7 + j * 8, ww = rd(5 + (i + 1) * cw) - x; R(x, y, ww, 8, lw); for (let q = x + 2; q < x + ww; q += 4) R(q, y, 1, 8, ls); if (j === 4 || gl[j + 1][i] !== 'X') R(x, y + 7, ww, 1, '#8a8e9c'); if (i === 4 || gl[j][i + 1] !== 'X') R(x + ww - 1, y, 1, 8, '#8a8e9c'); }
-        R(0, 0, w, 3, '#8a8e9c'); R(0, 0, w, 1, ed()); R(0, 3, w, 1, '#5a5e70'); for (let x = 2; x < w - 2; x += 7) R(x, 4, 1, 3, '#5a5e70'); return; }
-      R(0, 0, w, hh, '#b89868'); for (let i = 0; i < w / 4; i++) { const x = rng.i(0, w - 10), y = rng.i(8, 120); R(x, y, rng.i(4, 12), 1, rng.chance(.5) ? '#a08454' : '#d0b080'); } for (let x = rng.i(2, 10); x < w - 6; x += rng.i(5, 14)) { R(x, 0, 1, 3 + rng.i(0, 2), '#c8b050'); R(x + 2, 1, 1, 3, '#a89040'); } for (let x = rng.i(20, 50); x < w - 20; x += rng.i(50, 110)) EB(x, 5, 14, 7, '#6a7a4a'); R(0, 0, w, 2, ed()); R(0, 4, 3, hh, '#d0b080'); R(w - 4, 4, 4, hh, '#8a6e44'); }, // la cresta del cerro
-    under(camX, cy) { const y0 = GY + 8 + cy, o = ((fl(camX * .9) % 34) + 34) % 34; if (y0 >= H) return; R(0, y0, W, H - y0, '#8a7448'); R(0, y0, W, 1, '#a89058'); for (let x = -o; x < W; x += 34) { EB(x + 4, y0 + 3, 12, 6, '#5a6a3a'); EB(x + 20, y0 + 10, 10, 5, '#6a7a4a'); R(x + 14, y0 + 2, 1, 3, '#c8b050'); } }, // la ladera
-    back: { cvH: 200, cvW: 768, par: .35, draw(c, lits, rng) { const b = 120; // la ciudad allá abajo: una grilla de luces hasta el horizonte, torres del centro y palmeras
-      for(let x=0;x<768;x+=3){
-        const h=rd(16+9*sin(x*PI/128)+5*sin(x*PI/48));
-        R(x,81-h,3,h,'#684267');R(x,83-rd(h*.65),3,h,'#473056');
-      }
-      for(let x=0;x<768;x+=12){
-        const h=rng.i(8,30)+(x%192<60?14:0);
-        R(x,80-h,11,h,'#35254f');R(x+2,78-h,6,2,'#46305b');
-        for(let y=83-h;y<78;y+=4)for(let j=2;j<10;j+=3)if(rng.chance(.42))R(x+j,y,2,1,rng.pick(lits));
-      }
-      R(0, b - 40, 768, 120, '#2a2040'); for (let y = b - 38, k = 0; y < 200; y += 3 + (k >> 2), k++) for (let x = (k % 2) * 3; x < 768; x += 5 + (k >> 2)) if (rng.chance(.5)) P(x + rng.i(0, 2), y, rng.pick(lits));
-      for (let x = 0; x < 768; x += 64) for (let y = b - 36; y < 200; y += 2) P(rd(x + (y - b) * .5), y, '#ffb060'); for (let x = 330; x < 430; x += 9 + rng.i(0, 4)) { const hh2 = 14 + rng.i(0, 30); R(x, b - 40 - hh2, 7, hh2, '#3a2a5a'); for (let y = b - 38 - hh2; y < b - 42; y += 3) if (rng.chance(.6)) P(x + rng.i(1, 5), y, lits[0]); }
-      for (let x = 20; x < 768; x += 46 + rng.i(0, 30)) { const y = 92 + rng.i(0, 14); R(x, y - 26, 1, 26, '#1a1030'); for (const [a, b2] of [[-5, 1], [5, 1], [-4, -3], [4, -3], [0, -4]]) L(x, y - 26, x + a, y - 26 + b2, '#1a1030', 2); }
-      PG([[0, 200], [0, 164], [120, 150], [260, 176], [420, 158], [600, 180], [768, 164], [768, 200]], c); } }
-  });
+  // El camino de Los Ángeles (el estudio de cine) está en 99-estudio.js
 }

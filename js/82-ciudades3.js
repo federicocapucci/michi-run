@@ -80,7 +80,6 @@
   MU.rueda('rollofilm', 7, (u, v, rr) => rr > 34 ? '#8a8aa0' : rr < 5 ? '#c9c4d6' : (abs(abs(u) - 3) < 1.2 && abs(abs(v) - 3) < 1.2) ? '#c9c4d6' : '#3a3348', { v: 32 });
   MU.salta('pumaLA', { L: 11, H: 5, leg: 3, c: '#d8a060', c2: '#fff0d8', belly: 1, tail: 'long', ear: 'round', earC: '#8a5a30', snout: 1, snoutC: '#fff0d8', extra: (bx, by, hx, hy) => R(hx + 3, hy + 1, 4, 2, IK) });
   MU.calle(39, { low: ['estrella'], move: ['rollofilm'] });
-  MU.ruta(39, { hz: { gatoCallejero: 'pumaLA', rata: 'ardilla' } });
 
   /* ---- Mumbai ---- */
   MU.vivo[42] = (x, by) => { for (const [dx, h, c, i] of [[50, 118, '#ff5a7a', 0], [140, 140, '#5ad0c0', 1], [240, 122, '#ffd23a', 2], [330, 146, '#b84ad0', 3], [420, 126, '#5a8ae0', 4]]) { const px = x + dx + sin(t * .8 + i * 2) * 10, y = by - h + cos(t * 1.1 + i) * 6; L(px, y + 6, px - 18, y + 46, '#ffffff50'); PG([[px, y - 7], [px + 7, y], [px, y + 7], [px - 7, y]], c); PG([[px, y - 7], [px + 7, y], [px, y]], lt(c, .4)); R(px - 1, y + 7, 2, 3, '#fff'); } }; // guerra de barriletes

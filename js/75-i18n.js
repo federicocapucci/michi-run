@@ -47,7 +47,7 @@
     'TECHOS ↑': ['ROOFTOPS ↑', 'TELHADOS ↑'],
     'LA PLAYA ↓': ['THE BEACH ↓', 'A PRAIA ↓'],
     'TULIPANES ↓': ['TULIPS ↓', 'TULIPAS ↓'], 'LA FERIA ↓': ['THE FAIR ↓', 'A FEIRA ↓'], 'LAS DUNAS ↓': ['THE DUNES ↓', 'AS DUNAS ↓'], 'LA OLA ↓': ['THE WAVE ↓', 'A ONDA ↓'],
-    'EL CARTEL ↓': ['THE SIGN ↓', 'O LETREIRO ↓'], 'LA GRAN MURALLA ↓': ['THE GREAT WALL ↓', 'A GRANDE MURALHA ↓'], 'ACRÓPOLIS ↓': ['ACROPOLIS ↓', 'ACRÓPOLE ↓'],
+    'LA GRAN MURALLA ↓': ['THE GREAT WALL ↓', 'A GRANDE MURALHA ↓'], 'ACRÓPOLIS ↓': ['ACROPOLIS ↓', 'ACRÓPOLE ↓'],
     'Saltar esta ciudad': ['Skip this city', 'Pular esta cidade'], 'Saltar': ['Jump', 'Pular'], 'Deslizar': ['Slide', 'Deslizar'], 'Patada de fuego': ['Fire kick', 'Chute de fogo'], 'Patada': ['Kick', 'Chute'], 'Patear': ['Kick', 'Chutar'], 'Toca aquí': ['Tap here', 'Toque aqui'], 'Empezar': ['Start', 'Começar'], 'Instalar': ['Install', 'Instalar'],
     'Mi pasaporte': ['My passport', 'Meu passaporte'], 'Ciudades': ['Cities', 'Cidades'], 'Jefes vencidos': ['Bosses beaten', 'Chefes vencidos'], 'Jefes': ['Bosses', 'Chefes'], 'Jefe': ['Boss', 'Chefe'], 'Mundos secretos': ['Secret worlds', 'Mundos secretos'], 'Secretos': ['Secrets', 'Segredos'], 'Secreto': ['Secret', 'Segredo'],
     'Mascotas': ['Pets', 'Mascotes'], 'Accesorios': ['Accessories', 'Acessórios'], 'Amigos': ['Friends', 'Amigos'], 'Razas': ['Breeds', 'Raças'], 'Gorros': ['Hats', 'Chapéus'], 'Lentes': ['Glasses', 'Óculos'], 'Bufandas': ['Scarves', 'Cachecóis'], 'Ropa': ['Clothes', 'Roupas'], 'Poderes': ['Powers', 'Poderes'],
