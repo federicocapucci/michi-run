@@ -139,14 +139,16 @@ const NOVEDADES = [
   addEventListener('unhandledrejection', e => { const s = e.reason?.stack; if (propio(s)) anotaError(e.reason.message, (s.match(/[\w.-]+\.js[^\s)]*/) || [''])[0]); });
 
   /* ---- contador ---- */
-  let cola = [], listo = false;
-  const cuenta = (path, title) => { const o = { path, title: title || path, event: true }; if (listo) window.goatcounter.count(o); else if (cola.length < 20) cola.push(o); };
+  // en fila, uno cada 0,7 s: GoatCounter rechaza más de 4 por segundo
+  let cola = [], listo = false, saliendo = 0;
+  const saca = () => { if (saliendo || !listo || !cola.length) return; window.goatcounter.count(cola.shift()); saliendo = setTimeout(() => { saliendo = 0; saca(); }, 700); };
+  const cuenta = (path, title) => { const o = { path, title: title || path, event: true }; if (cola.length < 20) cola.push(o); saca(); };
   const cuentaJuego = (p, t) => { if (PUBLICADO && !demo && !save.invicto) cuenta(p, t); };
   if (PUBLICADO && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1') addEventListener('load', () => { // recién con el juego cargado: si un bloqueador lo frena, no pasa nada
     const s = document.createElement('script'); s.async = true; s.src = 'https://gc.zgo.at/count.js'; s.dataset.goatcounter = 'https://michirun.goatcounter.com/count'; s.dataset.goatcounterSettings = '{"no_onload":true}';
-    s.onload = () => { if (!window.goatcounter?.count) return; listo = true; window.goatcounter.count({ path: '/michi-run/', title: 'Michi Run' });
+    s.onload = () => { if (!window.goatcounter?.count) return; cola.unshift({ path: '/michi-run/', title: 'Michi Run' }); listo = true; saca();
       if (!app.d) { app.d = 1; if (guarda()) cuenta('dispositivo-nuevo', 'Dispositivo nuevo'); } // sin poder guardar, se contaría en cada visita
-      cuenta('idioma-' + LANG); cuenta('con-' + dispositivo); if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) cuenta('como-app', 'Abierto como app'); for (const q of cola.splice(0)) window.goatcounter.count(q); };
+      cuenta('idioma-' + LANG); cuenta('con-' + dispositivo); if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) cuenta('como-app', 'Abierto como app'); };
     document.head.append(s);
   });
   const start0 = startRun; startRun = function (...q) { const r = start0(...q); cuentaJuego('partida-' + gmode, 'Partida: ' + gmode); return r; };
