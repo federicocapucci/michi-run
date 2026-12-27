@@ -5,7 +5,7 @@
    - GoatCounter: cuenta visitas y usos, sin cookies ni identificadores. Solo en la página publicada, nunca en las pruebas.
    Nada de esto pide nombre, mail ni edad, y nunca viajan los nombres de los perfiles (ver privacidad.html).
    localStorage.michiApp = { v: última novedad vista, d: 1 si este dispositivo ya se contó, r: patitas, p: 1 si ya se le pidió puntaje }. Es del dispositivo, no del perfil. */
-let BUZON = '';
+let BUZON = 'https://script.google.com/macros/s/AKfycbzlqBO1uCLYs9W58SKYm_iFaTIsm-HMJCWF7CepNWLAy4E9LFJpFYe__Wj3_kZ_W5yP8g/exec';
 const PUBLICADO = location.hostname === 'federicocapucci.github.io', PEDIR_PUNTAJE = 5; // partidas antes de pedir las patitas, una sola vez
 const NOVEDADES = [
   ['3.9.0', [
