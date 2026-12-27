@@ -21,23 +21,32 @@
     else if (k === 1) { R(x, y - 6, 20, 6, MURO); R(x + 2, y - 5, 8, 4, LUZ); R(x + 5, y - 5, 1, 4, MURO2); R(x + 15, y - 4, 3, 4, OSC); R(x + 6, y - 13, 12, 6, MURO2); R(x + 7, y - 12, 10, 4, LUZ); R(x + 11, y - 12, 1, 4, MURO2); R(x + 5, y - 14, 15, 2, MURO); R(x - 1, y - 7, 22, 1, MURO); R(x - 9, y - 1, 9, 2, AGUA); R(x - 9, y - 1, 9, 1, '#c8f4f0'); }
     else { R(x, y - 8, 16, 8, MURO); PG([[x - 2, y - 7], [x + 2, y - 11], [x + 15, y - 11], [x + 18, y - 7]], '#c8685a'); R(x + 12, y - 15, 6, 15, MURO); PG([[x + 11, y - 14], [x + 15, y - 18], [x + 19, y - 14]], '#c8685a'); for (const i of [2, 6]) R(x + i, y - 6, 3, 5, LUZ); R(x + 14, y - 11, 2, 3, LUZ); }
   };
-  const observatorio = (o, y) => { R(o - 16, y - 8, 32, 8, MURO); R(o - 16, y - 8, 32, 1, '#fff'); for (let i = -13; i < 14; i += 5) R(o + i, y - 5, 2, 3, LUZ); FAR.dome(o, y - 8, 13, 10, '#6a8a86'); FAR.dome(o - 12, y - 8, 7, 5, '#6a8a86'); FAR.dome(o + 12, y - 8, 7, 5, '#6a8a86'); };
+  const cupula = (x, y, r, h) => { // media esfera de cobre sobre su tambor; y = donde apoya
+    for (let j = 0; j < h; j++) { const n = rd(r * Math.sqrt(1 - (j / h) ** 2)); R(x - n, y - j - 1, n * 2 + 1, 1, '#5f8f86'); R(x - n, y - j - 1, max(1, n * .7), 1, '#86b4a4'); R(x + n - fl(n / 3), y - j - 1, fl(n / 3) + 1, 1, '#48706e'); }
+  };
+  const observatorio = (o, y) => { // terraza, dos alas bajas con su cupulita y la rotonda grande al medio
+    R(o - 19, y - 1, 39, 5, '#a87890'); R(o - 19, y - 2, 39, 1, MURO); for (let i = -17; i < 19; i += 4) R(o + i, y, 1, 4, '#8a5a7c');
+    R(o - 15, y - 8, 31, 6, MURO); R(o - 15, y - 8, 31, 1, '#fff6ee'); R(o + 11, y - 7, 5, 5, MURO2); for (const i of [-10, -7, 7, 10]) R(o + i, y - 6, 1, 3, LUZ);
+    for (const d of [-13, 13]) { R(o + d - 2, y - 11, 5, 9, MURO); R(o + d + 2, y - 11, 1, 9, MURO2); cupula(o + d, y - 11, 2, 3); }
+    R(o - 5, y - 13, 11, 11, MURO); R(o + 4, y - 13, 2, 11, MURO2); R(o - 6, y - 13, 13, 1, '#fff6ee'); R(o - 1, y - 6, 3, 4, OSC); for (const i of [-3, 0, 3]) R(o + i, y - 11, 1, 3, LUZ);
+    cupula(o, y - 13, 5, 6); R(o + 1, y - 18, 1, 4, '#2f4a50'); R(o, y - 20, 1, 1, MURO);
+  };
   const centro = (q, by, c0) => { [38, 50, 43, 60, 46, 79, 52, 65].forEach((h, i) => { const n = [11, 12, 10, 14, 11, 17, 12, 13][i], c = mix(c0, '#f07a8a', .18 + [0, .12, .05][i % 3]); R(q, by - h, n, h + 10, c); R(q, by - h, 1, h + 10, lt(c, .14)); if (i === 5) { EB(q, by - h - 7, n, 14, c); R(q, by - h - 1, n, 1, LUZ); } else if (i % 4 === 3) R(q + n / 2, by - h - 8, 1, 8, c); for (let j = by - h + 4; j < by - 34; j += 5) for (let k = q + 2; k < q + n - 2; k += 3) if ((k * 7 + j * 3) % 5 < 2) P(k, j, LUZ); q += n + 1; }); };
   const MAR = 60, muelleX = w => rd(w * .675), RUEDA = [42, 70, 17]; // horizonte del mar; dónde empieza el muelle; rueda: x desde el muelle, altura del centro y radio
   TH[LA].far = (w, h, a, b, c) => {
     const by = h - 6, e = min(1, w / 580), mar = mix('#5a78b8', a, .35), cerro = mix(a, b, .42);
-    const f0 = x => 24 + pico(x, w * .2, 150 * e, 86, w) + pico(x, w * .5, 70 * e, 46, w) + onda(x, w, 13, 1, 2), f1 = x => 32 + pico(x, w * .27, 150 * e, 68, w) + pico(x, w * .03, 52 * e, 34, w) + onda(x, w, 9, .5, 2) + onda(x, w, 17, 1, 1);
+    const f0 = x => 24 + pico(x, w * .2, 150 * e, 86, w) + pico(x, w * .5, 70 * e, 46, w) + onda(x, w, 13, 1, 2), f1 = x => 32 + pico(x, w * .27, 150 * e, 68, w) + min(28, pico(x, w * .05, 66, 42, w)) + onda(x, w, 9, .5, 2) + onda(x, w, 17, 1, 1);
     R(0, by - MAR, w, MAR + 12, mar); R(0, by - MAR, w, 1, '#ffc8a8'); for (let i = 0; i < 70; i++) R((i * 47) % w, by - MAR + 3 + (i * 11) % 36, 3 + i % 6, 1, mix(mar, '#ffb8a0', .45));
     const p0 = muelleX(w), p1 = p0 + 146, py = by - 50, ma = '#5a3560'; for (let i = 0; i < 13; i++) R(p0 + 22 - (i * 5) % 7, by - MAR + 1 + i * 2, 14 - (i * 3) % 8, 1, '#ffe0a8'); // reflejo del sol
     lomas(w, by, f0, mix(a, '#f58a8c', .24), mix(a, '#ffb09a', .45)); centro(rd(w * .44), by, b); lomas(w, by, f1, cerro, mix(cerro, '#ff9a8a', .35));
-    for (let i = 0; i < 24; i++) { const x = w * .06 + (i * 37) % (w * .4); if (f1(x) > 60) L(x, by - f1(x) + 9, x + (i % 2 ? 4 : -4), by - f1(x) + 20, mix(cerro, b, .4)); } // surcos
-    antena(rd(w * .335), by - f1(w * .335) + 1, 16); cartel(w * .27, by, f1); observatorio(rd(w * .035), by - f1(w * .035) + 2);
+    for (let i = 0; i < 24; i++) { const x = w * .15 + (i * 37) % (w * .3); if (f1(x) > 60) L(x, by - f1(x) + 9, x + (i % 2 ? 4 : -4), by - f1(x) + 20, mix(cerro, b, .4)); } // surcos
+    antena(rd(w * .335), by - f1(w * .335) + 1, 16); cartel(w * .27, by, f1); observatorio(rd(w * .05), by - rd(f1(w * .05)) + 1);
     for (const [u, d, k] of [[.12, 20, 2], [.165, 34, 0], [.24, 47, 1], [.315, 46, 2], [.375, 22, 0], [.41, 34, 1]]) { const x = w * u; casa(x, by - f1(x + 8) + d, k); EB(x - 5, by - f1(x - 4) + d - 9, 3, 9, OSC); EB(x + 20, by - f1(x + 20) + d - 1, 6, 4, '#5e3468'); }
-    R(p0, py, p1 - p0, 3, '#8a5a6a'); R(p0, py, p1 - p0, 1, '#e0a090'); for (let x = p0 + 2; x < p1; x += 7) { R(x, py + 3, 1, 20, ma); L(x, py + 4, x + 6, py + 11, ma); } // muelle
+    R(p0, py, p1 - p0, 3, '#8a5a6a'); R(p0, py, p1 - p0, 1, '#e0a090'); for (let x = p0 + 2; x < p1; x += 7) { R(x, py + 3, 1, 20, ma); if (x + 6 < p1) L(x, py + 4, x + 6, py + 11, ma); } // muelle
     const rx = p0 + RUEDA[0], ry = by - RUEDA[1]; for (let i = 0; i < 72; i++) P(rx + cos(i * PI / 36) * RUEDA[2], ry + sin(i * PI / 36) * RUEDA[2], '#ffc0a8'); L(rx, ry, rx - 9, py, ma, 2); L(rx, ry, rx + 9, py, ma, 2); EB(rx - 2, ry - 2, 5, 5, LUZ);
     const riel = x => { const d = x - p0 - 66; return rd(py - 13 - (d < 30 ? 10 : 6) * sin(d / (d < 30 ? 9.5 : 7.6) - .6)); }; for (let x = p0 + 66; x < p0 + 122; x++) { const y = riel(x), y2 = riel(x + 1); if ((x - p0) % 5 === 0) R(x, y + 2, 1, py - y - 2, '#a86a80'); R(x, min(y, y2), 1, abs(y2 - y) + 2, '#e8c05a'); }
     for (const [d, k] of [[3, '#6ac0c8'], [13, '#e8828a']]) { R(p0 + d, py - 7, 9, 7, MURO); PG([[p0 + d - 1, py - 6], [p0 + d + 4, py - 12], [p0 + d + 10, py - 6]], k); R(p0 + d + 3, py - 4, 3, 4, LUZ); }
-    for (const [x, n] of [[p0 - 20, 38], [p0 - 6, 42], [p0 + 156, 40]]) FAR.palm(x, by - 26, n, c);
+    for (const [x, n] of [[p0 - 20, 38], [p0 - 6, 42], [p0 + 156, 40]]) if (x + 16 < w) FAR.palm(x, by - 26, n, c);
   };
   { // la rueda gira despacio, junto con los reflectores de siempre. La base de la tira queda 16 px más arriba que la de lo animado
     const v0 = MU.vivo[LA]; MU.vivo[LA] = (x, by, n) => {
