@@ -39,7 +39,7 @@
     'Vas a terminar el paseo y volver al menú.':['Your walk will end and you’ll return to the menu.','O passeio vai terminar e você voltará ao menu.'],
     'Conservás las monedas y los descubrimientos. El puntaje no se registra.':['You keep your coins and discoveries. Your score won’t be recorded.','Você mantém as moedas e descobertas. A pontuação não será registrada.'],
     'Desbloqueá la Mansión del susto para conseguir esta mascota gratis.': ['Unlock the Haunted Mansion to get this pet for free.', 'Desbloqueie a Mansão do Susto para ganhar este mascote grátis.'],
-    'Versión':['Version','Versão'], 'Sobre el juego':['About the game','Sobre o jogo'], 'Este juego fue hecho por Vicky y su papá.':['This game was made by Vicky and her dad.','Este jogo foi feito por Vicky e seu pai.'],
+    'Versión':['Version','Versão'], 'Sobre el juego':['About the game','Sobre o jogo'], 
     'JUGAR': ['PLAY', 'JOGAR'], 'SEGUIR': ['RESUME', 'CONTINUAR'], 'OTRA VEZ': ['PLAY AGAIN', 'DE NOVO'], 'Jugar otra vez': ['Play again', 'Jogar de novo'], 'Pausa': ['Paused', 'Pausa'], 'Salir': ['Exit', 'Sair'], 'Cancelar': ['Cancel', 'Cancelar'],
     'Marcas': ['Scores', 'Recordes'], 'Modos de juego': ['Game modes', 'Modos de jogo'], 'Modos': ['Modes', 'Modos'], 'Tiendita': ['Shop', 'Lojinha'], 'Portada': ['Title', 'Capa'], 'Opciones': ['Options', 'Opções'], 'Sonido': ['Sound', 'Som'], 'Música': ['Music', 'Música'], 'Idioma': ['Language', 'Idioma'],
     '¡SÚPER!': ['SUPER!', 'SUPER!'],

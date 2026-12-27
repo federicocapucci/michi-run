@@ -49,6 +49,7 @@ const I18X = { en: {}, pt: {} }, I18M = { en: [], pt: [] };
     'LA CAÑADA': ['LA CAÑADA', 'LA CAÑADA'], 'LA GRAN MURALLA': ['THE GREAT WALL', 'A GRANDE MURALHA'], 'LA PLAYA': ['THE BEACH', 'A PRAIA'], 'TULIPANES': ['TULIPS', 'TULIPAS'], 'LA FERIA': ['THE FAIR', 'A FEIRA'], 'LAS DUNAS': ['THE DUNES', 'AS DUNAS'], 'LA OLA': ['THE WAVE', 'A ONDA'], 'EL CARTEL': ['THE SIGN', 'O LETREIRO'], 'ACRÓPOLIS': ['ACROPOLIS', 'ACRÓPOLE'], '¡UPA!': ['WHOA!', 'UPA!'], '¡GOL!': ['GOAL!', 'GOL!'], '¡BOING!': ['BOING!', 'BOING!'], '¡BOOM!': ['BOOM!', 'BUM!'], '¡PUM!': ['POW!', 'PUM!'], 'JEFE': ['BOSS', 'CHEFE'], 'JEFES': ['BOSSES', 'CHEFES']
   };
   const FRASES = {
+    'Este juego fue hecho por Vicky y su': ['This game was made by Vicky and her', 'Este jogo foi feito por Vicky e seu'], 'papá': ['dad', 'pai'], /* «papá» es un enlace: va aparte */
     'Tarjetas': ['Cards', 'Cartas'],
     'Buena mano': ['Good hand', 'Boa mão'],
     'Probá 10 tarjetas distintas.': ['Try 10 different cards.', 'Experimente 10 cartas diferentes.'],
