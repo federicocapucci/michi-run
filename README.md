@@ -10,7 +10,7 @@
 
 En el celular o en la compu, sin instalar nada.
 
-<img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmichirun.goatcounter.com%2Fcounter%2F%252Fmichi-run%252F.json&amp;query=%24.count&amp;label=visitas&amp;color=ff5077" alt="Visitas al juego">
+<p>Visitas al juego<br><img src="https://michirun.goatcounter.com/counter//michi-run/.svg?no_branding=1&amp;start=2026-12-01&amp;style=%23gcvc-for%7Bdisplay%3Anone%7D%23gcvc-border%7Bfill%3A%232b1b4d%3Bstroke%3A%23ff5077%3Bstroke-width%3A3%7D%23gcvc%7Bfill%3A%23ffe94d%7D%23gcvc-views%7Bfont-size%3A36px%3Btransform%3AtranslateY%28-5px%29%7D" width="100" alt="Cantidad de visitas al juego"></p>
 
 <img src="docs/michi-run.gif" width="270" alt="El michi corriendo por París, saltando por los techos de Barcelona y peleando con un jefe en Buenos Aires">
 
