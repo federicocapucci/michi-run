@@ -1,5 +1,6 @@
 'use strict';
 /* ============ Motor del juego: estado, generación de niveles, física, objetos y dibujo ============ */
+let gravK = () => 1; // gravedad del lugar donde está el gato (99-mecanicas)
 const BASE_SPEED = 104, GRAV = 880, JUMP_V = 288, CAT_H = 9, SLIDE_H = 4;
 let state = 'cover', T = null, z = 0, t = 0, clock = 0, dist = 0, camY = 0, shake = 0;
 let score = 0, money = 0, life = 1, coinSlot = 0, stage = 0, suit = false, power = 0, inv = 0, elapsed = 0, newBest = false, hitsRun = 0;
@@ -476,7 +477,7 @@ function doJump() {
 function releaseJump() { cat.queueHeld=false;cat.held = false; }
 const SUPER_WAIT = .2; // hay que llevar al menos 0,2 s deslizando en el piso para que el salto sea súper
 const SUPER_JUMP = 1.28, BOOM_NEED = .8, BOOM_VY = 90, BOOM_REACH = 24; // el súper salto sube 1,28² ≈ 1,6 veces; el BOOM pide estar en la cima del salto (casi sin subir) y al 80% de la altura del salto máximo; rompe a 24 px
-const jumpTop = () => (JUMP_V * (T.jm || 1)) ** 2 / (2 * GRAV * (T.g || 1)); // altura del salto normal completo en este mundo
+const jumpTop = () => (JUMP_V * (T.jm || 1)) ** 2 / (2 * GRAV * (T.g || 1) * gravK()); // altura del salto normal completo en este mundo
 function floorUnder(c) { // piso o plataforma que el gato tiene debajo
   let f = groundH(dist); if (f === null) f = -1e9;
   for (const p of plats) if (!p.dead && p !== c.drop && dist >= p.x0 - 5 && dist <= p.x1 + 5 && p.h <= c.y + .5 && p.h > f) f = p.h;
@@ -640,7 +641,7 @@ function tick(dt) {
   for (const l of lots) if (l.lm && !l.said && l.x - dist < W * (gmode === 'zen' ? .55 : .85)) { l.said = 1; if (gmode === 'zen') say('✦ ' + l.lm.n.toUpperCase() + ' ✦', 2.6); else { lmName = l.lm.n; lmT = LM_SECS; } } // en el paseo, solo el nombre chico
   /* física de la mascota */
   updateDown(c);
-  const G = GRAV * (T.g || 1), prevY = c.y;
+  const G = GRAV * (T.g || 1) * gravK(), prevY = c.y;
   if (c.on && c.on.o) { c.y = c.on.h; }
   if (c.minRise > 0) c.minRise -= dt;
   if (!c.held && !c.superJ && !(c.minRise > 0) && c.vy > 120) c.vy = 120; // el súper salto no se corta al soltar
@@ -881,7 +882,7 @@ const DROPS = {
 };
 for (const k in DROPS) { DROPS[k].id = 'drop_' + k; DROPS[k].k = DROPS[k].k ?? 'launch'; }
 hz('carambanoP', { f: () => [S(7, 10, () => { PG([[0, 0], [7, 0], [3.5, 10]], '#bfeaff'); R(2, 0, 2, 5, '#fff'); R(0, 9, 7, 1, '#e8f8ff'); })], b: 'st', k: 'smash', s: 0 });
-const plankSpr = w => cache('plank' + w, () => S(w, 4, () => { R(0, 0, w, 4, '#b8854a'); R(0, 0, w, 1, '#e0b070'); R(0, 3, w, 1, '#7a5230'); P(2, 1, '#7a5230'); P(w - 3, 2, '#7a5230'); }));
+const plankSpr = w => { const [a, b, c] = T.tabla || ['#b8854a', '#e0b070', '#7a5230']; return cache('plank' + w + a, () => S(w, 4, () => { R(0, 0, w, 4, a); R(0, 0, w, 1, b); R(0, 3, w, 1, c); P(2, 1, c); P(w - 3, 2, c); })); }; // tabla floja; T.tabla: sus colores en ese mundo (hielo)
 hz('cascotes', { f: () => [prop('shards')], b: 'st', k: 'smash', s: 1 });
 hz('trapo', { f: () => [S(14, 5, () => { EB(0, 0, 14, 7, '#fff'); R(2, 2, 9, 1, '#d9e9f5'); })], b: 'st', k: 'launch', s: 1 });
 hz('pez', { f: () => [0, 1].map(k => S(13, 7, () => { g.translate(0, k); EB(0, 0, 10, 6, '#9ab8d0'); PG([[9, 3], [13, 0 + k], [13, 6 - k]], '#7a98b0'); P(2, 2, INK); })), b: 'st', k: 'launch', s: 1, fps: 6 });
@@ -987,7 +988,7 @@ function drawTraffic(dt, cy) {
       c.cv=cache('road:'+z+':'+c.index,()=>streetSprite(c.fleet[c.index]));
     }
     const wx=viewX()-CX+c.x, hw=c.cv.width/2, wet=!!c.fleet[0].kind;
-    if(inTrench(wx-hw)||inTrench(wx+hw))continue; // la calle está cortada: no pasa nadie
+    if(inTrench(wx-hw)||inTrench(wx+hw)||terr.some(q=>q.rgap&&q.x1>wx-hw&&q.x0<wx+hw))continue; // la calle está cortada (zanja o pozo ancho): no pasa nadie
     const y=GY+cy+(wet?rd(camE)+rd(sin(t*3+c.lane)):max(EY(wx-hw),EY(wx+hw)))+min(bh-2,34+c.lane*15);
     const scale=min(1,(min(bh-2,34+c.lane*15)-5)/c.cv.height), w=rd(c.cv.width*scale), h=rd(c.cv.height*scale);
     if(wet)for(let i=0;i<3;i++)R(c.x+(c.v<0?1:-1)*(w/2+i*5),y-3+i,4,1,'#fff9');

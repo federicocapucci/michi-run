@@ -8,6 +8,11 @@
 let BUZON = 'https://script.google.com/macros/s/AKfycbzlqBO1uCLYs9W58SKYm_iFaTIsm-HMJCWF7CepNWLAy4E9LFJpFYe__Wj3_kZ_W5yP8g/exec';
 const PUBLICADO = location.hostname === 'federicocapucci.github.io', PEDIR_PUNTAJE = 5; // partidas antes de pedir las patitas, una sola vez
 const NOVEDADES = [
+  ['3.9.15', [
+    ['Los nueve mundos secretos, hechos de nuevo: cada uno tiene un camino distinto y su calle también cambió.', 'The nine secret worlds, made anew: each one has its own kind of route, and its street has changed too.', 'Os nove mundos secretos, refeitos: cada um tem um caminho diferente e a rua também mudou.'],
+    ['Flotar en la base lunar, nadar en un galeón hundido, escapar de un T. rex, cruzar una casa a oscuras y correr sobre el tren de los regalos.', 'Float through the moon base, swim in a sunken galleon, escape a T. rex, cross a house in the dark and run along the gift train.', 'Flutuar na base lunar, nadar num galeão afundado, fugir de um T. rex, atravessar uma casa no escuro e correr pelo trem dos presentes.'],
+    ['Ojo: ahora son más difíciles que las ciudades.', 'Watch out: they are now harder than the cities.', 'Cuidado: agora são mais difíceis que as cidades.']
+  ]],
   ['3.9.14', [
     ['Ocho caminos nuevos para descubrir: Río de Janeiro, San Francisco, Lisboa, Santorini, Cuzco, Ciudad del Cabo, Bergen y Santiago.', 'Eight new routes to discover: Rio de Janeiro, San Francisco, Lisbon, Santorini, Cusco, Cape Town, Bergen and Santiago.', 'Oito caminhos novos para descobrir: Rio de Janeiro, São Francisco, Lisboa, Santorini, Cusco, Cidade do Cabo, Bergen e Santiago.'],
     ['Hay de todo: Machu Picchu entre las nubes, una playa de pingüinos, un bosque de trols y una bajada en esquíes.', 'There is a bit of everything: Machu Picchu in the clouds, a penguin beach, a troll forest and a ski run.', 'Tem de tudo: Machu Picchu entre as nuvens, uma praia de pinguins, uma floresta de trolls e uma descida de esqui.'],
