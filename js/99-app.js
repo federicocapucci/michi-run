@@ -8,6 +8,9 @@
 let BUZON = 'https://script.google.com/macros/s/AKfycbzlqBO1uCLYs9W58SKYm_iFaTIsm-HMJCWF7CepNWLAy4E9LFJpFYe__Wj3_kZ_W5yP8g/exec';
 const PUBLICADO = location.hostname === 'federicocapucci.github.io', PEDIR_PUNTAJE = 5; // partidas antes de pedir las patitas, una sola vez
 const NOVEDADES = [
+  ['3.9.18', [
+    ['Los 50 jefes están dibujados de nuevo: cada uno se mueve, avisa y ataca a su manera.', 'All 50 bosses have been redrawn: each one moves, warns and attacks in its own way.', 'Os 50 chefes foram redesenhados: cada um se move, avisa e ataca do seu jeito.'],
+    ['Los golpes ahora coinciden con el dibujo: si no lo tocás, no te lastima.', 'Hits now match the drawing: if you do not touch it, it does not hurt you.', 'Os golpes agora seguem o desenho: se você não encostar, não machuca.']]],
   ['3.9.16', [
     ['En Modos de juego podés elegir en qué ciudad empezar, y cada modo tiene su ícono.', 'In Game modes you can now pick your starting city, and each mode has its own icon.', 'Em Modos de jogo dá para escolher a cidade onde começar, e cada modo tem seu ícone.']]],
   ['3.9.15', [

@@ -78,21 +78,23 @@ function collectionGrid(bossPage){
   $('bookName').textContent=(bossPage?'Jefes vencidos':'Souvenirs')+' · '+owned.length+' / '+all.length;
   const hint=atlasEl('section',owned.length?'Elegí una figura para leer su historia.':bossPage?'Vencé al jefe que cuida el portal cada 2 ciudades para abrir su ficha.':'Saltá para atrapar un recuerdo y abrir su ficha.','albumHint');
   box.append(hint);
+  const cola=[],figura=(i,fn)=>{if(!JEFE_ART[i])return fn();const c=document.createElement('canvas');c.width=c.height=90;cola.push(()=>c.replaceWith(fn()));return c}; // los jefes se dibujan de a tres, así el álbum abre enseguida
   for(const i of [...owned,...all.filter(id=>!owned.includes(id))]){
     if(!owned.includes(i)){
       if(bossPage&&(save.bossSeen||[]).includes(i)){ // ya te lo cruzaste: se ve la silueta
-        const seen=atlasEl('div','','albumLock'),shape=bigCanvas(tinted(bossFrames(i)[0],'#1d1036',1),1);
-        shape.style.filter='drop-shadow(0 0 2px #cca1ff)';seen.append(shape,albumTitle(i,true),atlasEl('small','Todavía sin vencer'));box.append(seen);continue;
+        const seen=atlasEl('div','','albumLock'),shape=figura(i,()=>{const c=bigCanvas(tinted(bossFrames(i)[0],'#1d1036',1),1);c.style.filter='drop-shadow(0 0 2px #cca1ff)';return c});
+        seen.append(shape,albumTitle(i,true),atlasEl('small','Todavía sin vencer'));box.append(seen);continue;
       }
       const hidden=atlasEl('div','','albumLock'),cv=mystery(11,12,1);
       cv.style.width='33px';cv.style.height='36px';
       hidden.append(cv,'???',atlasEl('small','Sin descubrir'));box.append(hidden);continue;
     }
     const b=atlasButton('',()=>collectionDetail(i,bossPage),'seen albumTile');
-    const cv=bigCanvas(bossPage?bossFrames(i)[0]:souvSpr(i),bossPage?1:3);if(!bossPage)cv.className='souvArt';
+    const cv=bossPage?figura(i,()=>bigCanvas(bossFrames(i)[0],1)):bigCanvas(souvSpr(i),3);if(!bossPage)cv.className='souvArt';
     b.append(cv,atlasEl('b',albumTitle(i,bossPage)),atlasEl('small',TH[i].name),atlasEl('strong','Ver ficha ›'));box.append(b);
   }
   box.closest('article').scrollTop=0;
+  (function sigue(){for(const f of cola.splice(0,3))f();if(cola.length)setTimeout(sigue,16)})();
 }
 function collectionDetail(i,bossPage,scroll){
   const ids=albumIds(bossPage),k=ids.indexOf(i);

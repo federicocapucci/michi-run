@@ -51,6 +51,7 @@ const RUSH_NEED = 5; // jefes distintos que hay que vencer para abrir Boss rush 
 const rushOpen = () => save.bosses.length >= RUSH_NEED;
 // cuadros del jefe: dibujo propio o, si faltara, el obstáculo de la ciudad agrandado
 function bossFrames(zz) {
+  if (JEFE_ART[zz]) { const r = [fotoJefe(zz, 0)]; Object.defineProperty(r, 1, { get: () => fotoJefe(zz, 1) }); return r; } // articulados (68-boss-partes); el segundo se dibuja solo si hace falta
   return cache('bossf' + zz, () => {
     if (typeof BSPR !== 'undefined' && BSPR[zz]) return [0, 1].map(k => volume(BSPR[zz](k)));
     return scaledFrames(zz, 40);
@@ -126,7 +127,7 @@ const arenaX = (q, cam) => { const w = min(q[2], rd(W * .22)); return [cam + rd(
 const arenaCam = () => portalX - (W - 46), frenaLargo = () => clamp(CX - 18, 12, 46);
 const frenaU = b => b.frT > 0 ? clamp(1 - b.fr0 / b.frT, 0, 1) : 0, frenaX = b => b.frL * frenaU(b) ** 2;
 function arenaCerca() {
-  const cam = arenaCam(); if (roofMode || roofDown || dist - CX + W + 20 < cam || (ring && !ring.pre && ring.cam > dist - CX - W - 20)) return; // la anterior todavía se ve
+  const cam = arenaCam(); if (cam - dist < W * 3) prepararJefe(z); if (roofMode || roofDown || dist - CX + W + 20 < cam || (ring && !ring.pre && ring.cam > dist - CX - W - 20)) return; // la anterior todavía se ve
   ring = { cam, joy: 0, pre: 1 };
 }
 function arenaPlat(q) {
@@ -174,7 +175,7 @@ function startBoss() {
     type, name, cfg, fr, z, cam, n, x0: cam + 12, x1: cam + W - 14, x: 0, h: 0, half, w: fr[0].nw * .7, hh: fr[0].nh * .85, hp, max: hp, lvl: min(1.6, 1 + n * .1), t: 0, tm: 0, st: 'enter', hitT: 0, cnt: 0, side: 1, dir: -1,
     shots: [], ammo: [], waves: [], marks: [], mobs: [], ammoIds: kick.length ? kick : ['caja', 'cono'], ammoT: 1.2, hurt: false, soft: false, hidden: false, dead: 0, base: 0, pt: 0, fr0: 0, frL: max(0, cam + CX - dist), frT: 0, stun: 0, chip: 0, kb: 0, kv: 0, slip: 0, time: 0, last: '', size: 0, asked: []
   };
-  const b = boss; b.frT = 2 * b.frL / max(40, speedNow()); b.posL = b.x0 + half; b.posR = b.x1 - half; b.home = type === 'flyer' || type === 'serpent' ? b.cam + W * .6 : b.posR; b.x = b.home;
+  const b = boss; if (JEFE_ART[z]) { b.esc = escJefe(z); const m = medidaJefe(z, b.esc); b.w = m.w; b.hh = m.hh; b.half = min(m.w / 2 + 6, 38); b.j = 1; } /* un cuerpo largo igual recorre todo el escenario: la cola puede asomar afuera */ b.frT = 2 * b.frL / max(40, speedNow()); b.posL = b.x0 + b.half; b.posR = b.x1 - b.half; b.home = type === 'flyer' || type === 'serpent' ? b.cam + W * .6 : b.posR; b.x = b.home;
   b.air = ['flyer', 'serpent'].includes(type) ? 46 : 0; b.drop = ['flyer', 'serpent', 'thrower', 'guard', 'quiz', 'trick', 'splitter'].includes(type); b.h = b.drop ? 170 : 0; if (!b.drop) b.x = b.cam + W + 60;
   b.lay = ARENA[cfg.l] || []; b.plats = b.lay.map(arenaPlat); ring = { cam, joy: 0 };
   save.bossSeen = save.bossSeen || []; if (!save.bossSeen.includes(z)) save.bossSeen.push(z);
@@ -214,7 +215,7 @@ function clang(x, h) { burst(x, h, ['#fff', '#9fd8ff'], 7); floatTxt(words280('�
 function bossHit(force) {
   const b = boss; if (!b || b.dead || b.safe > 0 || (!force && b.hitT > 0)) return false; // b.safe: después de un golpe es invencible un ratito, así dos ataques juntos nunca sacan dos vidas
   if (!force && b.shield) { clang(b.x, b.h + b.hh * .6); b.hitT = .3; return false; }
-  impact280(.06); b.hp--; b.hitT = b.safe = .9; b.white = .16; b.sq = 1; shake = .2; score += 60; sfx('smash'); burst(b.x, b.h + b.hh * .6, ['#fff', GOLD, '#ff5a7a'], 16); floatTxt('¡PUM!', b.x, b.h + b.hh + 8, '#fff'); if (ring) ring.joy = t + 1;
+  impact280(.06); b.hp--; b.dolor = .4; b.hitT = b.safe = .9; b.white = .16; b.sq = 1; shake = .2; score += 60; sfx('smash'); burst(b.x, b.h + b.hh * .6, ['#fff', GOLD, '#ff5a7a'], 16); floatTxt('¡PUM!', b.x, b.h + b.hh + 8, '#fff'); if (ring) ring.joy = t + 1;
   fx.push({ ring: 26, x: b.x, h: b.h + 2, vx: 0, vy: 0, g: 0, d: .3, d0: .3 });
   if (b.hp <= 0) { b.dead = 1; b.shots = []; b.waves = []; b.marks = []; b.cast = b.ask = b.hats = null; b.hidden = false; for (const q of b.mobs) burst(q.x, q.h + 6, '#fff', 8); b.mobs = []; for (const o of objs) if (o.t === 'hz' && o.x > b.cam - 10) o.gone = true; if (ring) ring.joy = t + 6; sfx('star'); return true; }
   if (b.type === 'splitter') split(b);
@@ -230,8 +231,9 @@ function recoil(b) {
   if (abs(b.flee.x1 - dist) < b.half + 20) b.flee.x1 = b.flee.x1 === b.posL ? b.posR : b.posL; sfx('jump');
 }
 function split(b) { // la muñeca se abre y sale una más chica y más rápida
-  const size = min(2, fl((b.max - b.hp) * 3 / b.max)); if (size === b.size) return; b.size = size; const old = b.fr[0];
+  const size = min(2, fl((b.max - b.hp) * 3 / b.max)); if (size === b.size) return; b.size = size; const old = b.j ? cuadroDe(b) : b.fr[0];
   for (const s of [-1, 1]) fling(tinted(old, '#2b1838', .15), b.x + s * 6, b.h + 12, s * 120, 170, s * 7);
+  if (b.j) { b.esc = PARTIDO[size - 1] || .56; const m = medidaJefe(b.z, b.esc); b.w = m.w; b.hh = m.hh; b.half = m.w / 2 + 6; b.posL = b.x0 + b.half; b.posR = b.x1 - b.half; mobs(b, size); return; }
   b.fr = splitFrames(b.z, size); b.w = b.fr[0].nw * .7; b.hh = b.fr[0].nh * .85; b.half = b.fr[0].nw * .5 + 3; b.posL = b.x0 + b.half; b.posR = b.x1 - b.half; mobs(b, size);
 }
 const splitFrames = (zz, size) => cache('split' + zz + size, () => bossFrames(zz).map(f => { const k = size === 1 ? .74 : .52, c = mk(f.width * k, f.height * k), x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(f, 0, 0, c.width, c.height); c.ax = rd(f.ax * k); c.ay = c.height - max(0, rd((f.height - f.ay) * k)); c.nw = f.nw * k; c.nh = f.nh * k; return c; }));
@@ -247,7 +249,7 @@ function bossWin() {
 
 /* ---------- ataques: todos avisan antes (b.cast) ---------- */
 const shot = (b, o) => { b.shots.push({ g: 520, vx: 0, vy: 0, r: 5, k: 1, spr: b.cfg.s, ...o }); };
-const mouth = b => [b.x + (dist < b.x ? -1 : 1) * b.w * .35, b.h + b.hh * .6];
+const mouth = b => b.j ? puntoJefe(b, ['lob', 'lob3', 'bomb'].includes(b.gesto) ? 'mano' : 'boca') : [b.x + (dist < b.x ? -1 : 1) * b.w * .35, b.h + b.hh * .6];
 function lobTo(b, tx, T2, o) { const [x, h] = mouth(b); shot(b, { x, h, vx: (clamp(tx, b.x0, b.x1) - x) / T2, vy: (3 - h + 260 * T2 * T2) / T2, ...o }); }
 const ATK = {
   lob: b => { lobTo(b, dist + cat.mv * 50, .95); if (b.rage) lobTo(b, dist - (cat.mv || face) * 46, 1.2); sfx('swoop'); },
@@ -282,7 +284,7 @@ function bossTick(dt, wdt, sp) {
   dist = clamp(dist, b.x0, b.x1);
   b.fr0 += wdt; b.t += wdt; b.tm += wdt; b.hitT = max(0, b.hitT - dt); b.safe = max(0, (b.safe || 0) - dt); b.white = max(0, (b.white || 0) - dt); b.sq = max(0, (b.sq || 0) - dt * 4);
   for (const o of objs) { if (o.fallIn) { o.oy = max(0, o.oy - 250 * wdt); if (!o.oy) o.fallIn = 0; } if (o.t === 'hz' && o.x < b.cam - 14) o.gone = true; }
-  platsTick(b, wdt);
+  platsTick(b, wdt); moverJefe(b, wdt); if (b.type === 'splitter') prepararJefe(b.z);
   if (b.dead) { b.dead -= dt; b.h = max(b.type === 'quiz' ? b.base : 0, b.h - 120 * dt); if (rand() < .55) burst(b.x + rand() * b.w - b.w / 2, b.h + rand() * b.hh, [GOLD, '#fff', '#ff8a2a'], 5); if (b.dead <= 0) bossWin(); return; }
   if (b.st === 'enter') { // entra en escena
     if (b.drop) { b.h = max(b.air, b.h - 260 * wdt * (b.air ? .7 : 1.4)); if (b.h <= b.air) { b.st = 'intro'; if (!b.air) { shake = .3; sfx('land'); puff(b.x, 1, 10); } } } else { b.x -= 190 * wdt; if (b.x <= b.home) { b.x = b.home; b.st = 'intro'; } }
@@ -333,7 +335,7 @@ const MOVE = {
   charger(b, c, m, dt) {
     if (b.st === 'idle') { b.hurt = true; b.soft = false; if (b.cast) return; if (b.tm > .7 / m) { b.alt = !b.alt; if (!b.alt) { b.st = 'tele'; b.leap = b.cfg.a.includes('wave') && rand() < (b.rage ? .5 : .3); b.tm = 0; sfx('pop'); } else cast(b); } }
     else if (b.st === 'tele') { if (b.tm > .55) { b.st = b.leap ? 'leap' : 'dash'; b.fx0 = b.x; b.side = b.x > (b.x0 + b.x1) / 2 ? 1 : -1; b.tm = 0; sfx('swoop'); } }
-    else if (b.st === 'leap') { const u = min(1, b.tm / (.95 / min(m, 1.3))), end = b.side > 0 ? b.posL : b.posR; b.x = lerp(b.fx0, end, u); b.h = 4 * 62 * u * (1 - u); b.ghost = true; if (u >= 1) { b.h = 0; ATK.wave(b, m); b.st = 'idle'; tired(b, 1.3); } }
+    else if (b.st === 'leap') { const u = min(1, b.tm / (.95 / min(m, 1.3))), end = b.side > 0 ? b.posL : b.posR; b.x = lerp(b.fx0, end, u); b.h = 4 * (H < 260 ? clamp(104 - b.hh, 44, 62) : 62) * u * (1 - u); /* en horizontal, un jefe alto no se mete debajo del cartel */ b.ghost = true; if (u >= 1) { b.h = 0; ATK.wave(b, m); b.st = 'idle'; tired(b, 1.3); } }
     else { b.ghost = true; b.x -= b.side * 215 * min(m, 1.5) * dt; const end = b.side > 0 ? b.posL : b.posR; if (rand() < .5) puff(b.x + b.side * b.w / 2, 1, 1); if ((b.x - end) * b.side <= 0) { b.x = end; shake = .25; if (b.rage && !b.twice) { b.twice = 1; b.st = 'tele'; b.leap = 0; b.tm = .2; } else { b.twice = 0; b.st = 'idle'; tired(b, 1.6 / min(m, 1.3)); } } }
   },
   flyer(b, c, m, dt) {
@@ -377,15 +379,15 @@ const MOVE = {
     b.hurt = true; b.soft = true; const want = dist < b.x ? -1 : 1; if (b.st !== 'thrust' && want !== b.dir) { b.turn = (b.turn || 0) + dt; if (b.turn > .55 / m) { b.dir = want; b.turn = 0; } } else b.turn = 0; if (b.cast) return;
     if (b.st === 'idle') { const far = abs(dist - b.x); if (far > b.w / 2 + 24) goTo(b, clamp(dist, b.posL, b.posR), 40 * m * dt); if (b.tm > 1.5 / m) { b.tm = 0; if (far < 74) { b.st = 'tele'; sfx('pop'); } else cast(b); } }
     else if (b.st === 'tele') { if (b.tm > .5) { b.st = 'thrust'; b.tm = 0; sfx('swoop'); } }
-    else { const u = b.tm / .3; b.x = clamp(b.x + b.dir * 170 * dt * (u < 1 ? 1 : 0), b.posL, b.posR); const tip = b.x + b.dir * (b.w / 2 + 16); if (abs(tip - dist) < 14 && cat.y < 22 && damage()) { knock(b.dir); if (state !== 'run') return; } if (u >= 1) { b.st = 'idle'; tired(b, 1.4 / min(m, 1.3)); } }
+    else { const u = b.tm / .3; b.x = clamp(b.x + b.dir * 170 * dt * (u < 1 ? 1 : 0), b.posL, b.posR); const tip = b.x + b.dir * (b.j ? 52 : b.w / 2 + 16); /* la lanza que se ve, de la punta al escudo */ if (abs(tip - dist) < (b.j ? 12 : 14) && cat.y < 22 && damage()) { knock(b.dir); if (state !== 'run') return; } if (u >= 1) { b.st = 'idle'; tired(b, 1.4 / min(m, 1.3)); } }
   },
   serpent(b, c, m, dt) {
     b.hurt = true; b.soft = true; const L0 = b.x0 - 90, R0 = b.x1 + 90, ox = b.x, oh = b.h;
     if (b.st === 'hover') { goTo(b, b.side > 0 ? b.posR : b.posL, 90 * dt); b.h += (40 + sin(b.t * 3) * 7 - b.h) * min(1, dt * 3); if (!b.cast && b.tm > 1 / m) { b.tm = 0; if (b.cnt >= 2) { b.cnt = 0; b.st = 'pass'; b.pat = (b.pat || 0) + 1; sfx('swoop'); } else cast(b); } }
     else if (b.st === 'pass') { b.ghost = true; b.x -= b.side * 118 * min(m, 1.5) * dt; const u = (b.x - b.x0) / (b.x1 - b.x0), h = b.pat % 2 ? 34 + 27 * sin(u * PI * 3 + b.pat) : 9 + 60 * abs(sin(u * PI * 2)); b.h += (h - b.h) * min(1, dt * 6); if (b.x < L0 || b.x > R0) { b.st = 'back'; b.tm = 0; b.side = -b.side; } }
     else { b.ghost = true; b.x = b.side > 0 ? R0 : L0; if (b.tm > .6) { b.h = 40; b.st = 'hover'; b.tm = 0; } }
-    b.trail = b.trail || []; b.gone = (b.gone || 0) + hypot(b.x - ox, b.h - oh); if (b.gone > 1.5) { b.gone = 0; b.trail.unshift([b.x, b.h + 8]); b.trail.length = min(b.trail.length, 64); }
-    if (b.hitT <= 0) for (let i = 1; i < 8; i++) { const q = b.trail[i * 7]; if (q && b.st === 'pass' && abs(q[0] - dist) < 6 && q[1] < cat.y + CAT_H && q[1] > cat.y - 4) { if (damage()) knock(-b.side); if (state !== 'run') return; } }
+    b.trail = b.trail || []; b.gone = (b.gone || 0) + hypot(b.x - ox, b.h - oh); if (b.gone > 1.5) { b.gone = 0; b.trail.unshift([b.x, b.h + 8]); b.trail.length = min(b.trail.length, 90); }
+    if (b.hitT <= 0) for (const q of anillosDe(b).slice(1)) { if (b.st === 'pass' && abs(q[0] - dist) < 6 && q[1] < cat.y + CAT_H && q[1] > cat.y - 4) { if (damage()) knock(-b.side); if (state !== 'run') return; } }
   },
   quiz(b, c, m, dt) {
     b.hurt = b.st !== 'ask'; b.soft = false; b.base = 0; b.h = abs(sin(b.t * 2)) * 2; if (b.cast) return;
@@ -456,7 +458,7 @@ function shotTick(b, c, dt) {
   for (const a of b.ammo) { // lo pateado: línea casi recta, sin buscar al jefe
     a.d -= dt; a.vy -= 190 * dt; a.x += a.vx * dt; a.h += a.vy * dt; if (a.h < 2) { a.h = 2; a.vy = abs(a.vy) * .5; } if (a.x < b.x0 - 20 || a.x > b.x1 + 30) a.d = 0;
     for (const q of b.mobs) if (!q.dead && q.born <= 0 && abs(q.x - a.x) < q.w / 2 + 6 && a.h < q.h + q.hh + 5 && a.h > q.h - 7) { q.dead = 1; a.d = 0; fling(q.fr[0], q.x, q.h + 6, a.vx * .5, 180); floatTxt('+' + chainPoints(15), q.x, q.h + 20); }
-    if (a.d > 0 && !b.hidden && !b.dead && abs(b.x - a.x) < b.w / 2 + 6 && a.h > b.h - 6 && a.h < b.h + b.hh + 6) {
+    if (a.d > 0 && !b.hidden && !b.dead && (b.j ? solidoJefe(b, a.x - 5, a.x + 5, a.h - 5, a.h + 5) > 3 : abs(b.x - a.x) < b.w / 2 + 6 && a.h > b.h - 6 && a.h < b.h + b.hh + 6)) {
       a.d = 0; if (b.type === 'guard' && b.stun <= 0 && a.vx * b.dir < 0) { clang(a.x, a.h + 6); shot(b, { x: a.x - b.dir * -8, h: max(8, a.h), vx: b.dir * 120, vy: 60, g: 260 }); continue; }
       if (b.type === 'summoner' && a.mob && b.shield) { b.shield = false; for (const q of b.mobs) { q.dead = 1; burst(q.x, q.h + 6, '#fff', 8); } b.had = 0; bossHit(true); if (!b.dead) tired(b, 2); continue; } bossHit();
     }
@@ -464,7 +466,7 @@ function shotTick(b, c, dt) {
   b.mobs = b.mobs.filter(q => !q.dead); b.ammo = b.ammo.filter(a => a.d > 0);
 }
 function touchBoss(b, c, dt) {
-  if (b.hidden || b.dead) return; const top = b.h + b.hh, dx = b.x - dist, near = abs(dx) < b.w / 2 + 5; let side = dx > 0 ? -1 : 1;
+  if (b.hidden || b.dead) return; if (b.j) return touchJefe(b, c, dt); const top = b.h + b.hh, dx = b.x - dist, near = abs(dx) < b.w / 2 + 5; let side = dx > 0 ? -1 : 1;
   if (!c.gr && (side > 0 ? b.x + b.w / 2 + 14 > b.x1 : b.x - b.w / 2 - 14 < b.x0)) side = -side; // contra la pared no hay lugar: el rebote lo saca para el otro lado
   for (const f of fires) if (f.left > 0 && abs(f.x - b.x) < b.w / 2 + 7 && f.h > b.h - 5 && f.h < top + 6) { f.left = 0; if (f.hair) { b.chip += .34; burst(f.x, f.h, '#ffab52', 5); if (b.chip < 1) continue; b.chip = 0; } bossHit(); if (b.dead) return; }
   // pisotón: siempre rebota, así el gato nunca lo atraviesa desde arriba
@@ -481,8 +483,27 @@ function touchBoss(b, c, dt) {
   if (!b.ghost) dist = clamp(dist + clamp(b.x + side * (b.w / 2 + 6) - dist, -300 * dt, 300 * dt), b.x0, b.x1); // cuerpo sólido: lo empuja hacia afuera
 }
 
+// lo mismo para los articulados, pero con la silueta exacta del cuadro que se ve en vez de un rectángulo
+function touchJefe(b, c, dt) {
+  const ch = c.slide > 0 && c.gr ? SLIDE_H : CAT_H, techo = techoJefe(b, dist - 5, dist + 5); let side = dist < b.x ? -1 : 1; if (!c.gr && (side > 0 ? b.x + b.w / 2 + 14 > b.x1 : b.x - b.w / 2 - 14 < b.x0)) side = -side;
+  for (const f of fires) if (f.left > 0 && solidoJefe(b, f.x - 5, f.x + 5, f.h - 5, f.h + 5) > 3) { f.left = 0; if (f.hair) { b.chip += .34; burst(f.x, f.h, '#ffab52', 5); if (b.chip < 1) continue; b.chip = 0; } bossHit(); if (b.dead) return; }
+  if (techo != null && !c.gr && c.vy < -30 && c.y <= techo + 3 && c.y >= techo - 14) {
+    c.jumps = min(c.jumps, 1); c.held = true; c.fast = c.boom = false; c.y = techo + 1; c.vy = 270; knock(side, b.cfg.pin || b.shield ? 190 : 150, .35); sfx('stomp');
+    if (b.cfg.pin && b.stun <= 0) { floatTxt(words280('¡PINCHA!', 'OUCH!', 'ESPINHO!'), dist, c.y + 24, '#ff8a8a'); damage(); return; } if (b.type === 'quiz') return void clang(b.x, techo); bossHit(); return;
+  }
+  const al = 21 + mod('kick'); if (b.soft && b.hitT <= 0 && c.kick > .04 && solidoJefe(b, face > 0 ? dist - 4 : dist - al, face > 0 ? dist + al : dist + 4, c.y - 2, c.y + 15) > 4) {
+    if (b.type === 'guard' && b.stun <= 0 && side === b.dir) { clang(dist + face * 12, c.y + 10); b.hitT = .25; knock(side, 170); return; } knock(side, 130, .16); bossHit(); return; }
+  if (solidoJefe(b, dist - 4, dist + 4, c.y + 1, c.y + ch) < 8) return;
+  const fuera = bordeJefe(b, side, c.y + 1, c.y + ch) + side * 5; if (fuera < b.x0 || fuera > b.x1) side = -side; // contra la pared no hay lugar: lo saca por el otro lado
+  if (b.hurt && b.hitT <= 0 && power <= 0 && damage()) { if (state !== 'run') return; knock(side, 210, .24); if (c.gr) { c.vy = 130; c.gr = false; c.on = null; } return; }
+  if (power > 0 && b.hitT <= 0) { bossHit(); knock(side, 170); return; }
+  if (!b.ghost) dist = clamp(dist + clamp(bordeJefe(b, side, c.y + 1, c.y + ch) + side * 5 - dist, -300 * dt, 300 * dt), b.x0, b.x1);
+}
+
 /* ---------- dibujo ---------- */
 const hatSpr = zz => cache('hat' + zz, () => S(26, 24, () => { if (zz === 26) { R(1, 5, 24, 19, '#3f66c4'); R(1, 5, 24, 2, '#8fb0ff'); R(1, 5, 2, 19, '#6a8ae0'); R(0, 2, 26, 4, '#ff5a7a'); R(0, 2, 26, 1, '#ffb0c0'); txt('?', 13, 10, '#ffe94d', 2, .5); } else { R(4, 2, 18, 18, '#4a2a8a'); R(4, 2, 3, 18, '#7a5ac8'); EB(4, 0, 18, 5, '#5a3a9a'); R(4, 14, 18, 3, GOLD); R(0, 19, 26, 5, '#4a2a8a'); R(0, 19, 26, 1, '#8a6ad8'); for (const [x, y] of [[10, 6], [17, 10], [9, 11]]) P(x, y, '#ffe94d'); } }));
+// anillos del cuerpo, cada 10 px sobre el camino recorrido: quedan juntos vaya lento o rápido
+function anillosDe(b) { const r = []; let p = [b.x, b.h + 8], falta = 12; for (const q of b.trail || []) { let d = hypot(q[0] - p[0], q[1] - p[1]); while (d >= falta && r.length < 10) { const u = falta / d; p = [lerp(p[0], q[0], u), lerp(p[1], q[1], u)]; r.push(p); d -= falta; falta = 10; } falta -= d; p = q; } return r; }
 const dragonSeg = i => cache('dseg' + i, () => S([13, 2], [13, 5], () => { const c = i % 2 ? '#e03a3a' : '#ffb82a'; EB(0, 1, 13, 12, c); EB(2, 2, 7, 4, lt(c, .4)); R(3, 11, 7, 1, '#ffe94d'); PG([[4, 2], [6.5, -4], [9, 2]], '#ffe94d'); for (const [x, y] of [[3, 7], [6, 6], [9, 7]]) P(x, y, '#a82028'); }, { ax: 6, ay: 7 }));
 function pose(f, x, y, flip, sx, sy, rot) { if (sx === 1 && sy === 1 && !rot) return B(f, x, y, flip); g.save(); g.translate(rd(x), rd(y)); if (rot) g.rotate(rot); g.scale(sx, sy); B(f, 0, 0, flip); g.restore(); }
 const fxd = (f, k, col, al) => f['_' + k] || (f['_' + k] = tinted(f, col, al));
@@ -505,19 +526,20 @@ function bossDraw(camX, cy) {
 }
 function drawBossBody(b, camX, by) {
   const cast = b.cast || b.st === 'tele' || (b.st === 'swoop' && b.tm < .28) || (b.st === 'pass' && b.type === 'flyer' && b.tm < .35 && b.lined), rush = ['dash', 'thrust'].includes(b.st) || (b.st === 'pass' && b.type === 'flyer');
-  let f = b.fr[b.fr.length > 1 ? (b.act > 0 ? 1 : b.stun > 0 ? 0 : fl(b.t * (rush ? 12 : 4)) % b.fr.length) : 0]; const x0 = rd(b.x - camX), flip = b.type === 'guard' ? b.dir < 0 : b.type === 'serpent' && b.st === 'pass' ? b.side > 0 : dist < b.x;
+  let f = b.fr[!b.j && b.fr.length > 1 ? (b.act > 0 ? 1 : b.stun > 0 ? 0 : fl(b.t * (rush ? 12 : 4)) % b.fr.length) : 0]; const x0 = rd(b.x - camX), flip = b.j ? b.izq : b.type === 'guard' ? b.dir < 0 : b.type === 'serpent' && b.st === 'pass' ? b.side > 0 : dist < b.x;
   let sx = 1, sy = 1, rot = 0, x = x0, y = by - rd(b.h);
   if (!b.stun && !rush) { const q = sin(b.t * 4) * .02; sx += q; sy -= q; } // respira
   if (cast) { sy *= .9; sx *= 1.07; x += fl(t * 30) % 2 ? 1 : -1; } if (b.act > 0) { sy *= 1.08; sx *= .95; } if (b.sq > 0) { sy *= 1 - b.sq * .22; sx *= 1 + b.sq * .2; } if (rush) rot = (flip ? -1 : 1) * .1; if (b.stun > 0) rot = sin(t * 5) * .05;
   if (['hop', 'leap'].includes(b.st)) { sy *= 1.07; sx *= .94; } if (b.st === 'intro' && b.tm > .5 && b.tm < 1.4) { sy *= 1 + abs(sin(b.tm * 14)) * .1; } if (b.roar > 0) { sy *= 1.08; x += fl(t * 40) % 2 ? 1 : -1; } if (b.dead) { rot = sin(t * 20) * .12; }
+  if (b.j) { f = cuadroDe(b); sx = sy = 1; rot = 0; x = x0 + (cast || b.dead ? fl(t * 30) % 2 : 0); } // la pose ya trae el gesto: no se estira ni se gira
   const sh = clamp(b.w * (1 - b.h / 160), 8, 60); if (b.type !== 'hider') EB(x0 - sh / 2, by - 2, sh, 4, '#1a103058');
-  if (b.type === 'serpent') { for (let i = 8; i > 0; i--) { const q = (b.trail || [])[i * 7] || [b.x - (flip ? -1 : 1) * i * 10, b.h + 8 + sin(b.t * 4 - i) * 3]; const s = dragonSeg(i); B(b.white > 0 ? fxd(s, 'w', '#fff', .9) : s, rd(q[0] - camX), by - rd(q[1])); } f = cache('dhead' + (b.act > 0 || cast ? 1 : 0), () => volume(dragonHead(b.act > 0 || cast ? 1 : 0))); }
-  if (b.white > 0) f = fxd(f, 'w', '#ffffff', .92); else if (b.dead ? fl(t * 20) % 2 : 0) f = fxd(f, 'w', '#ffffff', .92); else if (b.rage && fl(t * 5) % 3 === 0) f = fxd(f, 'r', '#ff2a2a', .28);
+  if (b.type === 'serpent') { const an = anillosDe(b); for (let i = 10; i > 0; i--) { const u = an[an.length - 1] || [b.x, b.h + 8], q = an[i - 1] || [u[0] - (flip ? -1 : 1) * (i - an.length) * 10, u[1] + sin(b.t * 4 - i) * 2]; const s = b.j ? anilloDragon(i) : dragonSeg(i); B(b.white > 0 ? fxd(s, 'w', '#fff', .9) : s, rd(q[0] - camX), by - rd(q[1])); } if (!b.j) f = cache('dhead' + (b.act > 0 || cast ? 1 : 0), () => volume(dragonHead(b.act > 0 || cast ? 1 : 0))); }
+  const f0 = f; if (b.white > 0) f = fxd(f, 'w', '#ffffff', .92); else if (b.dead ? fl(t * 20) % 2 : 0) f = fxd(f, 'w', '#ffffff', .92); else if (b.rage && fl(t * 5) % 3 === 0) f = fxd(f, 'r', '#ff2a2a', .28);
   if (b.hitT > 0 && !b.white && !b.dead && fl(t * 18) % 2) g.globalAlpha = .62;
   if (rush) for (let i = 1; i < 3; i++) { const a = g.globalAlpha; g.globalAlpha = .22; pose(fxd(f, 'w', '#ffffff', .92), x + (flip ? 1 : -1) * i * 9, y, flip, sx, sy, rot); g.globalAlpha = a; }
   g.save(); if (b.type === 'hider') { g.beginPath(); g.rect(0, 0, W, by - b.base); g.clip(); } pose(f, x, y, flip, sx, sy, rot); g.restore(); g.globalAlpha = 1;
-  const top = y - rd(f.nh * sy); if (b.h > -b.hh * .5 && b.z !== 2) B(crownSpr(), x + rd(sin(rot) * f.nh), top + 2 - (b.st === 'intro' ? rd(abs(sin(b.tm * 7)) * 3) : 0));
-  if (b.shield) { const r = max(b.w, b.hh) * .66 + 6, yy = y - b.hh / 2; for (let q = 0; q < 26; q++) { const an = q * .2417 + t * 1.4; R(x + cos(an) * r, yy + sin(an) * r, 2, 2, q % 3 ? '#8fe8ff' : '#fff'); } }
+  const pc = b.j && f0.pt.cabeza, top = pc ? y - rd(pc[1]) : y - rd(f.nh * sy); if (b.h > -b.hh * .5 && b.z !== 2) B(crownSpr(), pc ? x + rd(flip ? -pc[0] : pc[0]) : x + rd(sin(rot) * f.nh), top + 2 - (b.st === 'intro' ? rd(abs(sin(b.tm * 7)) * 3) : 0));
+  if (b.shield) { const r = b.j ? b.w / 2 + 6 : max(b.w, b.hh) * .66 + 6, r2 = b.j ? b.hh * .6 + 8 : r, yy = y - b.hh / 2; for (let q = 0; q < 26; q++) { const an = q * .2417 + t * 1.4; if (b.j && yy + sin(an) * r2 > y) continue; R(x + cos(an) * r, yy + sin(an) * r2, 2, 2, q % 3 ? '#8fe8ff' : '#fff'); } }
   if (b.stun > 0) for (let i = 0; i < 3; i++) txo('✦', x + cos(t * 6 + i * 2.1) * 11 - 2, top - 12 + sin(t * 6 + i * 2.1) * 3, '#ffe94d', INK);
   if (cast && fl(t * 10) % 2) txo('!', x, top - 20, '#ff5a5a', INK, 2, .5); if (b.rage && !b.stun && fl(t * 3) % 2 && richArt()) { EB(x - b.w * .4 - 2, top + 2, 5, 4, '#ffffff90'); EB(x + b.w * .4 - 2, top, 5, 4, '#ffffff90'); }
 }
