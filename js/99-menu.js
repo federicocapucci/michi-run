@@ -1,7 +1,7 @@
 'use strict';
 /* ============ Menú corto del celular (pedido de Fede: menos botones) ============
    En pantalla táctil, el menú principal queda con Jugar, Tiendita y Pasaporte (body.corto). Lo demás se mudó:
-   modos y desafíos, a la ventana que abre Jugar; Portada y pantalla completa, a Opciones; Marcas, al pasaporte.
+   modos y desafíos, a la ventana que abre Jugar; Pantalla completa, a Opciones; Marcas, al pasaporte.
    Jugar: un toque abre la ventana. Mantenerlo apretado lo llena de dorado y a los 2 segundos arranca la Vuelta al mundo.
    En PC, en la pausa y al terminar una partida, todo sigue como siempre. */
 {
@@ -73,12 +73,12 @@
   document.addEventListener('click', e => { if (!corto() || !jugar.contains(e.target)) return; e.preventDefault(); e.stopPropagation(); if (performance.now() >= traga) abre(); }, true);
 
   /* ---- lo que se mudó: a Opciones y al pasaporte ---- */
-  const portada = document.createElement('button'), pantalla = document.createElement('button');
-  portada.onclick = () => { $('options').hidden = true; sfx('ui'); goCover(); }; pantalla.onclick = () => { $('full').click(); };
-  const rotulos = () => { portada.textContent = words280('← Portada', '← Title', '← Capa'); pantalla.textContent = '⛶ ' + (document.fullscreenElement ? words280('Salir de pantalla completa', 'Exit full screen', 'Sair da tela cheia') : words280('Pantalla completa', 'Full screen', 'Tela cheia')); };
+  const pantalla = document.createElement('button');
+  pantalla.onclick = () => { $('full').click(); };
+  const rotulos = () => { pantalla.textContent = '⛶ ' + (document.fullscreenElement ? words280('Salir de pantalla completa', 'Exit full screen', 'Sair da tela cheia') : words280('Pantalla completa', 'Full screen', 'Tela cheia')); };
   document.addEventListener('fullscreenchange', rotulos);
   const opts0 = optLabels;
-  optLabels = function () { opts0(); if (!corto()) { portada.remove(); pantalla.remove(); return; } rotulos(); if (document.fullscreenEnabled) $('guiaBtn').after(pantalla, portada); else $('guiaBtn').after(portada); };
+  optLabels = function () { opts0(); if (!corto()) { pantalla.remove(); return; } rotulos(); if (document.fullscreenEnabled) $('guiaBtn').after(pantalla); };
   const tabs0 = bookTabs; let volver = false;
   bookTabs = function (n) { tabs0(n); if (!corto()) return; const b = document.createElement('button'); b.textContent = 'Marcas'; b.onclick = () => { sfx('ui'); volver = true; $('passportBook').hidden = true; stats(true); }; $('bookTabs').append(b); };
   $('closeScores').addEventListener('click', () => { if (volver && state === 'home') bookCities(); volver = false; });

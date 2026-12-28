@@ -806,7 +806,7 @@ function updHz(o, dt, sp) {
   if (o.em > 0) o.em -= dt;
   switch (d.b) {
     case 'wk': if (active && !o.still) { const n = frames(d).length, v = d.v * (o.vk || 1); o.x -= v * dt; o.fr = n === 6 ? (o.tm * clamp(v * .4, 5, 13)) % 4 : (o.tm * fps * (o.vk || 1)) % 2; } break;
-    case 'rl': if (active) { o.x -= d.v * (o.vk || 1) * dt * (hills.length ? clamp(1 + (elev(o.x + 6) - elev(o.x - 6)) / 12 * 1.5, .7, 1.5) : 1); o.fr = (o.tm * (d.fps || 9)) % 4; if (d.bh) o.oy = abs(sin(o.tm * 4.2 + o.ph)) * d.bh; } break;
+    case 'rl': if (active) { o.x -= d.v * (o.vk || 1) * dt * (hills.length ? clamp(1 + (elev(o.x + 6) - elev(o.x - 6)) / 12 * 1.5, .7, 1.5) : 1); o.fr = giraFr(o); if (d.bh) o.oy = abs(sin(o.tm * 4.2 + o.ph)) * d.bh; } break;
     case 'hp': if (active) { const u = (o.tm / d.per + o.ph) % 1; o.oy = u < .7 ? sin(u / .7 * PI) * d.bh : 0; if (u < .7) o.x -= d.v * (o.vk || 1) * dt / .7; o.fr = frames(d).length === 6 ? (u < .58 ? 4 : u < .78 ? 5 : u > .92 ? 5 : 0) : u < .7 ? 1 : 0; } break;
     case 'fl': o.x -= d.v * (o.vk || 1) * dt; o.h = o.base + sin(clock * 2.3 + o.ph) * (d.amp || 4); o.fr = (o.tm * fps) % frames(d).length; if (d.ghost) o.al = .55 + .4 * sin(clock * 3 + o.ph); break;
     case 'sw': {
@@ -839,7 +839,7 @@ function updHz(o, dt, sp) {
       break;
     }
     case 'sh': { if (calm) { o.fr = 0; break; } o.fr = (o.tm % d.per) > d.per - .35 ? 1 : 0; if (dx > 50 && dx < 230 && o.tm > (o.next || 1)) { o.next = o.tm + d.per; const p = addHz(d.proj, o.x - 8, o.h + 20); p.vx = -(dx - 10) / .9 + sp; p.vy = 190; } break; }
-    case 'proj': o.x += o.vx * dt; o.vy -= 520 * dt; o.h += o.vy * dt; o.fr = (o.tm * 10) % 4; if (o.h < 0) { o.gone = true; burst(o.x, 1, '#fff', 5); } break;
+    case 'proj': o.x += o.vx * dt; o.vy -= 520 * dt; o.h += o.vy * dt; o.fr = (o.tm * 10) % frames(d).length; if (o.h < 0) { o.gone = true; burst(o.x, 1, '#fff', 5); } break;
     default: if (d.fps) { const n = frames(d).length; o.fr = n === 6 ? fl(o.tm * d.fps) % 2 * 5 : (o.tm * d.fps) % n; } /* un animal quieto respira: baja y sube */
   }
   if (o.pl) { o.pl.x0 = o.x + o.tx[0]; o.pl.x1 = o.x + o.tx[1]; o.pl.h = o.h + o.top; if (o.pl2) { o.pl2.x0 = o.x - sprW(curSpr(o)) / 2 + 1; o.pl2.x1 = o.x + sprW(curSpr(o)) / 2 - 1; } }

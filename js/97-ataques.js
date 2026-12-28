@@ -101,7 +101,7 @@ const esQuad = f => f.length === 6; // los animales de mkQuad: 4 cuadros de paso
     rebota(o, dt, sp, dx, ve) {
       if (!o.at) { if (dx > min(sp * 1.6, ve)) return false; if (!libre(o, dist + sp * dx / (sp + o.d.v))) return nada(o); aviso(o, '!', '#ffe94d', 9); o.at = 2; o.u = 0; }
       const a = fl(o.u / .62); o.u += dt; const p = (o.u % .62) / .62; o.oy = 4 * 23 * p * (1 - p); if (fl(o.u / .62) !== a) puff(o.x, o.h, 2);
-      o.x -= o.d.v * (o.vk || 1) * dt; o.fr = (o.tm * (o.d.fps || 9)) % 4; return true;
+      o.x -= o.d.v * (o.vk || 1) * dt; o.fr = giraFr(o); return true;
     }
   };
 

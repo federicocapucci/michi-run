@@ -59,13 +59,10 @@
   hz('panda', { f: () => mkQuad({ L: 12, H: 8, leg: 3, head: 6, c: '#ffffff', legC: '#3a3348', ear: 'round', earC: INKD, tail: 'short', extra: (bx, by, hx, hy) => { R(bx + 7, by + 1, 3, 7, INKD); EB(hx + 3, hy + 1, 3, 3, INKD); P(hx + 4, hy + 2, '#fff'); } }), b: 'wk', v: 10, k: 'flee', s: 1, fps: 4 });
 
   /* ---- cosas que ruedan ---- */
-  const roll = (r, col) => [0, 1, 2, 3].map(q => S(2 * r + 1, 2 * r + 1, () => EB(0, 0, 2 * r + 1, 2 * r + 1, (i, j) => {
-    let u = i - r, v = j - r; for (let n = 0; n < q; n++) [u, v] = [v, -u];
-    const c = col(u, v, u * u + v * v); return !c ? null : i + j > r * 2.9 ? dk(c, .25) : i + j < r * .9 ? lt(c, .3) : c;
-  })));
+  const roll = giro;
   fix('pelotaCricket', { f: () => roll(4, (u, v) => u === 0 ? '#fff4d8' : abs(u) === 1 && v % 2 === 0 ? '#f0b0a8' : '#c8303a') });
-  fix('simit', { f: () => roll(5, (u, v, rr) => rr < 4 ? null : (u * 5 + v * 3) % 4 === 0 ? '#f8e4b0' : '#b8702a') });
-  fix('rueda', { f: () => roll(7, (u, v, rr) => rr > 30 ? '#6a4028' : rr < 4 ? '#3a2418' : u === 0 || v === 0 || abs(u) === abs(v) ? '#8a5a3c' : '#e0bf8a') });
+  fix('simit', { f: () => roll(5, (u, v, rr) => rr < 4 ? null : (u * 5 + v * 3) % 4 === 0 && v < 2 ? '#f8e4b0' : v > 1 && u > -1 ? '#8a4a1a' : '#b8702a') });
+  fix('rueda', { f: () => roll(7, (u, v, rr) => rr > 30 ? '#6a4028' : rr < 4 ? '#3a2418' : u === 0 && v < 0 ? '#e8453a' : u === 0 || v === 0 || abs(u) === abs(v) ? '#8a5a3c' : '#e0bf8a') });
   hz('gimbap', { f: () => roll(6, (u, v, rr) => rr > 21 ? '#1f4a34' : rr > 7 ? '#ffffff' : u < 0 ? (v < 0 ? '#ff9a3a' : '#5ab84a') : v < 0 ? '#ffd23a' : '#ff7a8a'), b: 'rl', v: 26, k: 'launch', s: 1 });
   fix('rugby', { f: () => [0, 1, 2, 3].map(q => S(13, 13, () => { const a = q * PI / 4; RF(0, 0, 13, 13, (i, j) => { const x = i - 6, y = j - 6, u = x * cos(a) + y * sin(a), v = y * cos(a) - x * sin(a); return (u / 6.6) ** 2 + (v / 4.2) ** 2 > 1 ? null : abs(u) > 4 ? '#fff4d8' : abs(v) < .8 && abs(u) < 2.6 ? '#ffffff' : v > 1.6 ? '#8a4a25' : '#b8683a'; }); })) });
   fix('pizza', { f: () => [0, 1, 2, 3].map(k => S(15, 7, () => { EB(0, 0, 15, 7, '#d9984a'); EB(1, 1, 13, 4, '#ffd870'); for (const x of [3, 7, 11]) R((x + k * 2) % 11 + 2, 2 + (x + k) % 2, 2, 1, '#e8453a'); P((k * 3 + 5) % 10 + 2, 2, '#3f9a52'); })) });

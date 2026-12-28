@@ -2,7 +2,7 @@
 /* ============ Perfiles: hasta 3 por dispositivo, con nombre y avatar ============
    Cada perfil tiene su propio progreso: michiRun1 (el de siempre), michiRun2 y michiRun3. La clave terminada en Pend es la partida que quedó abierta.
    localStorage.michiPerfiles = { act: 1 a 3, list: [{ k: 1 a 3, n: nombre, a: animal, s: raza }] }
-   También vive acá el aviso chiquito de abajo, sobre el botón Portada (monedas recuperadas, mundo Navidad abierto). */
+   También vive acá el aviso chiquito de abajo, sobre el botón de abajo (monedas recuperadas, mundo Navidad abierto). */
 const PERFIL_MAX = 3, NOMBRE_MAX = 12;
 let perfiles = { act: 1, list: [] }, perfilElegido = false;
 
@@ -118,7 +118,7 @@ function iniciaPerfiles() {
 
 /* ---- avisos de abajo ---- */
 let avisoT = 0;
-// queda siempre arriba del botón de abajo (Empezar en la portada, Portada en el menú), sin taparlo
+// queda siempre arriba del botón de abajo (Empezar en la portada, Menú al terminar), sin taparlo
 function ubicaAviso() {
   const a = $('aviso'); if (a.hidden) return; const b = [$('enter'), $('backCover')].find(q => q.offsetParent || q.getClientRects().length); 
   const r = b ? b.getBoundingClientRect() : { top: innerHeight - 24, left: 0, width: innerWidth }; /* en el menú corto no hay botón abajo */ a.style.bottom = innerHeight - r.top + (innerHeight > 480 ? 14 : 6) + 'px'; a.style.left = r.left + r.width / 2 + 'px';

@@ -1,6 +1,6 @@
 'use strict';
 /* ============ paseo Zen: por dónde se camina ============
-   Al elegir una ciudad que ya tiene el sello de su ruta se pregunta por dónde pasear (pickCamino):
+   Al elegir una ciudad se abre su menú (pickCamino): si quedarse siempre ahí y, si ya tiene el sello de su ruta, por dónde pasear:
    calle  = la ciudad de siempre
    camino = solo el camino alternativo. Si se eligió quedarse en la misma ciudad no termina nunca; si no, al final sigue el camino de otra ciudad con sello
    ambos  = se turnan: un rato de calle, el gato entra solo al camino, sale y vuelta a empezar
@@ -61,8 +61,14 @@ function pickCamino(i, name) {
   const box = $('modeList'); box.replaceChildren(); box.className = 'pick camino'; box.scrollTop = 0; $('modesName').textContent = TH[i].name;
   const calle = () => photos[i] || cityPhoto(i), mitad = () => draw(220, 125, () => { g.drawImage(calle(), 0, 0, 110, 125, 0, 0, 110, 125); g.drawImage(caminoFoto(i), 110, 0, 110, 125, 110, 0, 110, 125); R(108, 0, 4, 125, INK); R(109, 0, 2, 125, GOLD); });
   const op = (foto, texto, f) => { const b = atlasButton('', f); let c; try { c = bigCanvas(foto(), 1); } catch (e) { console.warn('camino', i, e); c = mystery(88, 50, 4); } c.className = 'foto'; c.style.width = '100%'; c.style.height = 'auto'; b.append(c, texto); box.append(b); };
-  op(calle, words280('Solo la calle', 'Street only', 'Só a rua'), () => pasea(i, ''));
-  op(() => caminoFoto(i), '★ ' + tr(routeTitle(i)), () => pasea(i, 'camino'));
-  op(mitad, words280('Ambos, por turnos', 'Both, taking turns', 'Os dois, alternando'), () => pasea(i, 'ambos'));
+  const doble = save.routes.includes(i) && !!TH[i].roofs; // con el sello de la ruta también se puede pasear por el camino alternativo
+  op(calle, doble ? words280('Solo la calle', 'Street only', 'Só a rua') : words280('Pasear', 'Take a walk', 'Passear'), () => pasea(i, ''));
+  if (doble) {
+    op(() => caminoFoto(i), '★ ' + tr(routeTitle(i)), () => pasea(i, 'camino'));
+    op(mitad, words280('Ambos, por turnos', 'Both, taking turns', 'Os dois, alternando'), () => pasea(i, 'ambos'));
+  }
+  // quedarse en esta ciudad o seguir viaje al llegar al portal
+  const queda = atlasButton('', () => { save.zenStay = !save.zenStay; write(); sfx('ui'); rotulo(); }), rotulo = () => { queda.textContent = save.zenStay ? words280('✓ Quedarme siempre en esta ciudad', '✓ Stay in this city forever', '✓ Ficar sempre nesta cidade') : words280('Quedarme siempre en esta ciudad: no', 'Stay in this city forever: off', 'Ficar sempre nesta cidade: não'); queda.className = save.zenStay ? 'gold' : ''; queda.setAttribute('aria-pressed', String(!!save.zenStay)); };
+  rotulo(); queda.style.gridColumn = '1/-1'; box.append(queda);
   const v = atlasButton(words280('‹ Elegir otra ciudad', '‹ Pick another city', '‹ Escolher outra cidade'), () => { sfx('ui'); pickCity('zen', name); }); v.style.gridColumn = '1/-1'; box.append(v);
 }

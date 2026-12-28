@@ -8,6 +8,7 @@ const HZ = {};
 const hz = (id, o) => { o.id = id; HZ[id] = o; };
 const bird = (id, o) => cache('bird' + id, () => mkBird(o));
 const frames = d => cache('hzf' + d.id, d.f);
+const giraFr = o => { const n = frames(o.d).length; return (o.tm * (n === 8 ? 13 : o.d.fps || 9)) % n; }; // cuadro de lo que rueda: una vuelta y media por segundo
 const P_ = (o, a = [1, 2]) => { const f = mkPerson(o); return a.map(i => f[i]); };
 
 /* ---- comunes ---- */

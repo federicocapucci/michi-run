@@ -77,7 +77,7 @@
   /* ---- Los Ángeles ---- */
   MU.vivo[39] = (x, by) => { for (const [dx, s] of [[70, .5], [190, -.42], [330, .36], [440, -.55]]) { const a = sin(t * s + dx) * .6; g.globalAlpha = .16; PG([[x + dx - 2, by - 26], [x + dx + 2, by - 26], [x + dx + a * 150 + 13, by - 190], [x + dx + a * 150 - 13, by - 190]], '#fff0c8'); g.globalAlpha = 1; R(x + dx - 4, by - 28, 9, 6, '#3a2448'); R(x + dx - 3, by - 29, 7, 2, '#fff6d0'); } }; // reflectores de estreno
   MU.gente('estrella', { dress: '#e8455a', top: '#e8455a', hair: '#ffe08a', longHair: 1, skin: SKINS[4] }, k => { R(6, 9, 7, 2, IK); PG([[5, 14], [2, 27], [15, 27], [11, 14]], '#e8455a'); for (let i = 0; i < 4; i++) P(4 + i * 3, 18 + (i * 5 + k * 3) % 8, '#fff'); L(12, 13, 16, 8 - k, SKINS[4], 2); });
-  MU.rueda('rollofilm', 7, (u, v, rr) => rr > 34 ? '#8a8aa0' : rr < 5 ? '#c9c4d6' : (abs(abs(u) - 3) < 1.2 && abs(abs(v) - 3) < 1.2) ? '#c9c4d6' : '#3a3348', { v: 32 });
+  MU.rueda('rollofilm', 7, (u, v, rr) => rr > 34 ? '#8a8aa0' : rr < 5 ? '#c9c4d6' : [[0, -4], [3.5, 2], [-3.5, 2]].some(([x, y]) => hypot(u - x, v - y) < 1.8) ? '#c9c4d6' : '#3a3348', { v: 32 });
   MU.salta('pumaLA', { L: 11, H: 5, leg: 3, c: '#d8a060', c2: '#fff0d8', belly: 1, tail: 'long', ear: 'round', earC: '#8a5a30', snout: 1, snoutC: '#fff0d8', extra: (bx, by, hx, hy) => R(hx + 3, hy + 1, 4, 2, IK) });
   MU.calle(39, { low: ['estrella'], move: ['rollofilm'] });
 

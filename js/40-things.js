@@ -68,35 +68,40 @@ function mkQuad(o) {
   });
   return [fr(0), fr(1)];
 }
-/* ---- pelotas y cosas que ruedan: 4 cuadros de giro ---- */
+/* ---- pelotas y cosas que ruedan: 8 cuadros, un giro completo ---- */
+// col(u, v, rr) = color del punto (u, v) de la pelota sin girar. La luz y la sombra no giran. El dibujo no puede ser igual en los cuatro lados, o el giro no se ve.
+function giro(r, col, n = 8, vuelta = 2 * PI) {
+  const d = r * 2 + 1;
+  return Array.from({ length: n }, (_, q) => { const an = q * vuelta / n, C = cos(an), Z = sin(an); return S(d, d, () => EB(0, 0, d, d, (i, j) => {
+    const x = i - r, y = j - r, c = col(rd(x * C + y * Z), rd(y * C - x * Z), x * x + y * y);
+    return !c ? null : i + j > r * 2.9 ? dk(c, .25) : i + j < r * .9 ? lt(c, .3) : c;
+  })); });
+}
 function mkBall(o) {
-  const r = o.r, d = r * 2 + 1;
-  return [0, 1, 2, 3].map(q => S(d, d, () => {
-    EB(0, 0, d, d, (i, j) => {
-      let u = i - r, v = j - r; for (let n = 0; n < q; n++) [u, v] = [v, -u];
-      const rr = u * u + v * v; let c = o.c;
-      switch (o.k) {
-        case 'soccer': if ((abs(u) < 2 && abs(v) < 2) || (rr > r * r * .45 && (abs(u) < 2 || abs(v) < 2))) c = '#2b2440'; break;
-        case 'beach': c = ['#ff5a6a', '#fff', '#ffd23a', '#fff', '#4fb8e6', '#fff'][((Math.atan2(v, u) + PI) / (PI / 3) | 0) % 6]; if (rr < 3) c = '#fff'; break;
-        case 'basket': if (u === 0 || v === 0 || abs(abs(u) - r * .6) < .6) c = '#5a2a1a'; break;
-        case 'cheese': if (rr < 2 || (u === 2 && v === -2) || (u === -3 && v === 1) || (u === 1 && v === 3)) c = dk(o.c, .3); if (rr > (r - 1.2) * (r - 1.2)) c = o.c2 || '#e08a2a'; break;
-        case 'barrel': if (abs(u) === r - 2 || abs(u) === 1) c = '#4a3228'; else if ((v + r) % 3 === 0) c = dk(o.c, .15); break;
-        case 'snow': if ((u === -2 && v === 1) || (u === 2 && v === -2) || (u === 0 && v === 3)) c = '#cfe6f5'; break;
-        case 'orange': if (v < -r + 2 && abs(u) < 2) c = '#3f9a52'; else if ((u * 3 + v * 5) % 7 === 0) c = lt(o.c, .25); break;
-        case 'coco': if ((u === -1 && v === -1) || (u === 1 && v === -1) || (u === 0 && v === 1)) c = '#3a2418'; else if ((u + v) % 3 === 0) c = dk(o.c, .12); break;
-        case 'temari': c = ['#ff5a7a', '#ffd23a', '#4fb8e6', '#7ad06a'][(abs(u) + abs(v)) % 4]; break;
-        case 'jaw': c = ['#ff5a9a', '#ffe94d', '#59d0ff', '#8dff8a', '#c08aff'][fl(sqrt(rr)) % 5]; break;
-        case 'donut': if (rr < r * r * .12) return null; c = rr < r * r * .7 ? ((u * 7 + v * 3) % 5 === 0 ? ['#fff', '#ffe94d', '#59d0ff'][(abs(u) + abs(v)) % 3] : (o.c2 || '#ff8fc0')) : o.c; break;
-        case 'tumble': if ((u * u + v) % 3 && (u + v * v) % 4) return rr > r * r * .6 ? o.c : null; break;
-        case 'rock': if ((u === -2 && v === -1) || (u === 2 && v === 2) || (u === 1 && v === -3)) c = dk(o.c, .3); break;
-        case 'wheel': c = rr < r * r * .25 ? '#c9c4d6' : (rr < r * r * .5 && (u === 0 || v === 0)) ? '#c9c4d6' : '#2b2440'; break;
-        case 'pump': if (abs(u) === 2 || abs(u) === r - 1) c = dk(o.c, .18); break;
-        case 'yarn': if ((u + v) % 3 === 0) c = dk(o.c, .2); else if ((u - v) % 4 === 0) c = lt(o.c, .25); break;
-      }
-      if (i + j > r * 2.9) c = dk(c, .25); else if (i + j < r * .9 && o.k !== 'tumble') c = lt(c, .3);
-      return c;
-    });
-  }));
+  const r = o.r, cerca = (u, v, l, k) => l.some(([x, y]) => hypot(u - x * r, v - y * r) < k * r), gajo = (u, v, n) => fl((Math.atan2(v, u) + PI) / (2 * PI) * n) % n;
+  return giro(r, (u, v, rr) => {
+    let c = o.c;
+    switch (o.k) {
+      case 'soccer': if (cerca(u, v, [[-.1, -.15], [.95, .3], [-.6, .85], [-.9, -.6], [.55, -.95]], .34)) c = '#2b2440'; break;
+      case 'beach': c = rr < 3 ? '#fff' : ['#ff5a6a', '#fff', '#ffd23a', '#fff', '#4fb8e6', '#fff'][gajo(u, v, 6)]; break;
+      case 'basket': if (v === 0 || abs(hypot(u, abs(v) - r * 1.15) - r * .7) < .55) c = '#5a2a1a'; break;
+      case 'cheese': if (cerca(u, v, [[.4, -.35], [-.5, .25], [.25, .6]], .24)) c = dk(o.c, .3); if (rr > (r - 1.2) * (r - 1.2)) c = o.c2 || '#e08a2a'; break;
+      case 'barrel': if (abs(u) === r - 2 || abs(u) === 1) c = '#4a3228'; else if ((v + r) % 3 === 0) c = dk(o.c, .15); break;
+      case 'snow': if (cerca(u, v, [[-.45, .2], [.5, -.45], [.15, .7]], .26)) c = '#a9cfe8'; break;
+      case 'orange': if (v < -r + 2 && abs(u) < 2) c = '#3f9a52'; else if ((u * 3 + v * 5) % 7 === 0) c = lt(o.c, .25); break;
+      case 'coco': if (cerca(u, v, [[-.3, -.55], [.35, -.5], [.05, -.05]], .2)) c = '#2b1a12'; else if ((u + v) % 3 === 0) c = dk(o.c, .12); break;
+      case 'temari': c = u === 0 || v === 0 ? '#fff4d8' : ['#ff5a7a', '#ffd23a', '#4fb8e6', '#7ad06a'][(u > 0 ? 1 : 0) + (v > 0 ? 2 : 0)]; break;
+      case 'jaw': c = ['#ff5a9a', '#ffe94d', '#59d0ff', '#8dff8a', '#c08aff'][fl(sqrt(rr) * .8 + (Math.atan2(v, u) + PI) / (2 * PI) * 5) % 5]; break;
+      case 'donut': if (rr < r * r * .12) return null; c = rr < r * r * .7 ? ((u * 7 + v * 3) % 5 === 0 ? ['#fff', '#ffe94d', '#59d0ff'][(abs(u) + abs(v)) % 3] : (o.c2 || '#ff8fc0')) : o.c; break;
+      case 'tumble': if ((u * u + v) % 3 && (u + v * v) % 4) return rr > r * r * .6 ? o.c : null; break;
+      case 'rock': if (cerca(u, v, [[-.5, -.35], [.5, .35], [.1, -.75]], .24)) c = o.m || dk(o.c, .3); break;
+      case 'wheel': c = rr < r * r * .25 ? '#c9c4d6' : v === 0 && rr < r * r * .6 ? '#c9c4d6' : '#2b2440'; break;
+      case 'pump': if (abs(u) === 2 || abs(u) === r - 1) c = dk(o.c, .18); break;
+      case 'yarn': if (abs(hypot(u - r * .6, v) - r * .8) < .6) c = dk(o.c, .35); else if ((u + v) % 3 === 0) c = dk(o.c, .2); break;
+      case 'caracol': { const q = (sqrt(rr) + (Math.atan2(v, u) + PI) / (2 * PI) * 3) % 3; if (q < 1) c = dk(o.c, .35); break; }
+    }
+    return c;
+  });
 }
 /* ---- personas ---- o:{skin,hair,hat:[tipo,color,color2],top,bot,dress,prop,apron} cuadros: 0 quieto, 1-2 paso */
 const SKINS = ['#f6c9a0', '#e2a877', '#c98a5c', '#8f5a3c', '#ffd9b8', '#6f4530'];

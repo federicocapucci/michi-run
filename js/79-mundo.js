@@ -6,7 +6,7 @@ const MU = {
   corre: (id, o, x = {}) => hz(id, { f: () => mkQuad({ L: 8, H: 4, leg: 2, head: 4, ...o }), b: 'wk', v: 44, hb: [11, 7], k: 'flee', s: 1, fps: 10, ...x }),
   rasa: (id, w, h, fn, x = {}) => hz(id, { f: () => [0, 1].map(k => S([w, 1], [h, 1], () => fn(k))), b: 'fl', v: 70, y: [7, 9], amp: 1, hb: [w - 4, 8], k: 'flee', s: 1, fps: 10, ...x }),
   gente: (id, p, fn, x = {}) => hz(id, { f: () => { const f = mkPerson(p); return [0, 1].map(k => S([18, 6], [28, 4], () => { g.drawImage(f[x.b === 'wk' ? 1 + k : 0], 0, -1); if (fn) fn(k); })); }, b: 'st', k: 0, s: 0, hb: [8, 20], fps: 2, ...x }),
-  rueda: (id, r, col, x = {}) => hz(id, { f: () => [0, 1, 2, 3].map(q => S(2 * r + 1, 2 * r + 1, () => EB(0, 0, 2 * r + 1, 2 * r + 1, (i, j) => { let u = i - r, v = j - r; for (let n = 0; n < q; n++) [u, v] = [v, -u]; const c = col(u, v, u * u + v * v); return !c ? null : i + j > r * 2.9 ? dk(c, .25) : i + j < r * .9 ? lt(c, .3) : c; }))), b: 'rl', v: 28, k: 'launch', s: 1, ...x }),
+  rueda: (id, r, col, x = {}) => hz(id, { f: () => giro(r, col), b: 'rl', v: 28, k: 'launch', s: 1, ...x }),
   // suma obstáculos a la calle de una ciudad
   calle: (z0, o) => { const H0 = TH[z0].haz; for (const c in o) H0[c] = [...new Set([...(H0[c] || []), ...o[c]])]; },
   // cambia bichos y piezas del camino de una ciudad

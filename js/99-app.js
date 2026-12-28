@@ -8,6 +8,11 @@
 let BUZON = 'https://script.google.com/macros/s/AKfycbzlqBO1uCLYs9W58SKYm_iFaTIsm-HMJCWF7CepNWLAy4E9LFJpFYe__Wj3_kZ_W5yP8g/exec';
 const PUBLICADO = location.hostname === 'federicocapucci.github.io', PEDIR_PUNTAJE = 5; // partidas antes de pedir las patitas, una sola vez
 const NOVEDADES = [
+  ['3.9.14', [
+    ['Ocho caminos nuevos para descubrir: Río de Janeiro, San Francisco, Lisboa, Santorini, Cuzco, Ciudad del Cabo, Bergen y Santiago.', 'Eight new routes to discover: Rio de Janeiro, San Francisco, Lisbon, Santorini, Cusco, Cape Town, Bergen and Santiago.', 'Oito caminhos novos para descobrir: Rio de Janeiro, São Francisco, Lisboa, Santorini, Cusco, Cidade do Cabo, Bergen e Santiago.'],
+    ['Hay de todo: Machu Picchu entre las nubes, una playa de pingüinos, un bosque de trols y una bajada en esquíes.', 'There is a bit of everything: Machu Picchu in the clouds, a penguin beach, a troll forest and a ski run.', 'Tem de tudo: Machu Picchu entre as nuvens, uma praia de pinguins, uma floresta de trolls e uma descida de esqui.'],
+    ['En Zen, quedarse siempre en una ciudad se elige dentro del menú de ciudades.', 'In Zen, staying in one city forever is now an option inside the city menu.', 'No Zen, ficar sempre numa cidade agora se escolhe dentro do menu de cidades.'],
+    ['Volver al menú va directo al menú principal.', 'Back to menu now goes straight to the main menu.', 'Voltar ao menu agora vai direto ao menu principal.']]],
   ['3.9.5', [
     ['En Los Ángeles se entra a un estudio de cine: sets distintos cada vez y la salida por atrás del cartel de Hollywood.', 'In Los Angeles you can run through a film studio: different sets every time, and out behind the Hollywood sign.', 'Em Los Angeles dá para entrar num estúdio de cinema: cenários diferentes a cada vez e a saída por trás do letreiro de Hollywood.'],
     ['Los Ángeles nueva: el cerro con el cartel, el muelle, el teatro para trepar y las estrellas en la vereda.', 'A new Los Angeles: the hill with the sign, the pier, a theatre to climb and stars on the sidewalk.', 'Los Angeles nova: o morro com o letreiro, o píer, o teatro para escalar e as estrelas na calçada.'],

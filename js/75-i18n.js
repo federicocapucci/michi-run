@@ -41,7 +41,7 @@
     'Desbloqueá la Mansión del susto para conseguir esta mascota gratis.': ['Unlock the Haunted Mansion to get this pet for free.', 'Desbloqueie a Mansão do Susto para ganhar este mascote grátis.'],
     'Versión':['Version','Versão'], 'Sobre el juego':['About the game','Sobre o jogo'], 
     'JUGAR': ['PLAY', 'JOGAR'], 'SEGUIR': ['RESUME', 'CONTINUAR'], 'OTRA VEZ': ['PLAY AGAIN', 'DE NOVO'], 'Jugar otra vez': ['Play again', 'Jogar de novo'], 'Pausa': ['Paused', 'Pausa'], 'Salir': ['Exit', 'Sair'], 'Cancelar': ['Cancel', 'Cancelar'],
-    'Marcas': ['Scores', 'Recordes'], 'Modos de juego': ['Game modes', 'Modos de jogo'], 'Modos': ['Modes', 'Modos'], 'Tiendita': ['Shop', 'Lojinha'], 'Portada': ['Title', 'Capa'], 'Opciones': ['Options', 'Opções'], 'Sonido': ['Sound', 'Som'], 'Música': ['Music', 'Música'], 'Idioma': ['Language', 'Idioma'],
+    'Marcas': ['Scores', 'Recordes'], 'Modos de juego': ['Game modes', 'Modos de jogo'], 'Modos': ['Modes', 'Modos'], 'Tiendita': ['Shop', 'Lojinha'], 'Menú': ['Menu', 'Menu'], 'Opciones': ['Options', 'Opções'], 'Sonido': ['Sound', 'Som'], 'Música': ['Music', 'Música'], 'Idioma': ['Language', 'Idioma'],
     '¡SÚPER!': ['SUPER!', 'SUPER!'],
     '¡A LOS TECHOS!': ['TO THE ROOFTOPS!', 'PARA OS TELHADOS!'],
     'TECHOS ↑': ['ROOFTOPS ↑', 'TELHADOS ↑'],

@@ -47,7 +47,7 @@ hz('triceratops', { f: () => [0, 1, 2, 3].map(n => S(40, [23, 2], (w, h) => { co
 hz('ptero', { f: () => bird('pte', { L: 12, H: 5, c: '#b8704a', wing: '#8a4a32', beak: 6, beakC: '#e8d8b0', crest: '#e03a3a', legC: '#8a4a32', belly: '#d89a6a' }).fly, b: 'sw', k: 'flee', s: 1 });
 hz('huevoDino', { f: () => [S(9, 11, () => { EB(0, 0, 9, 11, '#f4ecd8'); for (const [x, y] of [[2, 3], [5, 2], [6, 6], [3, 7], [4, 5]]) R(x, y, 2, 1, '#8aa05a'); R(1, 9, 7, 1, '#d8ccb0'); })], b: 'st', k: 'smash', s: 1, p: 1, coins: 2 });
 hz('carnivora', { f: () => [0, 1, 2].map(k => S(15, [26, 2], (w, h) => { const t = k === 2 ? 16 : k ? 6 : 2; R(6, h - 2 - t, 3, t + 2, '#3f9a52'); PG([[7, h - 3], [1, h - 7], [3, h - 1]], '#5ab86a'); PG([[8, h - 3], [14, h - 7], [12, h - 1]], '#5ab86a'); EB(1, h - 12 - t, 13, 11, '#e8455a'); for (const [x, y] of [[3, 3], [9, 2], [6, 6]]) P(x + 1, h - 12 - t + y, '#ffb0c0'); if (k === 2) { R(1, h - 8 - t, 13, 3, '#5a1a2a'); for (let x = 2; x < 13; x += 3) { P(x, h - 8 - t, '#fff'); P(x + 1, h - 6 - t, '#fff'); } } })), b: 'pp', per: 2.2, duty: .4, hbA: [11, 26], hbI: [9, 10], k: 0, s: 0 });
-hz('amonite', { f: () => mkBall({ r: 6, c: '#c8a878', k: 'yarn' }), b: 'rl', v: 30, k: 'launch', s: 1 });
+hz('amonite', { f: () => mkBall({ r: 6, c: '#c8a878', k: 'caracol' }), b: 'rl', v: 30, k: 'launch', s: 1 });
 hz('libelula', { f: () => [0, 1].map(k => S(17, 7, () => { R(2, 3, 13, 1, '#3ac8a0'); EB(12, 2, 4, 3, '#2a8a70'); P(15, 3, INK); R(6, k ? 0 : 1, 6, 2, '#bff0ff'); R(5, k ? 5 : 4, 6, 2, '#bff0ff'); })), b: 'fl', v: 30, y: [6, 46], amp: 6, k: 'flee', s: 1, fps: 14 });
 theme(49, {
   sun: [.2, .3, 14, '#fff8c0'], lots: { p: .34, g: .12 }, clouds: 5,

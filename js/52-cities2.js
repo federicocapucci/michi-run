@@ -120,7 +120,7 @@ hz('chaiwala', { f: () => [0, 1].map(k => S(20, [28, 2], () => { g.drawImage(mkP
 hz('lechuza', { f: () => bird('lec', { L: 8, H: 7, c: '#b89a6a', wing: '#8a6a42', belly: '#f0dcb0', beak: 1, beakC: '#e8b84a', eye: '#ffd23a', legC: '#e8b84a' }).fly, b: 'sw', k: 'flee', s: 1 });
 hz('evzone', { f: () => P_({ top: '#fff', dress: '#fff', dress2: '#e9e6ef', bot: '#fff', hair: '#2b2440', hat: ['fez', '#b8323f'], shoe: '#b8323f', skin: SKINS[1], stache: 1 }, [1, 2]), b: 'st', k: 0, s: 0, hb: [8, 20], fps: 1.4 });
 hz('tortugaGr', { f: () => [0, 1].map(k => S(14, 8, (w, h) => { EB(1, 0, 10, 7, '#8a7a3a'); for (const [x, y] of [[3, 2], [6, 1], [8, 3]]) R(x, y, 2, 2, '#c8b060'); EB(10, 3, 4, 4, '#a8a060'); P(12, 4, INK); R(2 + k, 6, 2, 2, '#a8a060'); R(8 - k, 6, 2, 2, '#a8a060'); })), b: 'wk', v: 4, k: 0, s: 1, fps: 2 });
-hz('aceituna', { f: () => mkBall({ r: 5, c: '#5a7a3a', k: 'rock' }), b: 'rl', v: 30, bh: 5, k: 'launch', s: 1 });
+hz('aceituna', { f: () => mkBall({ r: 5, c: '#5a7a3a', k: 'rock', m: '#e8453a' }), b: 'rl', v: 30, bh: 5, k: 'launch', s: 1 });
 hz('discobolo', { f: () => [0, 1].map(k => S(18, [26, 2], (w, h) => { R(2, h - 5, 14, 5, '#d9d0b8'); R(2, h - 5, 14, 1, '#f4eede'); R(6, 9, 5, 8, '#f4f0e8'); R(6, 16, 2, 5, '#f4f0e8'); R(9, 16, 2, 5, '#f4f0e8'); EB(6, 3, 5, 6, '#f4f0e8'); R(6, 2, 5, 2, '#d9d4c8'); if (k) { L(11, 10, 16, 5, '#f4f0e8', 2); EB(14, 1, 5, 5, '#c8b060'); } else { L(6, 10, 1, 7, '#f4f0e8', 2); EB(-2, 3, 5, 5, '#c8b060'); } })), b: 'sh', per: 2.4, proj: 'discoTiro', k: 0, s: 0, hb: [10, 20], fps: 1 });
 hz('discoTiro', { f: () => [S(7, 3, () => { EB(0, 0, 7, 3, '#c8b060'); R(2, 0, 3, 1, '#f0dc90'); })], b: 'proj', k: 'smash', s: 1 });
 /* ---- 44 Venecia ---- */
@@ -144,6 +144,6 @@ hz('lingote', { f: () => [S(13, 7, (w, h) => { PG([[2, 0], [11, 0], [13, h], [0,
 /* ---- 47 Tallin ---- */
 hz('armadura', { f: () => [S(13, [24, 2], (w, h) => { R(1, h - 3, 11, 3, '#8a8aa0'); R(4, 8, 5, 8, '#b8b8c8'); R(4, 8, 1, 8, '#e9e6ef'); R(4, 15, 2, 6, '#9a9ab0'); R(7, 15, 2, 6, '#9a9ab0'); EB(4, 1, 5, 7, '#b8b8c8'); R(5, 4, 3, 1, INK); R(6, -2, 1, 3, '#e03a3a'); R(2, 8, 2, 6, '#9a9ab0'); R(9, 8, 2, 6, '#9a9ab0'); R(11, 0, 1, h - 3, '#8a5a3c'); PG([[10, 0], [11.5, -3], [13, 0]], '#e9e6ef'); EB(0, 10, 5, 6, '#c8303a'); P(2, 12, GOLD); })], b: 'st', k: 0, s: 0, hb: [9, 20] });
 hz('rueda', { f: () => mkBall({ r: 7, c: '#8a5a3c', k: 'wheel' }), b: 'rl', v: 34, k: 'launch', s: 1 });
-hz('balaCanon', { f: () => mkBall({ r: 4, c: '#3a3348', k: 'rock' }), b: 'rl', v: 50, bh: 8, k: 'launch', s: 1 });
+hz('balaCanon', { f: () => mkBall({ r: 4, c: '#3a3348', k: 'rock', m: '#9a94b0' }), b: 'rl', v: 50, bh: 8, k: 'launch', s: 1 });
 hz('juglar', { f: () => P_({ top: '#3f8a5a', top2: '#ffd23a', bot: '#b8323f', hair: '#c8a060', hat: ['feather', '#3f8a5a', '#e03a3a'], prop: 'guitar', skin: SKINS[0] }, [0, 1]), b: 'st', k: 0, s: 0, fps: 3, door: 1 });
 cart('almendras', '#b8323f', '#fff4d8', '#8a5a3c', ['#c8843a', '#a86a2a']);

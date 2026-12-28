@@ -207,7 +207,7 @@ function mode(s) {
   $('quitRun').hidden = s !== 'pause';
   if(s !== 'pause' && $('quitDialog').open) $('quitDialog').close();
   state = s; const run = s === 'run';
-  $('cover').hidden = s !== 'cover'; $('top').hidden = s === 'cover' || (s === 'over' && overT > 0); $('backCover').hidden = s !== 'home' && !(s === 'over' && overT <= 0) && !(s === 'pause' && gmode === 'zen'); /* en el game over aparece recién con el resto del menú (ver frame) */
+  $('cover').hidden = s !== 'cover'; $('top').hidden = s === 'cover' || (s === 'over' && overT > 0); $('backCover').hidden = !(s === 'over' && overT <= 0); /* en el game over aparece recién con el resto del menú (ver frame) */
   $('controls').hidden = !run || gmode === 'zen'; /* en el paseo no hay botones */ $('pause').hidden = !run; $('record').hidden = $('cash').hidden = $('sound').hidden = $('music').hidden = $('optsBtn').hidden = run;
   if (s === 'pause') $('record').hidden = $('cash').hidden = true; // en pausa tapaban los corazones y las monedas de la partida
   $('perfilBtn').hidden = s !== 'home' && !(s === 'over' && overT <= 0); if (run) $('aviso').hidden = true;
@@ -839,16 +839,8 @@ function pickCity(m, name, all) {
   const ids = TH.map((q, i) => i).filter(i => all || (save.visited.includes(i) && available(i))); if (all) $('modes').hidden = false;
   if (all) { const n = i => tr(TH[i].name); ids.sort((a, b) => n(a).localeCompare(n(b), save.lang || 'es')); } // en el truco están las 50: por orden alfabético, en el idioma puesto
   if (!ids.length) { const p = document.createElement('small'); p.style.gridColumn = '1/-1'; p.style.color = '#eddffc'; p.textContent = 'Todavía no visitaste ninguna ciudad. Jugá una Vuelta al mundo primero.'; box.append(p); return; }
-  if(m==='zen'&&!all){ // quedarse en una ciudad o seguir viaje al llegar al portal
-    const stay=atlasButton('',()=>{save.zenStay=!save.zenStay;write();sfx('ui');label()});
-    const label=()=>{
-      stay.textContent=save.zenStay?words280('✓ Quedarme siempre en la misma ciudad','✓ Stay in the same city forever','✓ Ficar sempre na mesma cidade'):words280('Quedarme siempre en la misma ciudad: no','Stay in the same city forever: off','Ficar sempre na mesma cidade: não');
-      stay.className=save.zenStay?'gold':'';stay.setAttribute('aria-pressed',String(!!save.zenStay));
-    };
-    label();stay.style.gridColumn='1/-1';box.append(stay);
-  }
   const doble = i => m === 'zen' && !all && save.routes.includes(i) && !!TH[i].roofs; // con el sello de la ruta, en Zen también se puede pasear por el camino alternativo
-  for (const i of ids) { const b = document.createElement('button'); b.append(cityThumb(i, true), (doble(i) ? '★ ' : '') + TH[i].name); b.onclick = () => { if (doble(i)) { sfx('ui'); pickCamino(i, name); } else { zenVia = ''; startMode(m, i, all); } }; box.append(b); }
+  for (const i of ids) { const b = document.createElement('button'); b.append(cityThumb(i, true), (doble(i) ? '★ ' : '') + TH[i].name); b.onclick = () => { if (m === 'zen' && !all) { sfx('ui'); pickCamino(i, name); } else { zenVia = ''; startMode(m, i, all); } }; box.append(b); }
 }
 
 /* ---- trucos para probar: solo en un dispositivo con la clave (esDueno). Se abren escribiendo MIAU, o con 10 toques seguidos sobre las monedas o el cartel de pausa ---- */
@@ -898,7 +890,7 @@ function bindUI() {
   $('music').onclick = () => { wake(); save.musicOff = !save.musicOff; musicLabel(); write(); musicSync(); };
   $('sound').onclick = () => { wake(); save.mute = !save.mute; soundLabel(); write(); beep(680); };
   $('enter').onclick = () => { wake(); sfx('ui'); mode('home'); };
-  $('backCover').onclick = () => { goCover(); };
+  $('backCover').onclick = () => { sfx('ui'); goCover(); mode('home'); }; // directo al menú: la portada solo se ve al abrir o recargar el juego
   $('bookBtn').onclick = () => { wake(); sfx('ui'); bookCities(); };
   $('dailyBtn').onclick = () => { wake(); sfx('ui'); dailyCheck(); openDaily(); }; $('closeDaily').onclick = () => { $('daily').hidden = true; };
   $('codeBtn').onclick = () => { $('options').hidden = true; $('codeSheet').hidden = false; $('codeBox').value = saveCode(); $('codeNote').textContent = 'Copiá este código y pegalo en el otro dispositivo, en este mismo lugar.'; };
@@ -917,14 +909,16 @@ function bindUI() {
   $('trucosBtn').onclick = () => { wake(); sfx('ui'); openCheats(); }; $('closeCheats').onclick = () => { $('cheats').hidden = true; }; multiTap($('cash')); multiTap($('info'));
   $('quitRun').onclick = () => {
     if(state !== 'pause' || $('quitDialog').open) return;
-    $('quitText').textContent = gmode === 'zen' ? 'Vas a terminar el paseo y volver al menú.' :
-      'Conservás las monedas y los descubrimientos. El puntaje no se registra.';
+    if (gmode === 'zen') { terminaPartida(); return; } // en el paseo no hay nada que perder: sin preguntar
+    $('quitText').textContent = 'Conservás las monedas y los descubrimientos. El puntaje no se registra.';
     $('quitDialog').showModal();
   };
   $('quitCancel').onclick = () => $('quitDialog').close();
   $('quitYes').onclick = () => {
     if(state !== 'pause' || !$('quitDialog').open) return;
-    $('quitDialog').close();
+    $('quitDialog').close(); terminaPartida();
+  };
+  function terminaPartida() {
     if(gmode !== 'zen'){
       save.money += money; save.earned += money; save.rich = max(save.rich, money);
     }

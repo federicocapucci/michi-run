@@ -54,7 +54,7 @@
   for(const [n,paint] of Object.entries(icons)){
     const i=+n, key='local'+n, rolling=i===19||i===35;
     hz(key,{b:rolling?'rl':'st',v:rolling?18:0,k:i===10?'flee':rolling||i===32?'launch':'smash',s:1,
-      hb:[11,i===19?7:10],fps:5,f:()=>Array.from({length:rolling?4:2},(_,j)=>S(16,14,()=>paint(j%2)))});
+      hb:[11,i===19?7:10],fps:5,f:()=>i===35?giro(7,(u,v,rr)=>rr<10?null:abs((Math.atan2(v,u)+PI)%(PI/2)-PI/4)<.36?red:white,4,PI/2):Array.from({length:rolling?4:2},(_,j)=>S(16,14,()=>paint(j%2)))});
     const city=TH[i];
     if(city.roofs){
       const st=ROOF_ST[city.roofs.st];
