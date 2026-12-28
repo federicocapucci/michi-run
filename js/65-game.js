@@ -179,7 +179,7 @@ function nextLot() {
     const de = clamp(curE + hillDir * rd(lerp(Hc.step[0], Hc.step[1], rand())), 0, Hc.max) - curE;
     if (abs(de) >= 8) return addRamp(de);
   }
-  if (!quiet && T.roofs && !zenWalk() && (!Hc || T.roofs.entry === 'pasillo') && curE <= 0 && lastKind !== 'g' && genX > max(roofNext, cityX0 + cityLen() * .28) && genX < portalX - clearLen() - 1500 && roofRoll()) return addRoofStairs();
+  if (!quiet && T.roofs && !zenWalk() && (T.roofs.entry === 'pasillo' || (!Hc && curE <= 0)) && lastKind !== 'g' && genX > max(roofNext, cityX0 + cityLen() * .28) && genX < portalX - clearLen() - 1500 && roofRoll()) return addRoofStairs();
   if (!quiet && r < (Lw.g ?? .09) && lastKind !== 'g' && T.pit && (demo || gmode !== 'zen')) return addPit();
   if (!quiet && r < (Lw.g ?? .09) + (Lw.p ?? .15) && lastKind !== 'p' && T.plaza) return addPlaza();
   const lm = LM[z];

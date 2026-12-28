@@ -161,7 +161,7 @@ function pasBoton() {
   document.body.classList.toggle('entra', cerca && state === 'run'); // en táctil también se enciende el botón Deslizar de verdad
   if (!roofPas || roofDown || wipe || zenWalk()) return;
   const l = lots.find(q => q.pas && q.x === roofPas.x0 + 16); if (!l) return;
-  const s = words280('ENTRAR', 'ENTER', 'ENTRAR'), w = tw(s) + 23, cx = rd(l.x + l.w / 2 - (viewX() - CX)), x = cx - (w >> 1), y = GY + rd(camY) - l.cv.height - 23, on = cerca || t % .8 < .32 ? 1 : 0; if (x > W + 4 || x + w < -4) return;
+  const s = words280('ENTRAR', 'ENTER', 'ENTRAR'), w = tw(s) + 23, cx = rd(l.x + l.w / 2 - (viewX() - CX)), x = cx - (w >> 1), y = GY + rd(camY) + EY(l.x + l.w / 2) - l.cv.height - 23, on = cerca || t % .8 < .32 ? 1 : 0; if (x > W + 4 || x + w < -4) return;
   R(x - 1, y - 1, w + 2, 18, cerca ? GOLD : INK); R(x, y, w, 16, '#1a1030'); PG([[cx - 5, y + 16], [cx + 5, y + 16], [cx, y + 21]], cerca ? GOLD : INK);
   R(x + 3, y + 3 + on, 11, 10 - on, '#8a5a3c'); R(x + 3, y + 3 + on, 11, 9, on ? GOLD : CREAM); txt('↓', x + 8.5, y + 5 + on, INK, 1, .5); txt(s, x + 18, y + 6, cerca ? GOLD : CREAM);
 }

@@ -19,10 +19,9 @@ const PN=520,PB=720,PO=320,
 nube=(x,y,w,q,n)=>{N(n,j=>{let u=j/max(1,n-1),a=rd(w*(.36*(1-u)**1.6)+(j%2)*3),b=rd(w*(.3*(1-u))+(j%3)*2);R(x+a,y+j*3,w-a-b,3,q.n[u<.55?0:1]);R(x+a+3,y+j*3-1,(w-a-b)*.45,1,q.n[0])});R(x+w*.1,y+n*3,w*.7,1,q.n[2]);R(x+w*.24,y+n*3+2,w*.34,1,q.n[2])},
 nubes=(q,h,i2)=>draw(PN,h,()=>{let v=h>170,K=v?11:5;
  if(i2===2)N(v?36:10,i=>P(hs(i,61)*PN,hs(i,62)*h*.3,i%3?'#e8c8f0':'#fff4dc'));
- N(K,i=>{let x=rd((i*197+hs(i,2)*50)%PN),y=rd(8+(i+.3)/K*(h-34)),w=rd(30+hs(i,3)*42);if(v&&(i===4||i===7))return;for(let d of [-PN,0,PN])nube(x+d,y,w,q,2+i%3)});
- if(!v)return; // en vertical, una nube pingüino
- const [c,s,o]=q.n;const x=44,y=rd(h*.3);
- EB(x,y,30,40,c);EB(x+5,y-17,21,22,c);EB(x+7,y+8,16,28,s);pg(c,x+2,y+10,x-9,y+22,x-6,y+25,x+5,y+20);pg(c,x+28,y+10,x+39,y+2,x+38,y+8,x+28,y+19);pg(s,x+6,y-7,x-3,y-4,x+6,y-2);R(x+9,y-9,2,3,o);EB(x+2,y+36,11,5,s);EB(x+17,y+36,11,5,s);R(x-4,y+44,38,2,o);
+ N(K,i=>{let x=rd((i*197+hs(i,2)*50)%PN),y=rd(8+(i+.3)/K*(h-34)),w=rd(30+hs(i,3)*42);for(let d of [-PN,0,PN])nube(x+d,y,w,q,2+i%3)});
+ if(!v)return; // en vertical, la nube lenticular que arma el viento sudeste
+ const [c,s,o]=q.n,x=60,y=rd(h*.36);[[14,20,3],[-6,36,4],[-20,48,5],[-12,41,4],[4,28,3]].forEach(([a,w,k],i)=>{const Y=y+[0,4,9,15,20][i];R(x+a+5,Y-1,w*2-10,1,c);R(x+a,Y,w*2,k,i>2?s:c);R(x+a+4,Y+k,w*2-14,1,i>1?o:s);R(x+a+w,Y+1,w*.8,1,s)});
  });
 // la costa de enfrente: Hottentots Holland y Cape Hangklip, azules
 const bahia=q=>draw(PB,60,()=>{let Y=44,al=(x,s)=>{let f=2*PI/PB;return 12+7*sin(x*f*3+s)+5*sin(x*f*7+s*2)+3*sin(x*f*17+s*3)+1.6*sin(x*f*41+s)};
@@ -155,28 +154,29 @@ const nada=(x,y)=>{let n='#34506c';EB(x-7,y-3,15,7,n);EB(x-6,y,11,4,'#e4f8f4');E
 // la espuma que va y viene
 const espuma=(w,b)=>memo('esp',()=>draw(w,20,()=>{for(let x=0;x<w;x++){let y=rd(5+3*sin(x*.031+1)+2*sin(x*.11));R(x,y,1,20-y,b+'70');R(x,y,1,2,ZZ);if(hs(fl(x/3),2)>.4)P(x,y+2,ZZ);if(hs(fl(x/2),3)>.6)P(x,y+4+hs(x,4)*4,'#ffffffc0')}for(let i=0;i<w/16;i++)EB(i*16+hs(i,6)*8,10+hs(i,7)*4,5,3,'#ffffff90')}));
 
-/* CASILLAS (inicio): las casitas de colores, y el guardavidas gigante */
+/* CASILLAS (inicio): las casitas de colores y el puesto de guardavidas */
 // casilla de playa
 const casa=(x,y,c,r,o={})=>{let w=34,h=34,Y=y-7,s=(c,k=.2)=>mix(c,'#5a6a9a',k);c=mix(c,'#cfe8f4',.12);for(let a of [2,15,29]){R(x+a,Y,3,7,'#e8dcc8');R(x+a+2,Y,1,7,'#b8a898')}R(x,Y-h,w,h,c);N(rd(h/4),j=>{R(x,Y-j*4-1,w,1,s(c,.2));R(x,Y-j*4-4,w,1,lt(c,.2))});R(x+w-4,Y-h,4,h,s(c,.24));
  const T=Y-h;for(let j=0;j<17;j++){let m=(j+1)*1.03;R(x+w/2-m,T-17+j,m*2,1,j%4===3?s(c,.2):c)}pg(BL,x-4,T+2,x+w/2,T-18,x+w/2,T-14,x-1,T+4);pg('#dce4ee',x+w+4,T+2,x+w/2,T-18,x+w/2,T-14,x+w+1,T+4);pg(r,x-5,T+1,x+w/2,T-21,x+w/2,T-18,x-3,T+3);pg(s(r,.28),x+w+5,T+1,x+w/2,T-21,x+w/2,T-18,x+w+3,T+3);
  R(x-2,Y-1,w+4,2,BL);R(x-2,Y+1,w+4,1,'#b8b0b8');const px=x+9;R(px-2,Y-28,19,28,BL);if(o.ab){R(px,Y-26,15,26,'#5a5478');o.ab(px+7,Y);R(px-9,Y-26,8,25,s(c,.12));R(px-9,Y-26,8,1,BL);R(px-8,Y-24,6,9,s(c,.3));R(px-8,Y-12,6,9,s(c,.3))}else{let q=o.p||r;R(px,Y-26,15,26,q);R(px+7,Y-26,1,26,dk(q,.25));for(let a of [1,9])for(let b of [-24,-12]){R(px+a,Y+b,5,9,s(q,.16));R(px+a,Y+b,5,1,s(q,.4))}P(px+5,Y-13,AM);P(px+9,Y-13,AM)}
  EB(x+w/2-4,T-10,9,9,BL);txt(''+o.n,x+w/2+1,T-8,NG,1,.5);R(px,y-5,15,2,'#f4e8d4');R(px-2,y-2,19,2,'#e0d0bc')};
 let y0b=0;
-// el guardavidas: pingüino gigante
-const guarda=(x,y)=>{let k='#3a3654',h='#5e5a84',w='#fffaf2',s='#ccd4e8';
- for(let a of [-26,22]){pg('#f4ead8',x+a,y-46,x+a+5,y-46,x+a+(a<0?-1:8),y,x+a+(a<0?-6:3),y)}R(x-29,y-14,58,3,'#e4d4c0');R(x-28,y-30,56,3,'#e4d4c0');L(x-26,y-13,x+24,y-29,'#d0bca8',2);
- R(x-24,y-104,48,58,RO);N(6,i=>R(x-24+i*8,y-104,1,58,dk(RO,.2)));R(x-26,y-106,52,4,BL);
- EB(x-27,y-86,54,46,k);EB(x-20,y-80,40,42,w);EB(x+4,y-72,15,32,s);EB(x-15,y-78,28,37,w);
- for(let i=0;i<34;i++){let a=PI*i/33,X=x-cos(a)*17,Y=y-50-sin(a)*25;R(X-2,Y-2,5,5,k)}
- 
- EB(x-22,y-120,44,42,k);EB(x-21,y-111,42,31,w);EB(x-14,y-114,28,35,k);EB(x-20,y-119,40,13,k);
- for(let a of [-16,4]){EB(x+a,y-115,13,12,'#ff9ab0');EB(x+a,y-108,13,14,BL);EB(x+a+2,y-106,10,11,NG);R(x+a+3,y-104,4,4,BL);R(x+a+8,y-99,2,2,'#8a86b0')}
- pg('#5a5070',x-7,y-94,x+8,y-94,x+1,y-83);pg('#8a80a0',x-7,y-94,x+8,y-94,x+1,y-90);
- EB(x-20,y-133,40,22,AM);R(x-21,y-122,42,7,RO);R(x-21,y-122,42,2,lt(RO,.3));R(x-3,y-133,6,12,RO);R(x-24,y-116,48,3,dk(RO,.2));
- tl(AM,1,x-13,y-80,x-6,y-70,x,y-66,x+7,y-70,x+13,y-80);
- pg(k,x-24,y-74,x-37,y-54,x-34,y-49,x-19,y-58);pg(h,x-25,y-72,x-35,y-55,x-33,y-54,x-23,y-66);
- EB(x-19,y-46,17,8,'#5a5070');EB(x+3,y-46,17,8,'#5a5070');for(let a of [-19,3])N(3,i=>EB(x+a+i*5,y-43,6,6,'#7a7090'));
- R(x-32,y-48,64,5,BL);R(x-32,y-44,64,2,'#d8c8b8');R(x-31,y-47,62,1,ZZ);EB(x-19,y-50,17,6,'#7a7090');EB(x+3,y-50,17,6,'#7a7090')};
+// el puesto de guardavidas: garita de tablones sobre pilotes, con el parte del agua (siempre helada)
+const puesto=(x,y)=>{const m='#f4ead8',s='#cbb6a4',T=y-48,X=x-12,ro=mix(RO,'#cfe8f4',.12),rs=mix(ro,'#5a6a9a',.24);
+ R(x-26,T+5,52,43,'#4a6a9428');L(x-24,y-5,x+24,T+9,s,2);L(x+24,y-5,x-24,T+9,s,2);R(x-28,y-17,56,3,m);R(x-28,y-14,56,1,s);for(let a of [-28,-2,24]){R(x+a,T,4,48,m);R(x+a+3,T,1,48,s)}
+ // cuelgan: el torpedo, la pizarra y la soga
+ R(x-16,T+5,1,5,'#8a7f98');EB(x-20,T+9,9,19,RO);R(x-20,T+15,9,3,BL);R(x-18,T+11,2,3,'#ffb0a0');for(let a of [1,19])R(x+a,T+5,1,5,'#8a7f98');R(x-3,T+9,27,20,TA[2]);R(x-2,T+10,25,18,'#3c6c7c');txt('SEA',x+11,T+12,BL,1,.5);txt('12 C',x+11,T+20,AM,1,.5);
+ // escalerita, tarima y baranda
+ L(x-46,y,x-35,T,m,2);L(x-38,y,x-28,T,s,2);N(8,i=>R(x-44+i*1.3,y-5-i*5.4,8,2,m));R(x-37,T,73,4,BL);R(x-37,T+4,73,2,s);
+ // la garita
+ R(X,T-32,42,32,ro);N(8,j=>{R(X,T-j*4-1,42,1,rs);R(X,T-j*4-4,42,1,lt(ro,.2))});R(X+38,T-32,4,32,rs);
+ R(X+4,T-23,19,16,BL);R(X+6,T-21,15,12,'#4a5a80');g.save();pin(X+13,T-5,'f',{s:1,b:AM});g.restore();R(X+4,T-9,19,2,BL);R(X+4,T-7,19,1,s);N(4,j=>R(X+4,T-7+j,19,1,j%2?rs:ro));pg(AZ,X+4,T-23,X+23,T-23,X+26,T-17,X+1,T-17);R(X+1,T-17,25,1,BL);
+ R(X+27,T-24,11,24,BL);R(X+28,T-23,9,23,AM);R(X+32,T-23,1,23,dk(AM,.2));P(X+30,T-11,NG);
+ // techo a dos aguas y cartel
+ for(let j=0;j<16;j++)R(X+21-j*1.5,T-48+j,j*3,1,j%4===3?rs:ro);pg(BL,X-6,T-31,X+21,T-51,X+21,T-46,X-3,T-29);pg('#dce4ee',X+48,T-31,X+21,T-51,X+21,T-46,X+45,T-29);pg(AZ,X-7,T-32,X+21,T-54,X+21,T-50,X-5,T-30);pg(mix(AZ,'#5a6a9a',.35),X+49,T-32,X+21,T-54,X+21,T-50,X+47,T-30);
+ EB(X+16,T-46,11,11,BL);EB(X+18,T-44,7,7,RO);EB(X+20,T-42,3,3,BL);R(X,T-33,42,9,BL);R(X,T-25,42,1,s);txt('LIFEGUARD',X+21,T-31,'#c83c44',1,.5);
+ R(X+21,T-66,1,14,'#8a7f98');pez(X+20,T-65,AM,-1); // la veleta
+ for(let a of [-37,-27,-17])R(x+a,T-12,2,12,m);R(x-38,T-13,26,2,BL);R(x-37,T-7,24,1,s)};
 CDC.esc.casillas={w:400,
 fondo(w){
  const dun=x=>7+3*sin(x*.03)+2*sin(x*.09);for(let x=0;x<w;x++){let h=rd(dun(x)*min(1,(x+4)/14,(w+4-x)/14));R(x,-h,1,h,AR[2]);P(x,-h,AR[0]);if(hs(x,2)>.7)P(x,-h+3+hs(x,3)*4,AR[3])}
@@ -192,7 +192,7 @@ fondo(w){
  // banderines y cormorán secándose las alas
  for(let i=0;i<4;i++){let x0=117+i*41,x1=x0+41;let px=x0;N(9,k=>{let u=k/8,x=x0+41*u,y=-66-(i%2?1-u:u)+rd(9*sin(PI*u));if(k){L(px,y0b,x,y,'#8a7f98');if(k<8)pg([RO,BL,AM,TQ][k%4],x-2,y+1,x+3,y+1,x,y+6)}px=x;y0b=y})}
  {let x=199,y=-64,c='#46466a';pg(c,x-3,y,x+3,y,x+2,y-10,x-1,y-10);pg(c,x-1,y-8,x-12,y-12,x-10,y-3,x-2,y-4);pg(c,x+1,y-8,x+12,y-12,x+10,y-3,x+2,y-4);R(x-1,y-14,2,5,c);R(x-3,y-15,4,2,c);R(x-6,y-14,3,1,AM)}
- roca(262,1,30,14,GR,8);guarda(322,1);
+ roca(262,1,30,14,GR,8);puesto(322,1);
  // tablas de surf
  R(352,-20,42,3,TA[1]);R(352,-20,42,1,TA[0]);for(let a of [354,390])R(a,-24,3,24,TA[3]);[[360,42,TQ,BL],[371,48,'#ff8a5a',AM],[382,40,'#f07ab0',BL]].forEach(([x,h,c,d],i)=>surf(x,0,h,mix(c,'#dff0f4',.1),d,(i-1)*.04+.05));
  roca(386,1,20,18,GR,9);mata(396,0,9)
@@ -207,8 +207,8 @@ piso(w,h){playa(w,h,AR);
 },
 vivo(w,t){
  D(espuma(w-6,'#8ae0d8'),0,17+rd(4*sin(t*.9)));
- // el silbato que suena y la bandera
- {let f=fl(t*5)%4,x=320,s=(t%4)<1.2;const c=memo('silb',()=>draw(9,7,()=>{EB(2,0,7,7,RO);R(0,1,5,3,RO);R(1,1,3,1,'#ffb0a0');EB(4,2,3,3,BL)}));D(c,x-1,s?-88+(f&1):-68);if(s)N(3,i=>{let r=8+i*5+f;R(x-12-r,-90-i*4,3,1,NG);R(x-12-r,-84+i*3,3,1,NG)})}
+ // el guardavidas toca el silbato
+ {const f=fl(t*5)%4,s=(t%4)<1.2?1:0;D(memo('gua'+s,()=>draw(26,22,()=>{pin(13,21,'q',{g:RO,b:AM});if(s){R(5,11,4,3,RO);P(6,11,BL)}else{R(9,14,1,3,NG);R(8,16,3,3,RO)}})),291,-68);if(s)N(3,i=>{const r=2+i*4+f;R(291-r,-60-i*3,2,1,NG);R(291-r,-56+i*2,2,1,NG)})}
  R(290,-98,2,98,'#f4ead8');D(memo('ban'+fl(t*5)%3,()=>{let k=fl(t*5)%3;return draw(22,16,()=>{for(let x=0;x<20;x++){let y=1+rd(1.6*sin(x*.5-k*2.1)*x/12);R(x,y,1,6,RO);R(x,y+6,1,6,AM)}})}),269+0,-98);
  const j=fl(t*3)%2;D(memo('ab',()=>draw(34,34,()=>{somb(17,33,15,24,TQ,BL)})),46,-33);
  D(memo('sol'+j,()=>draw(30,20,()=>{g.translate(0,7);R(0,10,30,2,AM);R(0,10,30,1,BL);michi(15,12,{sit:1,c:GA[4],z:1,pant:AZ});R(10,1,11,3,NG)})),42,-18);
@@ -237,20 +237,22 @@ const pasar=(w,h,cu)=>{R(0,0,w,h,'#54406c');for(let j=0;j<fl(h/24)+1;j++)N(rd(w/
  for(let x=20;x<w;x+=48){R(x,10,6,h-10,T5[3]);R(x+4,10,2,h-10,T5[5]);R(x,10,2,h-10,T5[2]);R(x-3,10,12,4,T5[4]);N(h/18,j=>R(x+1,26+j*18,2,5,T5[4]))}
  for(let [x,y,f] of cu){EB(x-28,y-22,56,34,T5[5]);EB(x-26,y-20,52,31,'#3a2a50');EB(x-20,y-18,40,24,'#6a4460');EB(x-9,y-17,18,14,'#a86a68');R(x-1,y-20,1,5,'#3a2a50');EB(x-3,y-16,6,5,'#ffe8a0');R(x-22,y+7,44,3,T5[3]);f(x,y+7)}};
 const atras=(x,y,o)=>pin(x,y,'b',{c:PR,...o});
-// caracal gigante, el gato salvaje de la montaña
-const caracal=(x,y)=>{let c='#dc8c5c',s='#a85e58',l='#ffe0c0',n='#4a3450';
- tl(s,6,x+22,y-4,x+31,y-7,x+32,y-18);EB(x-28,y-46,56,47,c);EB(x-19,y-38,38,36,l);N(16,i=>R(x-27+i%2*48+hs(i,1)*5,y-34+i*1.6,5,1,s));for(let a of [-28,8]){EB(x+a,y-10,21,11,c);N(3,i=>R(x+a+5+i*5,y-4,1,4,s))}
- for(let d of [-1,1]){let X=x+d*18;pg(n,X-9,y-66,X+d*5,y-94,X+9,y-64);pg('#f0a890',X-5,y-68,X+d*3,y-85,X+5,y-66);tl(n,2,X+d*5,y-92,X+d*8,y-100,X+d*12,y-102)}
- EB(x-28,y-78,57,44,c);N(3,i=>R(x-5+i*5,y-77,2,9-i%2*3,s));for(let a of [-20,6]){EB(x+a,y-69,15,17,l);EB(x+a+1,y-66,13,13,AM);EB(x+a+4,y-65,8,11,n);R(x+a+7,y-64,4,4,BL)}
- EB(x-13,y-53,15,13,l);EB(x-1,y-53,15,13,l);pg('#c8506a',x-4,y-54,x+6,y-54,x+1,y-49);tl(n,1,x-6,y-45,x-2,y-44,x+1,y-48,x+4,y-44,x+8,y-45);N(6,i=>P(x-9+(i>2?14:0)+i%3*3,y-48+i%2*2,s));
- pg(BL,x-13,y-27,x+15,y-27,x+11,y-3,x-9,y-3);N(4,i=>pg(RO,x-13+i*7,y-27,x-9.5+i*7,y-27,x-7+i*5,y-3,x-9+i*5,y-3));pocho(x+1,y-28,14);EB(x-20,y-24,13,10,c);EB(x+10,y-24,13,10,c);N(3,i=>{R(x-10,y-22+i*3,3,2,n);R(x+10,y-22+i*3,3,2,n)})};
+// el árbol de plata, que solo crece en la Table Mountain
+const plata=(x,y)=>{const p=['#eef6ea','#b4ccc0','#84a09e','#5e6e84'];tl('#6a4a68',7,x,y,x+1,y-26,x-2,y-52);tl('#a87888',4,x-1,y,x,y-26,x-3,y-52);tl('#6a4a68',4,x+1,y-24,x+13,y-40);tl('#6a4a68',4,x,y-28,x-15,y-42);N(7,i=>R(x-2+i%2*2,y-4-i*6,3,1,'#7c5470'));pg('#6a4a68',x-4,y,x+5,y,x+1,y-8);
+ [[0,-52,20,3],[-17,-44,13,2],[17,-43,13,3],[-13,-60,14,1],[13,-62,14,2],[0,-74,14,1],[-3,-87,8,0],[2,-60,12,0],[-19,-50,8,0],[14,-52,7,1]].forEach(([a,b,r,k],n)=>N(r*7,i=>{const f=hs(i,n)*2*PI,m=rz(hs(i,n+20))*r,X=x+a+cos(f)*m,Y=y+b+sin(f)*m*.75,q=clamp(k+rd(cos(f-.7)*m/r*1.4),0,3);L(X,Y,X+(X-x)*.12,Y-5,p[q],2);if(i%9===0)P(X,Y-5,p[0])}));N(3,i=>EB(x-13+i*12,y-60-hs(i,33)*20,3,4,'#d8a4a0'))};
+// el caracal, el gato salvaje de la montaña, con su pochoclo
+const caracal=(x,y)=>{const c='#dc8c5c',s='#a85e58',l='#ffe0c0',n='#4a3450';tl(s,2,x+5,y-2,x+10,y-3,x+11,y-7);EB(x-6,y-11,13,11,c);EB(x-3,y-9,7,8,l);R(x-5,y-2,4,2,c);R(x+2,y-2,4,2,c);
+ for(const d of [-1,1]){pg(c,x+d*5,y-13,x+d*6,y-20,x+d,y-16);L(x+d*5,y-19,x+d*7,y-22,n)}EB(x-6,y-18,13,10,c);EB(x-3,y-13,7,5,l);for(const a of [-4,2]){R(x+a,y-15,3,3,AM);R(x+a+1,y-15,1,3,n)}R(x,y-12,1,1,'#c8506a');P(x-1,y-10,n);P(x+1,y-10,n);R(x-1,y-18,1,2,s);R(x+1,y-18,1,2,s);
+ pg(BL,x-3,y-7,x+4,y-7,x+3,y,x-2,y);R(x-1,y-6,1,6,RO);R(x+2,y-6,1,6,RO);N(4,i=>R(x-3+i*2,y-9+i%2,2,2,i%2?'#fff4d0':'#ffd884'));R(x-5,y-6,2,2,s);R(x+4,y-6,2,2,s)};
 const pocho=(x,y,r)=>N(r,i=>{let u=(i+.5)/r*2-1;EB(x+u*r-3,y-3-(1-u*u)*4+(i%2)*2,6,6,i%3?'#fff4d0':'#ffd884')}),
 tres=(x,y,d)=>{R(x-5+d,y-13,11,1,BL);R(x-5+d,y-13,5,4,BL);R(x+1+d,y-13,5,4,BL);R(x-4+d,y-12,3,2,RO);R(x+2+d,y-12,3,2,'#4ac0d8')},
-pich=(x,y,f)=>{EB(x-4,y-9,9,10,'#a894ac');EB(x-3,y-13,7,7,'#bca8bc');if(f){P(x-1,y-10,INK);P(x+2,y-10,INK);R(x,y-9,2,1,VI)}},
+pich=(x,y,f)=>{EB(x-4,y-8,9,9,'#a894ac');EB(x-3,y-12,7,6,'#bca8bc');if(f){P(x-1,y-10,INK);P(x+2,y-10,INK);R(x,y-9,2,1,VI)}},
 Y4=-44,
 E4=CDC.esc.tafel={w:420,perfil:[[64,44,96,4]],
 fondo(w){let y=x=>-rd(perfilE(E4,x));
- roca(-3,1,34,22,GT,2);roca(50,1,40,34,GT,4);roca(74,-14,54,38,GT,7);roca(112,-34,50,30,GT,3);caracal(34,1);
+ roca(-3,1,34,22,GT,2);roca(50,1,40,34,GT,4);roca(74,-14,54,38,GT,7);roca(112,-34,50,30,GT,3);roca(4,1,64,22,GT,13);plata(26,-15);roca(-6,1,34,17,GT,8);prot(8,-12,14,'#f0809c');fyn(28,-16,10,30,9);caracal(50,-17);
+ // lamparitas del árbol a la cartelera
+ for(let i=0;i<46;i++){const u=i/45,X=rd(38+u*46),Y=rd(-76-u*26+10*sin(PI*u));P(X,Y,T5[5]);if(i%8===4){R(X,Y+1,2,3,['#ffd884','#ff9ab0','#fff0b0'][(i>>3)%3]);P(X,Y+1,BL)}}
  for(let x of [84,97,140,155])prot(x,y(x)+1,17+x%5,x%2?'#f0809c':'#ff9a8a');fyn(70,-12,16,26,14);fyn(112,-32,14,26,14);
  // la cartelera
  for(let a of [92,151]){R(a,-112,4,112+y(a),T5[3]);R(a+3,-112,1,112+y(a),T5[5])}R(83,-113,82,35,T5[5]);R(84,-112,80,33,'#5a3a6c');N(14,i=>{for(let Y of [-111,-81])R(87+i*5.6,Y,2,2,i%2?'#fff0b0':AM)});txt('NOW SHOWING',124,-106,'#ffd884',1,.5);txt('TABLE MOUNTAIN',124,-97,BL,1,.5);txt('FREE FOR ALL',124,-88,'#ff9ab0',1,.5);atras(124,-113,{g:RO});
@@ -268,7 +270,7 @@ fondo(w){let y=x=>-rd(perfilE(E4,x));
 piso(w,h){pasar(w,h,[[52,84,(x,y)=>{pin(x-8,y,'q',{c:PR,d:1,b:RO});pin(x+9,y,'q',{c:PR,g:AM})}],[250,78,(x,y)=>{N(3,i=>pich(x-11+i*10,y,1))}]])},
 vivo(w,t){
  // pochoclos que saltan a la boca del caracal
- N(3,i=>{let m=(t*.7+i/3)%1;R(37+(i-1)*9*(1-m),-30-sin(m*PI*.62)*17,3,3,i?'#fff4d0':'#ffd884')});
+ N(3,i=>{const m=(t*.7+i/3)%1;R(50+(i-1)*5*(1-m),-26-sin(m*PI*.7)*9,2,2,i?'#fff4d0':'#ffd884')});
  const q=fl(t*4)%14;R(86.5+q*5.6,-112,3,4,'#fffbe0');R(86.5+(13-q)*5.6,-82,3,4,'#fffbe0');
  // el michi fotógrafo
  const f=(t%3.2)<.12;D(memo('fot',()=>draw(38,32,()=>{michi(10,31,{c:GA[0],top:'#4a80b8',gorra:'#ffd884',br:[[8,10],[12,13]]});for(let a of [-7,0,7])L(28,16,28+a,30,T5[5]);R(22,9,12,8,NG);R(33,11,4,5,'#6a6088');R(24,7,5,2,NG);R(23,10,3,2,RO)})),298,Y4-31);if(f){EB(329,Y4-26,12,12,'#fffbe8a0');R(327,Y4-21,16,1,BL);R(334,Y4-28,1,16,BL)}
@@ -297,7 +299,7 @@ fondo(w){
 piso(w,h){pasar(w,h,[[118,82,(x,y)=>{pin(x-7,y,'q',{c:PR,d:1});pin(x+8,y,'q',{c:PR,b:'#4ac0d8'})}]]);N(9,i=>huella(8+i*26,8-(i%2)*2,T5[5]))},
 vivo(w,t){N(3,i=>{let f=fl(t*7+i)%2;D(memo('mar'+f+i,()=>draw(7,6,()=>{let c=[AM,'#ff8a5a','#fff0f0'][i];pg(c,3,3,f?1:0,0,3,2);R(f?2:0,1,f?1:3,4,c);R(4,1,f?1:3,4,c);R(3,1,1,4,NG)})),24+i*68+9*sin(t*.8+i*2),-22-i*3+5*sin(t*1.4+i))})}};
 }
-/* Ciudad del Cabo b: la colonia de nidos (colonia), las piedras gigantes (rocas) y el club del barco encallado (naufragio) */
+/* Ciudad del Cabo b: la colonia de nidos (colonia), las piedras redondas (rocas) y el club del barco encallado (naufragio) */
 {
 const M={},memo=(k,f)=>M[k]||(M[k]=f()),pose=(k,w,h,f)=>memo(k,()=>draw(w,h,f));
 const par=l=>l.flatMap((v,i)=>i%2?[]:[[v,l[i+1]]]),pg=(c,...l)=>PG(par(l),c),tl=(c,k,...l)=>TL(par(l),c,k); // puntos en fila
@@ -321,11 +323,11 @@ const ping=(x,y,o={})=>esp(o.d||1,x,()=>{const X=x-7,h=o.hoy?-1:0,T=y-17-h,p=o.p
  if(!o.sf){R(x-4+(p===1?-1:0),y-1-(p===2?1:0),4,1,PI2);R(x+(p===2?1:0),y-1-(p===1?1:0),4,1,PI2)}L(x-4,y-9,x+br[0][0],y+br[0][1],NE,o.fw||1);
  if(o.go){EB(x-4,T-3,8,7,o.go);R(x-4,T+1,9,2,lt(o.go,.45));R(x-1,T-3,3,2,ZZ)}if(o.bu){R(x-4,y-10,9,2,o.bu);R(x+2,y-9,2,6,sh(o.bu,.2))}if(o.pa){R(x-7,T+1,14,1,'#f0d080');EB(x-4,T-3,8,5,'#f0d080');R(x-4,T,8,1,o.pa)}if(o.ca){R(x-5,T-3,10,4,ZZ);R(x-4,T+1,9,1,AZ);R(x-7,T+1,4,1,NE);P(x-1,T-1,AM)}if(o.pu){EB(x-4,T-2,9,5,o.pu);N(3,i=>P(x-2+i*2,T-(i%2),ZZ));R(x+4,T+2,2,3,o.pu)}if(o.mn){R(x-2,T-3,3,2,o.mn);R(x-4,T-4,2,4,o.mn);R(x+1,T-4,2,4,o.mn)}if(o.de){R(x-3,y-8,7,7,o.de);R(x-2,y-6,5,1,lt(o.de,.5))}if(o.an){R(x-5,T+3,4,3,o.an);R(x-1,T+4,5,1,o.an);P(x-4,T+3,ZZ)}
  if(o.fo){R(x-9,y-7,18,4,o.fo);for(let i=0;i<3;i++)R(x-8+i*6,y-7,3,4,ZZ);R(x-9,y-4,18,1,sh(o.fo,.3))}});
-const pich=(x,y,d=1,c='#a094a0')=>esp(d,x,()=>{EB(x-5,y-10,11,10,c);EB(x-4,y-7,7,6,'#dcd0cc');EB(x-5,y-16,11,9,c);EB(x-5,y-13,7,5,'#dcd0cc');R(x-8,y-12,4,2,PI2);R(x-3,y-13,2,2,NE);P(x-3,y-13,ZZ);R(x+4,y-8,2,4,sh(c,.3));P(x-5,y-7,sh(c));P(x+2,y-15,lt(c,.4));P(x-1,y-16,c);R(x-3,y-1,2,1,PI2);R(x+1,y-1,2,1,PI2)});
-const huevo=(x,y,r=5)=>{EB(x-r,y-r*2.4,r*2,r*2.4,'#f8ecd8');EB(x-r*.1,y-r*1.7,r,r*1.5,'#e4d0bc');R(x-r*.5,y-r*1.9,2,2,ZZ)};
+const pich=(x,y,d=1,c='#a094a0')=>esp(d,x,()=>{EB(x-4,y-8,9,8,c);EB(x-3,y-6,6,5,'#dcd0cc');EB(x-4,y-12,8,7,c);EB(x-4,y-10,5,4,'#dcd0cc');R(x-6,y-9,3,1,PI2);R(x-2,y-10,2,2,NE);P(x-2,y-10,ZZ);R(x+3,y-6,2,3,sh(c,.3));P(x+1,y-11,lt(c,.4));R(x-3,y-1,2,1,PI2);R(x+1,y-1,2,1,PI2)});
+const huevo=(x,y,r=3)=>{EB(x-r,y-r*2.4,r*2,r*2.4,'#f8ecd8');EB(x-r*.1,y-r*1.7,r,r*1.5,'#e4d0bc');R(x-r*.5,y-r*1.9,2,2,ZZ)};
 const sard=(x,y,d=1,c='#7ab0d0')=>{EB(x-5,y-2,10,4,c);R(x-4,y,8,1,'#e4f0f4');pg(c,x+4*d,y,x+8*d,y-3,x+8*d,y+3);P(x-3*d,y-1,NE)};
-const gav=(x,y,d=1)=>esp(d,x,()=>{EB(x-6,y-9,13,7,ZZ);pg('#4a4a5c',x-2,y-9,x+11,y-5,x+8,y-3,x-1,y-4);EB(x-9,y-14,8,7,ZZ);R(x-12,y-10,4,2,AM);P(x-10,y-9,RJ);P(x-7,y-12,NE);L(x-1,y-3,x-1,y-1,LI);L(x+2,y-3,x+2,y-1,LI)});
-const dass=(x,y,d=1,o={})=>esp(d,x,()=>{const c=o.c||'#9c7858',cl=lt(c,.35);EB(x-7,y-9,17,9,c);EB(x-5,y-4,13,4,cl);EB(x-12,y-11,10,9,c);EB(x-13,y-7,6,5,cl);EB(x-6,y-12,4,4,sh(c));P(x-13,y-7,NE);if(o.an){R(x-12,y-9,6,2,NE);P(x-11,y-9,TQ)}else R(x-10,y-9,o.zz?3:2,o.zz?1:2,NE);R(x-7,y-1,3,1,sh(c,.4));R(x+4,y-1,3,1,sh(c,.4))});
+const gav=(x,y,d=1)=>esp(d,x,()=>{EB(x-6,y-9,13,7,ZZ);pg('#4a4a5c',x-2,y-9,x+11,y-5,x+8,y-3,x-1,y-4);EB(x-9,y-13,8,7,ZZ);R(x-12,y-9,4,2,AM);P(x-10,y-8,RJ);P(x-7,y-11,NE);L(x-1,y-3,x-1,y-1,LI);L(x+2,y-3,x+2,y-1,LI)});
+const dass=(x,y,d=1,o={})=>esp(d,x,()=>{const c=o.c||'#9c7858',cl=lt(c,.35);EB(x-5,y-7,13,7,c);EB(x-3,y-3,10,3,cl);EB(x-9,y-8,8,7,c);EB(x-9,y-5,4,4,cl);EB(x-5,y-9,3,3,sh(c));P(x-9,y-5,NE);if(o.an){R(x-9,y-7,5,2,NE);P(x-8,y-7,TQ)}else R(x-7,y-7,2,o.zz?1:2,NE);R(x-5,y-1,2,1,sh(c,.4));R(x+3,y-1,2,1,sh(c,.4))});
 /* ---------- el suelo: arena seca, arena mojada y piedra; con cuevitas ---------- */
 const caracol=(x,y,i)=>{const c=['#f8d0c0','#fff4e0','#e8a8a0','#d8c0d0'][i%4];if(i%3===0){pg(c,x-4,y,x,y-6,x+4,y);N(3,k=>L(x,y,x-3+k*3,y-4+(k%2?-1:0),sh(c,.25)))}else if(i%3===1){EB(x-3,y-4,7,5,c);EB(x-1,y-3,3,3,sh(c,.3))}else{L(x-4,y,x+4,y-1,c,2);P(x+1,y-1,sh(c,.4))}};
 const estrella=(x,y,r,c)=>{N(5,i=>{const a=-PI/2+i*PI*.4,X=x+cos(a)*r,Y=y+sin(a)*r;tl(c,max(2,rd(r*.42)),x,y,X,Y);P(X,Y,lt(c,.4));P((x+X)/2,(y+Y)/2,lt(c,.5))});EB(x-r*.4,y-r*.4,r*.8,r*.8,c)};
@@ -336,49 +338,55 @@ const espuma=(w,k)=>pose('esp'+w+k,w,16,()=>{for(let x=0;x<w;x++){const e=min(1,
 const olita=(x,w,t)=>{const u=.5+.5*sin(t*1.1),c=espuma(w,fl(t*1.4)%2),h=rd(3+12*u);g.drawImage(c,0,16-h,w,h,x,1,w,h)}; // la lámina de espuma que va y viene
 const lapida=(x,y,n,c)=>{const w=tw(''+n)+6;R(x-w/2,y-4,w,9,ZZ);R(x-w/2+1,y-3,w-2,7,c);txt(''+n,x-w/2+3,y-2,ZZ)};
 
-/* ============ la colonia: edificio de nidos en la duna, el pichón gigante y sus papás chiquitos ============ */
+/* ============ la colonia: edificio de nidos en la duna y la guardería a la sombra del milkwood ============ */
 
 const casita=(x,y,c,n,f)=>{const w=38,h=30,o=sh(c,.25);for(let j=0;j<h;j++){const m=w/2*sqrt(max(0,1-((h-j-.5)/h>.35?(((h-j)/h-.35)/.65):0)**2.4));R(x-m,y-h+j,m*2,1,c);R(x+m*.5,y-h+j,m*.5,1,o);R(x-m*.8,y-h+j,m*.2,1,lt(c,.35))}for(const j of [9,21])R(x-(j<12?17:19),y-h+j,j<12?34:38,2,sh(c,.5));EB(x-10,y-20,20,26,'#74524c');EB(x-9,y-18,18,24,'#ac846c');f&&f(x,y);lapida(x,y-h+4,n,NE);R(x-12,y-1,24,1,MC)};
 const nido=(x,y,w,h,f,to)=>{EB(x-w/2-2,y-h-2,w+4,h*1.2,'#fbeccc');for(let j=0;j<h;j++){const m=w/2*sqrt(1-min(1,abs((h*.75-j)/(h*.75)))**2);R(x-m,y-h+j,m*2,1,j<4?'#8a6454':'#b48c70')}return ()=>{f&&f(x,y);R(x-w/2-4,y,w+8,4,'#f6e2b6');R(x-w/2-4,y,w+8,1,ZZ);if(to){N(rd(w/4)+1,i=>{const a=x-w/2-2+i*4;R(a,y-h-3,4,5,i%2?ZZ:to);R(a+1,y-h+2,2,1,i%2?ZZ:to)});R(x-w/2-2,y-h-4,rd(w/4)*4+4,1,sh(to,.4))}}};
 const fluff=(cx,cy,rx,ry,c,s)=>{N(rd((rx+ry)*1.5),i=>{const a=i/rd((rx+ry)*1.5)*2*PI,l=2+hs(i,s)*4,X=cx+cos(a)*(rx-2),Y=cy+sin(a)*(ry-2);L(X,Y,X+cos(a)*l+1,Y+sin(a)*l-1,sin(a)<-.1?lt(c,.18):c,2)});EB(cx-rx,cy-ry,rx*2,ry*2,(i,j)=>{const u=i/rx-1,v=j/ry-1,l=u*.5+v*.8+(hs(i>>1,(j>>2)+s)-.5)*.42;return l<-.62?lt(c,.3):l<-.2?lt(c,.12):l>.72?sh(c,.42):l>.38?sh(c,.2):c})};
-const pichon=(x,y)=>{const c='#9c8f98'; // el pichón: más grande que toda la familia junta
- N(60,i=>{const a=x-58+hs(i,3)*112;L(a,y-1-hs(i,4)*7,a+6-hs(i,5)*12,y-3-hs(i,6)*8,i%3?'#b89868':'#8a7058',2)});
- fluff(x+37,y-34,11,24,sh(c,.2),4);fluff(x-38,y-34,11,24,c,5);fluff(x,y-36,42,36,c,1);EB(x-27,y-50,52,48,(i,j)=>hs(i>>1,j>>2)>.8?'#cfc4c4':'#dfd6d2');N(30,i=>R(x-24+hs(i,8)*46,y-48+hs(i,9)*42,1,4,'#c4b6b8'));
- for(const a of [-22,6]){EB(x+a,y-8,19,10,PI2);N(3,i=>R(x+a+2+i*6,y-3,4,3,'#6c6478'))}
- fluff(x,y-86,37,31,c,2);EB(x-29,y-92,56,34,(i,j)=>hs(i>>1,j>>2)>.86?'#b4a8ae':'#c4b9bc');
- for(const a of [-26,8]){EB(x+a,y-97,18,21,NE);EB(x+a+3,y-94,8,8,ZZ);R(x+a+11,y-84,4,4,'#a8b8d8');P(x+a+5,y-81,'#6a80b0')}EB(x-34,y-79,11,7,'#f0a0a8');EB(x+23,y-79,11,7,'#f0a0a8');
- pg(PI2,x-11,y-79,x,y-88,x+11,y-79,x+7,y-65,x-7,y-65);EB(x-8,y-78,16,13,'#d85a70');EB(x-5,y-72,10,6,'#f490a0');pg('#645c70',x-11,y-79,x,y-88,x+11,y-79,x,y-77);R(x-1,y-86,2,3,'#8a8498');
- pg('#ffecc8',x-23,y-109,x-21,y-124,x-12,y-132,x+4,y-135,x+17,y-129,x+24,y-119,x+25,y-109,x+18,y-114,x+11,y-108,x+4,y-114,x-4,y-107,x-11,y-114,x-17,y-108);pg('#e6c8a4',x+8,y-133,x+17,y-129,x+24,y-119,x+25,y-109,x+18,y-114,x+14,y-111);R(x-14,y-126,6,3,'#ffffff');F([[-4,-124],[6,-120],[-16,-116]],([a,b])=>R(x+a,y+b,2,2,'#d0a880')); // medio cascarón de gorro
- pg(RJ,x-21,y-60,x+21,y-60,x+15,y-39,x,y-34,x-15,y-39);pg(lt(RJ,.2),x-21,y-60,x+21,y-60,x+20,y-57,x-20,y-57);txt('BABY',x,y-54,ZZ,1,.5);sard(x-1,y-43,1,'#ffe4b0')};
+// el milkwood blanco: el árbol viejo de Boulders, peinado por el viento, donde anidan de verdad
+const milkwood=(x,y)=>{const m='#8f7a70',o='#5e4c54',l='#b8a494',v='#64865e';
+ const T=[[8,[4,0,-1,-20,-16,-40,-34,-58]],[7,[8,0,13,-22,28,-40,38,-58]],[5,[0,-22,6,-44,0,-66]],[4,[-12,-36,-30,-42,-44,-56]],[4,[16,-26,4,-46]]];T.forEach(([k,p])=>tl(o,k+2,...p.map((q,i)=>i%2?y+q:x+q)));T.forEach(([k,p])=>{tl(m,k-1,...p.map((q,i)=>i%2?y+q:x+q-1));tl(l,1,...p.map((q,i)=>i%2?y+q:x+q-(k>>1)))});
+ for(const a of [-14,-6,12,22])tl(o,3,x+6,y-6,x+a*.7+3,y-2,x+a+4,y+1);
+ F([[-36,-62,22,12,.3],[36,-60,24,13,.3],[0,-68,34,15,.34],[-44,-74,20,12,.1],[44,-73,20,12,.12],[-16,-82,30,16,.04],[18,-84,30,17,0],[-34,-88,18,10,0],[4,-98,28,13,0],[32,-96,18,10,0]],([a,b,rx,ry,k],i)=>fluff(x+a,y+b,rx,ry,k?sh(v,k):lt(v,.08+(i%2)*.06),i+3));
+ N(46,i=>{const X=x-54+hs(i,71)*110,Y=y-104+hs(i,72)*46;if(((X-x)/54)**2+((Y-y+80)/24)**2<1)R(X,Y,2,1,i%4?'#a4c088':'#f0e8c0')})};
+// nido de paja en el suelo
+const paja=(x,y,w)=>N(w,i=>{const a=x-w/2+hs(i,x)*w;L(a,y-hs(i,4)*3,a+5-hs(i,5)*10,y-2-hs(i,6)*3,i%3?'#d0ac70':'#94785a')});
 const dunaY=x=>-104+8*sin(x*.05+1)+(x>108?((x-108)/42)**2*88:0)+(x<10?(10-x)*4:0);
 const E1=CDC.esc.colonia={w:400,perfil:[[126,14,36]],
 fondo(w){const y1=x=>-perfilE(E1,x);
- for(let x=196;x<400;x++){const a=-46-8*sin(x*.035)-4*sin(x*.11),q=clamp((400-x)/26,0,1);R(x,a*q+(1-q)*-20,1,60,ai('#f0dcae',.15));if(x%3===0)R(x,a*q+(1-q)*-20,2,1,ai(ZZ,.2))}N(16,i=>{const x=214+i*11;mata(x,-48-8*sin(x*.035)-4*sin(x*.11)+2,8+hs(i,2)*5,i,i%3?0:'#e89ab0')});roca(352,-14,62,56,8,{k:.18});roca(222,-10,52,62,4,{k:.24});
+ for(let x=196;x<400;x++){const a=-46-8*sin(x*.035)-4*sin(x*.11),q=clamp((400-x)/26,0,1);R(x,a*q+(1-q)*-20,1,60,ai('#f0dcae',.15));if(x%3===0)R(x,a*q+(1-q)*-20,2,1,ai(ZZ,.2))}N(16,i=>{const x=214+i*11;mata(x,-48-8*sin(x*.035)-4*sin(x*.11)+2,8+hs(i,2)*5,i,i%3?0:'#e89ab0')});roca(352,-14,62,56,8,{k:.18});roca(226,-10,46,44,4,{k:.24,b:1.1});
  for(let x=0;x<158;x++){const a=dunaY(x);for(let y=rd(a);y<2;y++){const q=hs(x,y),v=y-a;P(x,y,v<2?ZZ:q>.96?dk(AS,.1):sin(v*.42+sin(x*.05)*2)>.9&&hs(x>>3,y>>2)>.4?'#e4cc98':v<8?'#f8e8c2':(x>120&&(x+y)&1)?'#e8d2a0':'#f0dcae')}}
  roca(-8,0,34,38,2);roca(84,-88,40,34,6);mata(18,-96,13,1,'#e87a98');mata(66,-98,15,2,'#f0b8c4');mata(132,-66,12,3);protea(38,-99,14);protea(50,-99,20);protea(126,-76,12);
  // edificio de nidos
- const ni=[nido(38,-68,28,20,(x,y)=>{ping(x-3,y,{zz:1,mn:RO});huevo(x+8,y,4)},RJ),nido(78,-60,28,20,(x,y)=>{pich(x-5,y);pich(x+7,y,-1)},AZ),nido(116,-46,24,20,(x,y)=>{ping(x,y,{an:NE,br:[[-7,-7],[6,-4]]});R(x-12,y-10,6,8,ZZ);N(3,i=>R(x-11,y-9+i*2,4,1,'#8a8a9c'))},VE)];ni.forEach(f=>f());
+ const ni=[nido(38,-68,28,20,(x,y)=>{ping(x-3,y,{zz:1,mn:RO});huevo(x+8,y)},RJ),nido(78,-60,28,20,(x,y)=>{pich(x-6,y);pich(x+6,y,-1)},AZ),nido(116,-46,24,20,(x,y)=>{ping(x,y,{an:NE,br:[[-7,-7],[6,-4]]});R(x-12,y-10,6,8,ZZ);N(3,i=>R(x-11,y-9+i*2,4,1,'#8a8a9c'))},VE)];ni.forEach(f=>f());
  lapida(20,-76,12,AZ);lapida(97,-70,14,AZ);cart('PENGUIN FLATS',62,-52+13,ZZ,AZ);
- casita(40,0,RJ,'7',(x,y)=>{ping(x,y,{pu:AM,br:[[-7,-7],[6,-4]]})});casita(97,0,'#3f9ec8','8',(x,y)=>huevo(x+1,y,6));
+ casita(40,0,RJ,'7',(x,y)=>{ping(x,y,{pu:AM,br:[[-7,-7],[6,-4]]})});casita(97,0,'#3f9ec8','8',(x,y)=>{paja(x,y,16);huevo(x-4,y-1);huevo(x+4,y-1)});
  {const x=65;R(x,-13,3,13,MS);EB(x-6,-27,15,14,RJ);R(x-6,-20,15,8,RJ);EB(x-4,-25,9,9,'#5a3040');R(x+9,-26,1,8,AM);R(x+9,-27,4,3,AM);R(x-9,-21,10,6,ZZ);P(x-5,-19,RJ);P(x-6,-20,'#c0b4c0');P(x-4,-20,'#c0b4c0');R(x-4,-2,9,2,ZZ);R(x-1,-4,8,2,'#d8e8f4')}
- const q=y1(214);pichon(214,q);
- // escalera de mano con mamá en puntas de pie
+ const q=y1(214);milkwood(208,q);
+ // la guardería: nidos de paja, la maestra que lee y el que todavía usa el cascarón
+ R(172,q-52,1,8,NE);R(200,q-52,1,8,NE);cart('NURSERY',186,q-45,ZZ,RJ);paja(182,q,26);paja(220,q,22);
+ pich(176,q-2);pich(187,q-2,-1);{const x=187,y=q-14;pg('#ffecc8',x-4,y+4,x-4,y,x-1,y-2,x+3,y-1,x+5,y+4,x+2,y+2,x,y+4,x-2,y+2)}R(173,q-7,5,4,RJ);P(175,q-6,ZZ);
+ ping(204,q,{an:NE,bu:AM,br:[[-7,-7],[-6,-5]]});R(194,q-10,5,7,AZ);R(195,q-9,3,1,ZZ);huevo(218,q-2);huevo(226,q-2);
+ // la escalera de mano: desde arriba, mamá baja el almuerzo con la caña
  L(262,q,268,q-86,MA,2);L(276,q,274,q-86,MA,2);N(10,i=>R(263+i*.6,q-7-i*8,12-i*.7,1,MC));R(264,q-88,15,2,MC);
  // la soga: medias a rayas tendidas entre dos postes
  for(const a of [296,384]){R(a,q-92,3,92,MA);R(a,q-92,1,92,MC);R(a-3,q-90,9,2,MA)}for(let x=299;x<384;x++)P(x,q-88+rd(7*sin((x-299)/85*PI)),'#6a5a68');
  velo(300,72,q,54);casita(366,q,'#58ac74','9');mata(394,q,10,5,RO)},
 piso(w,h){arena(w,h,1);cueva(14,20,84,32,(x,b)=>{R(x+10,b-13,1,13,NE);pg(AM,x+5,b-13,x+8,b-19,x+13,b-19,x+16,b-13);EB(x-2,b-20,26,22,'#ffe49a28');EB(x-28,b-17,18,16,'#c8506a');R(x-30,b-9,22,8,'#c8506a');ping(x-17,b-2,{d:-1,sf:1,an:NE,br:[[-7,-6],[6,-4]]});R(x-12,b-10,7,5,ZZ);P(x-9,b-9,AZ);R(x+22,b-9,8,9,MA);sard(x+26,b-11);R(x-3,b-22,9,7,MC);R(x-2,b-21,7,5,T2);sard(x+1,b-19)});
- cueva(172,24,100,36,(x,b)=>{for(const a of [-34,-8,18]){R(x+a,b-6,22,4,['#4a9ac8','#58ac74','#e0707c'][(a+34)/26]);R(x+a,b-4,22,3,MA);R(x+a,b-11,2,11,MA);huevo(x+a+9,b-5,5);pg(['#4a9ac8','#58ac74','#e0707c'][(a+34)/26],x+a+4,b-13,x+a+14,b-13,x+a+16,b-21);P(x+a+16,b-22,ZZ)}txt('Z Z',x-20,b-26,ZZ);}); // huevos con gorro de dormir
+ cueva(172,24,100,36,(x,b)=>{for(const a of [-34,-8,18]){R(x+a,b-6,22,4,['#4a9ac8','#58ac74','#e0707c'][(a+34)/26]);R(x+a,b-4,22,3,MA);R(x+a,b-11,2,11,MA);huevo(x+a+9,b-5,4);pg(['#4a9ac8','#58ac74','#e0707c'][(a+34)/26],x+a+4,b-11,x+a+14,b-11,x+a+16,b-19);P(x+a+16,b-20,ZZ)}txt('Z Z',x-20,b-26,ZZ);}); // huevos con gorro de dormir
  cueva(308,22,74,30,(x,b)=>{N(4,i=>{L(x-20+i*11,b-20,x-20+i*11,b-16,MC);sard(x-20+i*11,b-13,i%2?1:-1)});R(x-23,b-21,42,1,MA);pich(x-12,b);pich(x+14,b,-1);R(x-3,b-6,9,6,AM);txt('S',x+2,b-6,NE,1,.5)});
  cueva(46,66,70,28,(x,b)=>{ping(x-10,b,{go:AM,d:-1});R(x+5,b-8,16,8,'#cfc4b4');N(7,i=>EB(x+4+(i*5)%16,b-11-fl(i/4)*4,6,5,GR[i%4]))});cueva(262,70,64,26,(x,b)=>{dass(x+2,b,1,{zz:1});txt('Z',x-15,b-19,ZZ)})},
 vivo(w,t){const q=-14,k=fl(t*2)%2,s=sin(t*2.2);
- // mamá alimenta al bebé con una sardina en la caña
- D(pose('ma'+k,30,34,()=>{ping(20,32-k,{br:[[-9,-13],[6,-5]],pu:'#5ab0d8'});L(12,17-k,2,4+k,MC)}),252,q-120);{const X=254,Y=q-116+k,a=rd(2*s);L(X,Y,X+a-2,Y+13,'#ffffff');D(pose('sa',18,8,()=>sard(8,4)),X+a-11,Y+11)}
+ // mamá baja una sardina con la caña y los pichones saltan
+ D(pose('ma'+k,30,34,()=>{ping(20,32-k,{br:[[-9,-13],[6,-5]],pu:'#5ab0d8'});L(12,17-k,2,4+k,MC)}),252,q-120);{const X=254,Y=q-116+k,a=rd(2*s),z=q-25+rd(2*sin(t*1.3));L(X,Y,X+a,z,'#ffffff');D(pose('sa',18,8,()=>sard(8,4)),X+a-8,z)}
+ F([[240,1],[253,0]],([x,i])=>D(pose('hij'+i,16,18,()=>pich(8,17,i?-1:1)),x-8,q-17-rd(5*abs(sin(t*4+i*1.4)))));
+ // la hamaca del milkwood
+ {const m=[0,1,2,1][fl(t*2.6)%4];D(pose('ham'+m,36,44,()=>{const a=(m-1)*9;L(14,0,14+a,34,MS);L(21,0,21+a,34,MS);pich(18+a,35-abs(m-1)*2);R(12+a,34-abs(m-1)*2,12,2,MC)}),217,q-55)}
  F([RJ,AZ,AM,VE,'#c86ab0'],(c,i)=>{const m=fl(t*3+i)%2,x=306+i*15;D(pose('me'+i+m,14,20,()=>{for(let j=0;j<11;j++)R(3+(m&&j>5?1:0),j,5,1,fl(j/2)%2?ZZ:c);pg(c,3+m,11,8+m,11,12+m,15,11+m,18,5+m,17);R(3,-1,2,3,MC)}),x,q-88+rd(7*sin((x-296)/85*PI)))});
  // el que barre su puerta
  D(pose('ba'+k,40,24,()=>{ping(24,23,{bu:'#f08ab0',pu:RJ,br:[[-9,-7],[-6,-5]]});L(20-k*3,3,11-k*5,19,MA);pg(AM,7-k*5,18,14-k*5,18,16-k*5,23,4-k*5,23);if(k){R(2,20,2,1,AS);R(6,16,2,2,AS);P(1,17,AS)}}),344,q-23);
  // empuja su huevo: va y vuelve
- {const u=(t*.12)%1,v=u<.5,x=121+(v?u*2:2-u*2)*30,m=fl(t*5)%2;D(pose('em'+v+m,30,20,()=>esp(v?-1:1,15,()=>{ping(20,19,{p:1+m,bu:TQ,br:[[-9,-7],[-8,-4]]});huevo(8,19,5);P(6+m*3,11+m*2,'#c8b09c')})),x-15,-19-perfilE(E1,x))}
+ {const u=(t*.12)%1,v=u<.5,x=121+(v?u*2:2-u*2)*30,m=fl(t*5)%2;D(pose('em'+v+m,30,20,()=>esp(v?-1:1,15,()=>{ping(20,19,{p:1+m,bu:TQ,br:[[-9,-7],[-8,-4]]});huevo(11,19,3);P(10+m*2,14+m,'#c8b09c')})),x-15,-19-perfilE(E1,x))}
  // el ladrón de piedritas, ida y vuelta por arriba de la duna
  {const u=(t*9)%112,x=22+(u<56?u:112-u),m=fl(t*6)%2,a=[-1,1].map(d=>pose('la'+m+d,24,22,()=>esp(d,11,()=>{ping(11,21,{p:1+m,an:NE});EB(1,8,5,5,GR[2]);P(2,9,ZZ)})));D(a[u<56?0:1],x-11,dunaY(x)-20)}
  D(pose('pi'+(fl(t*1.7)%3===0?1:0),16,18,()=>pich(8,17+(fl(t*1.7)%3===0?-1:0),-1)),112,-18)},
@@ -390,38 +398,31 @@ obst:[{b:'wk',n:2,fps:6,v:24,x:136,f:i=>memo('om'+i,()=>S(20,20,()=>ping(9,20,{p
  {b:'st',x:270,f:()=>balde()}]};
 const balde=()=>S(17,16,()=>{L(11,9,15,0,AM,2);R(12,0,5,2,RJ);EB(1,2,11,7,AR);pg(RJ,0,6,13,6,11,16,2,16);R(0,5,13,2,lt(RJ,.35));R(9,7,3,8,sh(RJ,.3));estrella(5,11,2,AM)});
 
-/* ============ las boulders: el damán gigante al sol, el pulpo ajedrecista y el tobogán de piedra ============ */
-const damanG=(x,y)=>{const c='#ac8460',cl='#d8b890'; // x,y = apoyo del mentón; el cuerpo sigue a la derecha
- R(x-26,y-3,146,9,RJ);N(12,i=>R(x-20+i*12,y-3,6,9,ZZ));N(49,i=>R(x-26+i*3,y+6,1,2,'#f8d8c8'));
- fluff(x+68,y-23,46,23,c,3);EB(x+36,y-14,70,14,cl);EB(x+92,y-12,24,12,sh(c,.2));N(3,i=>R(x+108+i*3,y-5+i,3,3,PI2));
- fluff(x+4,y-28,32,27,c,6);EB(x-30,y-24,36,24,cl);EB(x+17,y-56,14,13,sh(c,.2));EB(x+20,y-53,8,8,'#c88c7c');EB(x-21,y-56,11,11,sh(c,.2));EB(x-19,y-54,7,7,'#c88c7c');
- EB(x-27,y-28,13,8,NE);R(x-24,y-27,4,2,'#8a7f98');tl(PS2,1,x-22,y-20,x-21,y-13,x-14,y-10,x-4,y-12,x+2,y-17);R(x-21,y-12,3,5,ZZ);R(x-16,y-10,3,5,ZZ);EB(x,y-24,11,7,'#f0a898');
- N(3,i=>{L(x-12,y-20+i*3,x+6,y-24+i*4,'#f4e4d0')});
- pg(RJ,x-26,y-42,x-9,y-42,x-10,y-32,x-23,y-31);pg(RJ,x-5,y-42,x+16,y-42,x+13,y-30,x-2,y-31);R(x-26,y-42,56,2,RJ);pg('#3a4468',x-24,y-40,x-11,y-40,x-12,y-34,x-22,y-33);pg('#3a4468',x-3,y-40,x+14,y-40,x+11,y-32,x,y-33);R(x+52,y,30,7,ZZ);txt('DASSIE',x+67,y+1,RJ,1,.5);for(const a of [-21,2])L(x+a,y-35,x+a+5,y-40,T2,2);
- for(const a of [-14,30]){EB(x+a,y-9,26,11,c);N(3,i=>R(x+a+2+i*5,y-3,3,4,PI2))}};
-const PS2='#6a4c40';
+/* ============ las boulders: los damanes al sol sobre las piedras apiladas, el pulpo ajedrecista y el tobogán de piedra ============ */
+// sombrilla, bronceador y toalla de damán
+const sombri=(x,y)=>{R(x,y-20,1,20,'#8a6048');for(let j=0;j<7;j++){const m=11*sqrt(1-((7-j)/7)**2);for(let i=-rd(m);i<=m;i++)P(x+i,y-24+j,fl((i/(m+.1)+1)*2.5)%2?ZZ:RJ)}P(x,y-25,RJ)};
+const toa=(x,y,w,c)=>{R(x,y-1,w,2,c);for(let i=2;i<w;i+=5)R(x+i,y-1,2,2,ZZ)};
+// el aloe del Cabo, con sus velas encendidas
+const aloe=(x,y,h)=>{tl('#7a6458',4,x,y,x+1,y-h*.5);N(5,i=>R(x-3,y-3-i*h*.09,6,1,'#5c4c50'));const Y=y-h*.5;N(11,i=>{const a=PI*(i-.6)/9.8,l=h*.36;tl(i%2?'#7a9a80':'#587a6c',2,x,Y,x+cos(a)*l*.7,Y-sin(a)*l*.6,x+cos(a)*l*1.1,Y-sin(a)*l*.5+(i%2)-3)});F([[-7,.86],[1,1],[8,.8]],([a,k])=>{L(x,Y-4,x+a,y-h*k+8,'#7a6458');N(5,j=>R(x+a-1-(j>1?1:0),y-h*k+j*2,j>1?4:2,2,j%2?'#f08048':'#e85a48'))})};
 const anem=(x,y,c)=>{EB(x-5,y-5,10,6,sh(c,.2));N(6,i=>L(x-4+i*1.6,y-4,x-7+i*2.8,y-10+(i%2),i%2?lt(c,.4):c));};
-const pulpo=(x,y)=>{const c='#e8804c',o='#c0604c',l='#ffc088';
- for(const [a,b,d,e,f,h] of [[-14,-8,-24,-18,-20,-28],[16,-8,30,-14,25,-22]]){tl(o,6,x+a,y+b,x+d,y+e,x+f,y+h);R(x+f-2,y+h-1,4,3,l)}
- EB(x-19,y-62,40,46,c);EB(x-15,y-59,17,16,lt(c,.22));EB(x+10,y-54,10,34,o);F([[-9,-57],[-3,-60],[7,-56],[3,-50],[-13,-46]],([a,b])=>EB(x+a,y+b,4,3,o));EB(x-15,y-28,33,26,c);
- for(const a of [-11,4]){EB(x+a,y-37,13,14,ZZ);EB(x+a+5,y-32,7,8,NE);P(x+a+7,y-31,ZZ)}L(x-11,y-41,x-3,y-38,o,2);L(x+6,y-39,x+15,y-42,o,2);EB(x-16,y-25,7,5,RO);EB(x+13,y-25,7,5,RO);tl('#8a3c48',1,x-1,y-19,x+4,y-20,x+8,y-19);
- tl(c,5,x-10,y-6,x-20,y-3,x-26,y-8,x-24,y-13);tl(c,5,x+8,y-8,x+14,y-13,x+9,y-17);R(x+6,y-19,5,3,l)}; // un brazo en el mentón, pensando
+const pulpo=(x,y)=>{const c='#e8804c',o='#c0604c',l='#ffc088';for(const [a,b] of [[-9,-1],[-6,0],[7,0]])tl(o,2,x,y-3,x+a*.7,y-2,x+a,y+b-1);tl(c,2,x-3,y-3,x-7,y-1,x-9,y-4);tl(c,2,x+2,y-3,x+5,y-1);EB(x-6,y-15,12,12,c);EB(x-4,y-14,5,4,lt(c,.25));EB(x+3,y-13,3,8,o);P(x-3,y-15,o);P(x+1,y-14,o);EB(x-5,y-6,10,5,c);
+ for(const a of [-3,2]){R(x+a,y-10,3,4,ZZ);R(x+a+1,y-9,2,2,NE)}P(x-4,y-5,RO);P(x+5,y-5,RO);R(x+1,y-5,2,1,'#8a3c48');R(x-1,y-11,2,1,o)}; // rayita: está pensando
 const charco=(x,y,w,h)=>{R(x,y-h,w,h,T3);R(x,y-h,w,2,'#e4fbf4');R(x,y-h+2,w,3,TQ);N(rd(w/7),i=>R(x+2+(i*17)%(w-6),y-h+4+(i*5)%(h-5),4,1,T2))};
 const E2=CDC.esc.rocas={w:400,perfil:[[82,40,66],[276,-40,66]],
 fondo(w){
  roca(-6,-10,48,82,3,{k:.24});roca(30,-10,66,64,5,{k:.2});roca(344,-8,66,70,9,{k:.2});roca(286,-20,78,74,12,{k:.14});roca(290,2,60,42,15);
  // la montaña de granito
  roca(226,-34,84,86,7);roca(50,0,176,84,14,{e:4});
- N(5,i=>mata(228+i*8,-38,8,i));damanG(100,-81);
- // damán chico con el bronceador, y el frasco
- R(48,-99,16,26,AM);R(48,-99,4,26,lt(AM,.4));R(61,-99,3,26,sh(AM,.25));R(52,-105,8,6,ZZ);R(48,-91,16,14,ZZ);txt('SPF',56,-90,RJ,1,.5);txt('50',56,-83,RJ,1,.5);
- // cartel del tobogán
+ N(5,i=>mata(228+i*8,-38,8,i));
+ // piedras apiladas por el mar, y los damanes de vacaciones
+ roca(54,-77,58,35,23,{b:1.08});mata(116,-82,11,4,'#f0b8c4');roca(112,-77,82,36,26,{e:2.9,b:1.06});roca(66,-107,52,34,28,{b:1.06});mata(64,-106,9,6);mata(190,-82,10,8,'#e87a98');
+ toa(134,-111,18,TQ);dass(144,-112,1,{an:1});sombri(158,-111);R(129,-118,4,7,AM);R(130,-120,2,2,ZZ);R(129,-116,4,2,ZZ);toa(162,-109,16,AM);dass(171,-110,-1,{zz:1});dass(92,-140,-1);
  // tobogán de piedra: canal pulido con agua
  const T=[[254,-118],[272,-110],[292,-88],[314,-60],[336,-36],[356,-19]];tl(GR[4],20,...T.flatMap(([a,b])=>[a-1,b+8]));tl(GR[0],16,...T.flatMap(([a,b])=>[a,b+5]));tl(TQ,10,...T.flatMap(([a,b])=>[a+1,b+3]));tl(T2,4,...T.flatMap(([a,b])=>[a+2,b+2]));N(16,i=>{const u=i/16*5,k=fl(u),f=u-k,[a,b]=T[k],[c,d]=T[k+1];R(a+(c-a)*f+hs(i)*6-3,b+(d-b)*f+hs(i,2)*4,4,1,ZZ)});
  // charco de la derecha con anémonas y estrella
- charco(334,0,66,15);roca(322,1,30,16,21);roca(378,1,34,20,23);anem(362,1,'#d868a0');anem(371,1,'#8a6ac8');roca(352,2,24,7,2,{b:1});estrella(392,-14,6,RJ);
- // el charco del pulpo
- charco(-4,0,62,14);pulpo(24,-3);roca(-12,1,24,14,31);anem(12,1,'#d868a0');roca(4,2,42,9,33,{b:1});estrella(7,-60,7,'#f09a4c');
+ charco(334,0,66,15);roca(322,1,30,16,21);roca(378,1,34,20,23);anem(362,1,'#d868a0');anem(371,1,'#8a6ac8');roca(352,2,24,7,2,{b:1});estrella(392,-14,4,RJ);
+ // el charco de la izquierda, el aloe y la hinchada del ajedrez
+ roca(-4,-10,32,40,18);aloe(12,-47,46);mata(24,-44,8,3);charco(-4,0,40,13);roca(-10,1,26,22,31);anem(20,1,'#d868a0');ping(4,-20,{bu:AM});pich(14,-13);roca(24,1,24,13,33,{b:1});pulpo(35,-10);estrella(28,-4,4,'#f09a4c');
  // mesa de ajedrez y rival
  roca(48,1,22,20,35);pg(MS,45,-19,71,-19,69,-16,47,-16);N(6,i=>N(2,j=>R(46+i*4+j,-21+j,4,1,(i+j)%2?NE:ZZ)));R(45,-19,26,1,MC);
  F([[47,ZZ],[51,NE],[59,ZZ]],([a,c])=>{R(a,-25,2,4,c);P(a,-26,c);P(a+1,-26,c)});R(65,-27,3,6,NE);R(64,-28,5,1,NE);
@@ -435,10 +436,10 @@ piso(w,h){R(0,0,w,h,'#7c7280');for(let r=0;r<fl(h/26)+2;r++)N(9,i=>{const ww=52+
  po(8,60,64,26,(x,y)=>{pg('#e8804c',x-14,y+9,x-10,y-3,x-2,y-3,x+2,y+9);EB(x-13,y-9,14,12,'#e8804c');P(x-9,y-3,NE);P(x-4,y-3,NE);EB(x+8,y,14,10,'#8a6ac8')});po(186,66,70,26,(x,y)=>{sard(x-12,y,1);sard(x,y+5,1);sard(x+10,y-2,1)})},
 vivo(w,t){const k=fl(t*2)%2;
  D(pose('aj'+(t%4<1?1:0),28,26,()=>ping(14,25,{go:AZ,br:t%4<1?[[-10,-13],[7,-4]]:[[-6,-12],[7,-4]],an:0})),64,-24); // el rival mueve
- {const m=fl(t*.8)%3;D(pose('pu'+m,34,34,()=>{tl('#e8804c',5,4,30,16,27,22-m,14+m*2);R(20-m,8+m*2,3,6,NE);R(19-m,7+m*2,5,2,NE);P(19-m,14+m*2,'#ffc088')}),32,-42);if(m===2)txt('?',34,-82,NE,2)}
+ {const m=fl(t*.8)%3;D(pose('pu'+m,34,34,()=>{tl('#e8804c',2,2,28,8,28,13-m,21+m*2);P(13-m,20+m*2,'#ffc088');R(12-m,15+m*2,2,5,NE);R(11-m,18+m*2,4,2,NE)}),38,-42);if(m===2)txt('?',34,-35,NE)}
  // damanes chicos: uno unta la espalda, otro abanica
- D(pose('un'+k,30,20,()=>{dass(18-k*3,17,1);R(3,15,10-k*3,3,ZZ);R(5-k,13,3,2,ZZ)}),150,-144);
- D(pose('ab'+k,34,24,()=>{dass(22,23,1,{an:1});L(12,20,k?5:10,9,MA,2);EB(k?0:5,1,11,10,VE);L(k?5:10,2,k?5:10,9,lt(VE,.4))}),360,-97);
+ D(pose('un'+k,30,20,()=>{dass(18-k*2,17,1);R(4,14,5-k*2,2,ZZ)}),146,-128);
+ D(pose('ab'+k,34,24,()=>{dass(22,23,1,{an:1});L(14,20,k?9:12,13,MA);EB(k?5:9,6,8,8,VE);L(k?9:13,7,k?9:13,13,lt(VE,.4))}),360,-97);
  // tobogán: se tiran de panza, de a uno
  const T=[[254,-118],[272,-110],[292,-88],[314,-60],[336,-36],[356,-19]];for(let i=0;i<2;i++){const u=((t*.42+i*.5)%1);if(u<.86){const v=(u/.86)**1.5*5,j=min(4,fl(v)),f=v-j,x=T[j][0]+(T[j+1][0]-T[j][0])*f,y=T[j][1]+(T[j+1][1]-T[j][1])*f;D(pose('to'+i+(j>0?1:0),26,26,()=>{const c=i?AM:RJ;if(j>0){tl(NE,9,6,7,16,19);tl(BP,4,9,6,18,16);EB(13,14,9,9,NE);R(19,19,4,2,PI2);P(18,17,ZZ);P(17,16,RO);L(8,10,3,15,NE,2);tl(c,2,10,17,16,12)}else ping(13,20,{d:-1,sf:1,bu:c,br:[[-8,-13],[8,-13]]})}),x-13,y-15)}else D(pose('spl'+(u>.93?1:0),40,22,()=>{const s=u>.93?1:0;N(9,q=>{const a=PI*(q+.5)/9,r=9+s*6;R(20+cos(a)*r,20-sin(a)*r*(1.1-s*.3),s?2:3,s?2:4,q%2?ZZ:T2)})}),344,-34)}
  // la cola, arriba
@@ -451,26 +452,25 @@ obst:[{b:'wk',n:2,fps:7,v:28,x:110,f:i=>memo('ca'+i,()=>S(22,13,()=>{EB(4,3,14,9
  {b:'st',x:166,f:()=>S(17,14,()=>{N(11,i=>{const a=PI*i/10;tl(i%2?'#c86ae0':'#8a48c0',2,8,9,8+cos(a)*7.5,9-sin(a)*8)});EB(2,4,13,10,'#8a48c0');EB(4,5,6,4,'#b87ae4');R(4,8,3,3,ZZ);R(9,8,3,3,ZZ);P(4,9,NE);P(9,9,NE);R(6,12,3,1,NE)})},
  {b:'fl',n:2,fps:6,v:52,y:[7,9],amp:1,x:300,f:i=>memo('ga'+i,()=>S(26,17,()=>{EB(6,7,15,7,ZZ);pg('#4a5478',19,9,25,7,25,12);EB(3,4,9,8,ZZ);R(0,8,4,2,AM);P(6,6,NE);if(i)pg('#4a5478',9,8,17,8,20,0,15,1);else pg('#4a5478',9,9,18,9,19,16,14,15);pg(MC,0,11,5,11,2,17);EB(-1,8,6,4,RO)}))}]};
 
-/* ============ el naufragio: el SARDINE QUEEN, hoy club de pingüinos, con su sirena-pingüina de proa ============ */
+/* ============ el naufragio: el SARDINE QUEEN, hoy club de pingüinos, con su mascarón de proa y el faro de Slangkop ============ */
 const cub=x=>x<104?-96:x<112?-96+(x-104)*3:-72-((x-112)/180)**2*24; // cubierta
 const cas=x=>x<8?-96:x>292?-((x-292)*4.5):0; // quilla: la proa se levanta
 const hueco=(x,y)=>{const u=(x-176)/46,v=(y+8)/46;return u*u+(v<0?v*v:0)+.07*sin(x*.9)+.06*sin(y*1.1+x*.3)<1&&y<-3};
 const casco=()=>{for(let x=4;x<312;x++){const a=rd(cub(x)),b=rd(cas(x)-(x<16?(16-x)*3:0));for(let y=a;y<b;y++){if(hueco(x,y))continue;const v=y-(x>112?-24*((x-112)/180)**2:0),r=fl((v+200)/7),m=((v+200)%7),k=fl((x+r*37)/44),q=hs(k,r);let c=mix(MA,q>.6?'#b89472':q<.3?'#846258':'#96745c',.7);if(m<1)c='#5c4450';else if(m<2)c=lt(c,.2);else if((x+r*37)%44<1)c='#5c4450';else if((x+r*37)%44<4&&fl(m)===4)c='#5c4450';else if(hs(x>>3,y)>.86)c=dk(c,.12);if(y>-15+3*sin(x*.2))c=mix(c,'#5a8a7c',.42);if(y>-14&&hs(x>>1,y>>1)>.86)c='#e8e0d0';if(hueco(x-2,y)||hueco(x+2,y)||hueco(x,y+2))c='#d0a878';P(x,y,c)}}};
 const portillo=(x,y,f)=>{EB(x-9,y-9,18,18,'#5c4450');EB(x-8,y-8,16,16,AM);EB(x-6,y-6,12,12,'#4a5a7c');g.save();const c=draw(12,12,()=>{EB(0,0,12,12,'#4a6a8c');g.globalCompositeOperation='source-atop';f&&f()});D(c,x-6,y-6);g.restore()};
-const sirena=(x,y)=>{const c='#d8a470',o='#a87450',pe='#d85a48',pl='#f08458',co='#3aa08c',cl='#7ad0b0'; // tallada en madera y pintada hace cien años
- tl('#6e5048',9,x-16,y-94,x-23,y-50,x-34,y-4);tl(MA,5,x-17,y-94,x-24,y-50,x-35,y-4); // el tajamar que la sostiene
- // melena al viento
- for(const [a,b,k] of [[-30,-116,9],[-38,-104,9],[-42,-90,8],[-40,-76,8],[-34,-64,7]]){tl(pe,k,x-6,y-112,x+a+10,y+b-4,x+a,y+b,x+a-6,y+b+8);tl(pl,2,x-6,y-112,x+a+10,y+b-6,x+a,y+b-2)}
- // cola
- const Q=[[2,-50,17],[8,-38,15],[13,-27,12],[14,-17,9],[9,-9,7],[1,-6,5]];F(Q,([a,b,r])=>EB(x+a-r,y+b-r*.8,r*2,r*1.7,co));F(Q,([a,b,r],i)=>N(4,j=>{if(i<5){const X=x+a-r+4+j*r*.45;R(X,y+b-2+(j%2)*3,3,1,cl);P(X+1,y+b-1+(j%2)*3,cl)}}));pg(co,x+3,y-6,x-8,y-14,x-14,y-13,x-9,y-6,x-14,y,x-6,y);pg(cl,x-4,y-7,x-11,y-12,x-8,y-6,x-12,y-1);
- EB(x-17,y-78,38,38,c);EB(x-9,y-74,28,32,'#f4e4c8');EB(x-17,y-72,9,28,o);tl('#7a5448',3,x-9,y-64,x+2,y-69,x+14,y-65,x+17,y-56);R(x-8,y-44,28,3,AM);N(6,i=>P(x-6+i*5,y-43,RJ));
- tl(o,6,x-12,y-66,x-20,y-54,x-14,y-46);tl(c,6,x+17,y-68,x+26,y-74,x+30,y-84);EB(x+26,y-93,11,9,'#f8c8c0');N(3,i=>L(x+31,y-85,x+28+i*3,y-92,'#d88a8a'));
- // cabeza
- EB(x-20,y-122,46,42,pe);EB(x-17,y-119,42,40,c);EB(x-10,y-110,37,31,'#7a5448');EB(x-13,y-106,12,24,'#f4e4c8');EB(x-8,y-89,32,12,'#f4e4c8');
- for(const a of [-2,14]){EB(x+a-4,y-108,12,6,'#f0a0a0');EB(x+a-3,y-104,10,12,ZZ);EB(x+a+1,y-101,6,8,NE);P(x+a+3,y-100,ZZ);R(x+a-3,y-105,10,2,'#5c3c48');P(x+a-4,y-106,'#5c3c48')}
- pg('#e8a83c',x+7,y-95,x+27,y-89,x+20,y-84,x+7,y-83);L(x+8,y-88,x+22,y-88,'#a86a34');EB(x-6,y-90,8,5,'#f09a94');EB(x+18,y-83,6,4,'#f09a94');
- EB(x-20,y-125,42,18,pe);tl(pl,2,x-14,y-116,x-2,y-122,x+12,y-119);tl(pl,2,x-17,y-108,x-10,y-114,x,y-116);estrella(x-9,y-116,7,AM);
- L(x-14,y-98,x-13,y-86,o);L(x+22,y-108,x+24,y-103,o)};
+// bauprés y mascarón: una sirena de madera, tallada y pintada hace cien años
+const proa=()=>{const c='#d8a470',o='#a87450',pe='#c8543c',co='#3aa08c',cl='#7ad0b0';
+ L(158,-131,354,-129,'#7a6470');L(158,-126,336,-121,'#7a6470');tl(MS,6,286,-99,322,-113,354,-126);tl(MA,4,286,-101,322,-115,354,-128);tl(MC,1,286,-103,322,-117,354,-130);for(const a of [304,328,344])R(a,-109-(a-304)*.41,3,8,MS);
+ pg('#e8dcc4',300,-110,344,-128,345,-131,338,-133,320,-126,302,-117);tl('#b8a48c',1,302,-114,320,-121,343,-130);for(const a of [308,320,332])R(a,-120-(a-308)*.42,2,8,MS); // la vela de proa, enrollada
+ L(352,-126,308,-52,'#5c4a58');
+ // tajamar tallado
+ tl(MS,6,310,-96,308,-72,300,-42);tl(MC,2,312,-96,310,-72,302,-42);tl(AM,2,311,-66,316,-62,314,-57,310,-59);
+ // la sirena: cola en voluta, torso, melena al viento
+ tl(co,7,319,-84,316,-74,311,-66);tl(co,4,311,-66,308,-58,313,-53);pg(co,310,-55,318,-55,319,-49,314,-52,309,-48);N(5,i=>R(315-i,-83+i*4,3,1,cl));
+ EB(314,-99,11,16,c);EB(320,-97,5,12,lt(c,.2));R(314,-86,10,2,AM);R(315,-95,9,5,cl);tl(o,2,315,-95,311,-90,314,-86);tl(c,2,322,-95,327,-99,328,-104);EB(326,-108,5,5,'#f8c8c0');
+ tl(pe,5,317,-107,310,-102,306,-92);tl(pe,3,315,-103,309,-96,309,-86);EB(314,-111,12,12,pe);EB(318,-109,8,10,c);R(322,-106,1,2,NE);P(324,-105,NE);P(320,-103,'#e08a80');R(323,-102,2,1,'#a8483c');R(315,-111,8,2,lt(pe,.25));R(317,-113,3,3,AM)};
+// el faro de Slangkop, blanco y de hierro, sobre las piedras
+const faro=(x,y)=>{for(let j=0;j<66;j++){const m=5+j*.075,Y=y-66+j,s=j%16===15?.3:0;R(x-m,Y,m*2,1,ai(sh('#f8f4ec',s),.12));R(x+m*.35,Y,m*.65,1,sh('#e4e0e4',s+.12));R(x-m,Y,2,1,ZZ)}for(const j of [14,32,50])R(x-1,y-66+j,3,5,'#4a6a8c');R(x-4,y-9,7,9,'#c05048');R(x-9,y-68,19,3,'#c05048');R(x-9,y-73,19,1,'#8a7f88');for(let a=-9;a<10;a+=3)R(x+a,y-73,1,5,'#8a7f88');R(x-5,y-80,11,12,'#5a7a94');R(x-3,y-79,7,10,'#ffe89a');for(const a of [-5,0,5])R(x+a,y-80,1,12,'#8a7f88');for(let j=0;j<6;j++)R(x-1-j*1.1,y-86+j,3+j*2.2,1,j<2?'#e87a6c':'#c05048');R(x,y-91,1,6,'#8a7f88')};
 const cofre=()=>S(72,54,()=>{const c='#b86a34',o='#7a4430';EB(4,24,64,30,'#4a3440');R(4,36,64,18,c);R(4,46,64,1,o);N(7,i=>sard(12+i*8,33-(i%2)*2,i%2?1:-1,i%3?'#8ac4e0':'#c8dce8'));R(4,36,64,3,AM);for(const a of [4,30,62])R(a,36,6,18,AM);for(const a of [4,30,62])R(a+4,38,2,16,'#d0902c');EB(29,39,9,10,'#ffe490');R(33,42,2,4,NE);R(0,24,72,4,MC);R(0,24,72,1,CREAM);
  R(30,3,34,21,RJ);R(30,3,34,3,sh(RJ,.2));EB(36,7,22,14,'#ffe4b0');sard(47,14,1,AZ);R(57,6,7,18,sh(RJ,.25));R(28,0,38,4,'#dfe6ee');R(28,0,38,1,CREAM)});
 const E3=CDC.esc.naufragio={w:380,
@@ -494,14 +494,21 @@ fondo(w){
  // letrero del club
  L(150,-72,150,-66,NE);L(202,-72,202,-66,NE);cart('PENGUIN CLUB',176,-68,RJ,ZZ);
  portillo(246,-50,()=>{ping(6,19,{go:RJ})});R(236,-26,26,12,'#d0a878');N(2,i=>{R(237,-25+i*6,24,5,'#a88464');P(238,-23+i*6,NE);P(259,-23+i*6,NE)}); // remiendo
- sirena(329,0);roca(278,1,30,16,45);roca(348,1,40,17,47);roca(-10,1,26,24,49);mata(12,0,9,2);mata(376,0,10,4,RO);gav(222,cub(222)-8,-1);
+ faro(364,-44);roca(344,-8,46,42,44,{k:.1});proa();
+ // puntales que sostienen la proa, y el taller al pie: bote dado vuelta, barril, red y remos
+ for(const [a,b,c] of [[300,-34,322],[307,-62,334]]){L(a,b,c,0,MS,4);L(a-1,b,c-1,0,MC,2)}
+ roca(278,1,30,16,45);roca(352,1,34,17,47);R(366,-24,14,9,MC);
+ for(let j=0;j<13;j++){const m=21*sqrt(1-((13-j)/13)**2.4);R(338-m,-15+j,m*2,1,j%4===3?'#a8483c':j>9?ZZ:RJ);R(338+m*.5,-15+j,m*.5,1,sh(j>9?ZZ:RJ,.2))}R(316,-2,44,3,MS);R(336,-17,4,2,MS);tl(MC,2,318,-1,352,-22);pg(MC,350,-23,358,-29,360,-26,353,-20);
+ R(361,-14,13,15,MA);R(361,-14,3,15,MC);R(371,-14,3,15,MS);R(360,-11,15,2,'#5c4a58');R(360,-4,15,2,'#5c4a58');R(362,-15,11,2,'#6ab0d0');roca(-10,1,26,24,49);mata(12,0,9,2);mata(376,0,10,4,RO);gav(222,cub(222)-8,-1);gav(368,-15,1);
  velo(24,72,0,54)},
 piso(w,h){arena(w,h,3);tl('#5c4a58',4,40,22,52,46);tl('#5c4a58',3,38,30,54,24);EB(38,14,8,9,'#5c4a58');EB(40,16,4,5,AS);tl('#5c4a58',4,38,40,46,50,62,48,68,38);pg('#5c4a58',64,34,74,34,71,44); // ancla
  N(9,i=>{EB(76+i*7,40+3*sin(i),6,4,'#5c4a58');EB(78+i*7,41+3*sin(i),2,2,AS)});
  cueva(168,18,96,34,(x,b)=>{EB(x-40,b-12,30,18,AM);N(12,i=>EB(x-38+(i*7)%24,b-5-(i%3)*3,5,4,i%2?'#ffe490':LI));g.clearRect(0,0,0,0);R(x-42,b,36,4,'#8a6a5c');ping(x+6,b,{ca:1,br:[[-8,-6],[7,-4]]});R(x+18,b-14,20,13,'#f4e4c0');tl(RJ,1,x+21,b-4,x+26,b-9,x+30,b-6);txt('X',x+32,b-12,RJ)});
- {const x=312,y=36;pg('#8ac8b0',x-16,y,x+8,y-6,x+10,y+2,x-14,y+8);R(x+9,y-5,8,5,'#8ac8b0');R(x+16,y-6,4,6,MC);pg(ZZ,x-9,y,x+4,y-3,x+5,y+1,x-8,y+4);L(x-13,y,x+4,y-4,ZZ)} // mensaje en la botella
+ {const x=312,y=38;pg('#8ac8b0',x-8,y,x+3,y-3,x+4,y+1,x-7,y+4);R(x+4,y-3,4,3,'#8ac8b0');R(x+8,y-4,2,4,MC);R(x-5,y,7,2,ZZ)} // mensaje en la botella
+ // la campana del barco y la vajilla que quedó enterrada
+ {const x=290,y=62;pg('#c8963c',x-3,y-11,x+3,y-11,x+5,y-3,x+7,y,x-7,y,x-5,y-3);R(x-3,y-10,2,7,AM);R(x-1,y-14,3,3,'#8a6a3c');R(x-1,y,3,2,'#8a6a3c');F([[24,-2],[34,3]],([a,b])=>{EB(x+a-5,y+b-9,10,10,ZZ);EB(x+a-4,y+b-8,8,8,'#7a9cc8');EB(x+a-2,y+b-6,4,4,ZZ)})}
  cueva(90,64,72,28,(x,b)=>{EB(x-22,b-12,16,12,RJ);R(x-19,b-15,2,4,ZZ);R(x-13,b-15,2,4,ZZ);P(x-19,b-14,NE);P(x-13,b-14,NE);EB(x+4,b-12,14,12,'#f0a05c');R(x+6,b-15,2,4,ZZ);R(x+12,b-15,2,4,ZZ);P(x+6,b-14,NE);P(x+12,b-14,NE);R(x-5,b-5,8,1,MC);R(x-2,b-5,2,5,MC);R(x-3,b-9,3,4,ZZ)});
- {const x=300,y=84;N(8,i=>R(x-20+i*5,y-5+abs(i-3),2,11-abs(i-3)*2,ZZ));R(x-22,y,42,2,ZZ);EB(x-32,y-6,13,13,ZZ);R(x-28,y-3,3,3,NE);pg(ZZ,x+18,y,x+27,y-7,x+27,y+8)}},
+ {const x=262,y=92;N(6,i=>R(x-8+i*3,y-3+(i>>1),1,7-(i>>1)*2,ZZ));R(x-9,y,20,1,ZZ);EB(x-14,y-3,7,6,ZZ);P(x-12,y-1,NE);pg(ZZ,x+10,y,x+14,y-3,x+14,y+4)}},
 vivo(w,t){const k=fl(t*2)%2,a=t%6<3;olita(196,150,t);
  // capitán con catalejo
  D(pose('cap'+a,40,30,()=>{const d=a?1:-1;esp(d,20,()=>{ping(20,29,{ca:1,bu:RJ,br:[[-9,-13],[6,-4]]});tl(AM,3,14,15,4,12);tl('#c88a2c',3,8,13,3,11);R(1,9,2,5,ZZ)})}),18,-125);
@@ -510,6 +517,9 @@ vivo(w,t){const k=fl(t*2)%2,a=t%6<3;olita(196,150,t);
  // el pianista y los socios que cabecean con la música
  D(pose('pi_'+k,24,22,()=>ping(11,20,{d:-1,sf:1,ca:0,pa:RJ,br:k?[[-10,-9],[-8,-6]]:[[-10,-6],[-8,-9]]})),166,-26);D(pose('so'+k,32,24,()=>{ping(9,21-k,{d:-1,sf:1,an:NE,br:[[-6,-4],[8,-12+k]]});ping(23,20+k,{sf:1,mn:RO})}),133,-28);
  {const u=(t*.5)%1;const x=196+u*10,y=-30-u*13;R(x,y,1,5,AM);R(x-2,y+4,3,2,AM);R(x,y,3,1,AM)}
+ // el que repinta el mascarón, en su guindola; y la luz del faro
+ D(pose('pinta'+k,40,78,()=>{L(8,10,8,72,MC);L(32,1,32,72,MC);g.translate(0,14);R(4,58,32,3,MC);R(4,61,32,1,MS);ping(22,58,{pa:RJ,br:[[-9,-7-k*4],[7,-4]]});L(13,51-k*4,8,48-k*5,MA);R(6,46-k*5,3,3,'#3aa08c');R(27,52,6,6,'#3aa08c');R(27,52,6,1,ZZ)}),319,-126);
+ if(t%3<.7){R(361,-122,7,8,ZZ);R(350,-119,11,2,'#fff4c0a0');R(368,-119,10,2,'#fff4c0a0')}
  // vigía gaviota, bandera y nadador de cubierta
  D(pose('vi'+(fl(t*1.3)%4===0?1:0),28,20,()=>gav(14,19,fl(t*1.3)%4===0?-1:1)),140,-153);
  D(pose('la_'+fl(t*3)%2,60,26,()=>{const m=fl(t*3)%2;N(5,i=>{const x=i*11,y=1+x*.26;pg([RJ,T2,AM,VE,RO][i],x,y,x+6,y+1.6,x+2+m,y+8)})}),170,-130);
@@ -558,7 +568,7 @@ const michi=(x,y,o={})=>{const c=o.c||'#e8954a',d=o.d||1,s=sh(c,.32),cl=lt(c,.5)
   if(o.gafas){R(e-5,T+3,4,3,INK);R(e+2,T+3,4,3,INK);R(e-1,T+4,3,1,INK)}if(o.paja){EB(x-4,T-5,9,7,'#f0d088');R(x-8,T,17,1,'#d8a860');R(x-4,T-1,9,1,o.paja);F([-1,1],k=>pg(c,x+k*8,T+1,x+k*7,T-5,x+k*4,T))}
   F(o.br||[],(m,i)=>{tl(i?t:sh(t),2,x+(i?4:-4),T+11,x+m[0],T+m[1]);R(x+m[0]-1,T+m[1]-1,3,3,cl)})};
 // damán sobre las rocas
-const dassie=(x,y,d=1,gaf)=>{const c='#a07c60';EB(x-9,y-9,18,9,c);EB(x-7,y-4,14,4,lt(c,.25));EB(x+d*7-5,y-13,10,9,c);EB(x+d*4-2,y-14,4,4,sh(c));R(x+d*8,y-10,2,2,INK);R(x+d*11-(d<0?1:0),y-8,2,2,INK);R(x-6,y-1,4,1,sh(c));R(x+3,y-1,4,1,sh(c));if(gaf){R(x+d*7-1,y-11,4,3,INK);R(x+d*3-1,y-11,6,1,INK)}};
+const dassie=(x,y,d=1,gaf)=>{const c='#a07c60';EB(x-7,y-7,14,7,c);EB(x-5,y-3,10,3,lt(c,.25));EB(x+d*5-4,y-9,8,7,c);EB(x+d*3-1,y-10,3,3,sh(c));R(x+d*6,y-7,2,2,INK);P(x+d*8,y-5,INK);R(x-4,y-1,3,1,sh(c));R(x+2,y-1,3,1,sh(c));if(gaf){R(x+d*6-1,y-8,3,2,INK);R(x+d*3-1,y-8,4,1,INK)}};
 // granito redondo de las boulders: luz de arriba a la izquierda, líquenes y grietas. y = apoyo
 const roca=(x,y,w,h,s=1,p=2.5)=>{const T=['#d8ccb8','#c6b9a8',GR,'#9c9092',GO,'#746c80'],hh=h*1.16;for(let j=0;j<h;j++){const v=j/hh*2-1,m=w/2*(1-abs(v)**p)**(1/p);for(let i=rd(w/2-m);i<rd(w/2+m);i++){const u=i/w*2-1,n=hs(i*3+s,j*7),k=clamp(rd(1.9+u*1.5+v*1.7+sin(i*.11+s)*.5+sin(j*.16+i*.05+s*2)*.45+(n-.5)*.8),0,5);P(x+i,y-h+j,n>.985?'#6c6478':n<.012?'#ece2cc':T[k])}}
   tl('#746c80',1,x+w*.55,y-h*.82,x+w*.6,y-h*.6,x+w*.52,y-h*.42,x+w*.56,y-h*.2);tl('#d8ccb8',1,x+w*.55+1,y-h*.8,x+w*.6+1,y-h*.6);N(5,i=>{const a=x+w*(.2+hs(i,s)*.5),b=y-h*(.25+hs(i,s+3)*.5);EB(a,b,3+i%3*2,2+i%2,i%2?'#c8a868':'#d0b888')})};
@@ -566,16 +576,18 @@ const mata=(x,y,h=10,c=VE,s=1)=>N(9,i=>L(x+(i-4)*.6,y,x+(i-4)*1.7,y-h*(.55+hs(i,
 const protea=(x,y,r=6,c='#f08098')=>{L(x,y,x,y-r*2,'#5a8058',2);N(4,i=>L(x,y-3-i*2,x+(i%2?5:-5),y-6-i*2,VE,2));const Y=y-r*2-2;N(7,i=>{const a=(i-3)*.42;tl(i%2?c:lt(c,.3),3,x,Y,x+sin(a)*r,Y-cos(a)*r)});EB(x-r*.5,Y-r*.75,r+1,r,'#fff0dc');EB(x-r*.3,Y-r*.6,r*.6+1,r*.5,'#f8c8b8')};
 const caja=(x,y,w,h,c,b=lt(c,.35))=>{R(x-1,y-1,w+2,h+2,dk(c,.3));R(x,y,w,h,c);R(x,y,w,1,b)};
 const kelp=(x,y,h,s=0,k=1)=>{let X=x;for(let j=0;j<h;j++){X=x+sin(j*.09+s)*3*min(1,j/20);R(X,y+j,2,1,CO);if(j%8===4){const q=(j>>3)%2?1:-1,n=(9+hs(j,s)*5)*k;pg(j%3?CL:'#8c8c44',X+1,y+j,X+q*n*.6,y+j-1,X+q*n,y+j+7,X+q*n*.45,y+j+4);EB(X+(q>0?1:-2),y+j-1,3,4,'#c8b860')}}};
-const cormo=(x,y,d=1,ab)=>{const c='#44445c';EB(x-4,y-13,8,12,c);tl(c,2,x+d*1,y-12,x+d*3,y-18,x+d*2,y-20);EB(x+d*2-2,y-22,5,5,c);R(x+d*4-(d<0?3:0),y-20,4,1,AM);P(x+d*3,y-21,'#7ae0d0');R(x-2,y-1,5,1,PI2);if(ab)F([-1,1],k=>{pg(c,x+k*3,y-13,x+k*13,y-17,x+k*15,y-7,x+k*10,y-9,x+k*7,y-5,x+k*3,y-6);tl('#6a6a84',1,x+k*4,y-13,x+k*12,y-16)});else R(x-d*4,y-8,2,8,c)};
+const cormo=(x,y,d=1,ab)=>{const c='#44445c';EB(x-3,y-10,6,9,c);tl(c,2,x+d,y-9,x+d*2,y-13,x+d,y-14);EB(x+d*2-2,y-16,4,4,c);R(x+d*3-(d<0?2:0),y-15,3,1,AM);P(x+d*2,y-15,'#7ae0d0');R(x-2,y-1,4,1,PI2);if(ab)F([-1,1],k=>{pg(c,x+k*2,y-10,x+k*10,y-13,x+k*11,y-5,x+k*8,y-7,x+k*5,y-4,x+k*2,y-5);tl('#6a6a84',1,x+k*3,y-10,x+k*9,y-12)});else R(x-d*3,y-6,2,6,c)};
 const agua=(x0,x1,y0,y1,s=0)=>{for(let y=y0;y<y1;y++){const u=(y-y0)/(y1-y0);R(x0,y,x1-x0,1,mix(TU,TC,fl(u*6)/6))}N((x1-x0)*(y1-y0)/60,i=>{const y=y0+2+hs(i,s)*(y1-y0-3),x=x0+hs(i,s+1)*(x1-x0-14);R(x,y,4+hs(i,s+2)*9,1,i%3?'#b8f0e8':TO)})};
 // canto de arena por donde se corre
 const canto=(w,a='#fff8e0',b=AR,c=AO)=>{R(0,0,w,1,a);R(0,1,w,1,b);R(0,2,w,1,c)};
 
-/* ---------- ESCUELA: la pileta de marea. El alumno más grande del curso no se anima a tirarse ---------- */
+/* ---------- ESCUELA: la pileta de marea y la torre de saltos. El último de la fila llegó arriba y no se anima ---------- */
 const profe=n=>memo('profe'+n,()=>draw(34,34,()=>{R(10,24,16,10,MA);R(10,24,16,1,'#e8c090');R(10,29,16,1,MO);ping(18,24,{l:1,d:-1,gorra:RO,buf:AM});tl(NE,2,13,17,8,n?13:17);tl(MO,1,8,n?13:17,0,n?5:14);EB(16,17,3,3,AM)}));
-const foca=n=>memo('foca'+n,()=>draw(48,48,()=>{const c='#7c7084',b='#b8acb8',s=sh(c,.35);pg(s,28,38,38,41,47,36,44,42,48,46,38,46,28,47);EB(10,16,28,31,c);EB(13,22,17,24,b);EB(9,4,25,21,c);EB(9,13,20,12,b);EB(16,12,6,5,INK);P(17,13,BL);R(18,17,1,3,s);tl('#7a4a50',1,14,20,18,22,23,20);EB(15,20,7,4,'#d86a70');F([[11,9],[24,9]],([a,q])=>{R(a,q,4,1,INK);P(a-1,q+1,INK);P(a+4,q+1,INK)});F([8,10,29,31],(a,i)=>P(a,15+i%2*2,s));P(35,12,s);EB(32,11,3,5,s);R(8,3,24,4,RO);EB(11,0,18,8,RO);R(13,1,6,2,'#f8a090');
-  if(n){pg(s,14,26,20,28,18,36,12,34);pg(c,34,27,22,28,20,36,28,38)}else{pg(s,12,28,14,34,3,33,0,26);pg(c,34,28,46,24,47,31,36,36)}}));
-const nada=n=>memo('nada'+n,()=>draw(40,20,()=>panza(20,15,n)));
+// lobo marino que aplaude
+const foca=n=>memo('foca'+n,()=>draw(28,24,()=>{const c='#7c7084',b='#b8acb8',s=sh(c,.35);pg(s,15,19,21,20,26,17,25,21,27,23,18,23);EB(7,9,14,14,c);EB(8,12,8,10,b);EB(5,5,13,10,c);EB(5,9,9,6,b);R(8,9,3,2,INK);R(6,7,2,1,INK);R(12,7,2,1,INK);EB(8,12,3,2,'#d86a70');R(5,5,13,2,RO);EB(7,3,9,4,RO);R(8,3,3,1,'#f8a090');
+  if(n){tl(s,3,10,15,6,18);tl(c,3,18,15,9,18)}else{tl(s,3,9,15,2,13);tl(c,3,18,15,24,12)}}));
+// nadador: el largo de un pingüino de pie
+const nada=n=>memo('nada'+n,()=>draw(25,15,()=>{const K=NE;EB(6,4,14,7,K);EB(5,7,13,4,BL);pg(K,17,6,23,5+n*2,22,8+n*2);tl(PI2,1,19,8,23,9+n*2);tl(K,2,11,7,15,n?2:12);EB(2,2,8,7,K);R(8,4,1,5,BL);R(4,7,4,1,BL);R(4,3,2,1,RS);P(4,5,'#ffffff');pg('#8c88a0',3,5,3,8,0,7)}));
 const cabeza=(k,c)=>memo('cab'+k,()=>draw(20,13,()=>{g.save();g.translate(10,1);spr(FR.slice(0,7),-5,0,PA);adorno(0,0,{ant:c},0,1);g.restore();R(1,8,18,2,BL);R(3,10,14,1,TC)}));
 const chapo=n=>memo('chapo'+n,()=>draw(26,22,()=>{N(9,i=>{const a=(i-4)*.33,r=n?17:9;tl(i%2?BL:TC,2,13,20,13+sin(a)*r*.7,20-cos(a)*r)});EB(5,17,16,5,BL)}));
 const E1={w:400,
@@ -595,15 +607,18 @@ fondo(w){
   F([[50,{l:1,d:-1,ant:AZ,flot:'#f8a0b0'}],[69,{ant:'#58c0d8',flot:AM}],[88,{l:1,ant:VE,flot:NA}],[107,{ant:RO,flot:'#90d870',up:1}]],([x,o])=>{ping(x,-7,o);R(x-10,-8,20,3,TC);R(x-8,-8,16,1,BL)});
   // el cartel, plantado en el muro
   R(144,-86,3,42,MO);R(229,-86,3,42,MO);caja(138,-114,100,31,'#3a88a8');R(140,-112,96,27,'#4a9cb8');txt('PENGUIN',188,-109,AM,1,.5);txt('SWIM SCHOOL',188,-100,BL,2,.5);F([141,234],a=>{P(a,-111,BL);P(a,-87,BL)});panza(190,-115,1);
-  // banderines hasta la roca
-  const by=u=>-100-10*u+26*u*(1-u)*1.4;for(let u=0;u<1;u+=.008)P(238+u*140,by(u),MO);N(12,i=>{const u=(i+.5)/12,x=238+u*140,y=by(u)+1;pg([RO,AM,TU,BL][i%4],x-4,y,x+4,y,x,y+8)});
-  // el grandote que no se anima
-  {const X=292,K='#42425c';F([-16,4],a=>{EB(X+a-3,-8,19,8,PI2);N(3,i=>R(X+a-2+i*6,-3,4,3,'#7a7490'))});EB(X-31,-76,62,73,K);EB(X-24,-68,48,64,BL);EB(X-20,-62,40,60,K);EB(X-15,-54,30,52,BL);EB(X+6,-50,9,42,'#dce4e8');
-   EB(X-25,-112,50,46,K);EB(X-23,-103,46,37,BL);EB(X-16,-106,32,38,K);R(X-14,-108,28,8,K);EB(X-17,-99,13,8,RS);EB(X+4,-99,13,8,RS);
-   F([-15,3],a=>{EB(X+a,-95,12,14,'#ffffff');EB(X+a+1,-89,7,8,INK);R(X+a+2,-88,2,2,'#ffffff')});tl(INK,2,X-16,-96,X-7,-100);tl(INK,2,X+7,-100,X+16,-96);pg('#8c88a0',X-5,-84,X+5,-84,X+3,-74,X-3,-74);pg('#b8b4c4',X-4,-84,X+1,-84,X-1,-79);tl(INK,1,X-7,-71,X-4,-73,X-1,-71,X+2,-73,X+5,-71,X+7,-73);EB(X-22,-84,6,4,RS);EB(X+17,-84,6,4,RS);
-   R(X-21,-109,42,4,'#2a7a98');F([-17,3],a=>{EB(X+a,-115,15,13,AZ);EB(X+a+2,-113,11,9,'#90e0f0');R(X+a+4,-111,4,2,BL)});R(X-2,-110,5,3,AZ);
-   F([-1,1],k=>{pg('#34344c',X+k*24,-66,X+k*31,-60,X+k*46,-46,X+k*44,-40,X+k*36,-42,X+k*24,-50);pg(NA,X+k*28,-64,X+k*41,-52,X+k*35,-42,X+k*23,-52);tl('#ffd0a0',2,X+k*29,-62,X+k*39,-53)}); // brazaletes
-   EB(X-40,-42,80,23,AM);EB(X-36,-41,72,8,'#fff0a8');EB(X-38,-30,76,12,'#e8b040');EB(X-36,-33,72,11,AM);N(5,i=>EB(X-22+i*11,-32,6,6,i%2?NA:BL));EB(X-50,-62,24,23,AM);EB(X-47,-60,12,9,'#fff0a8');EB(X-46,-55,6,7,INK);R(X-45,-54,2,2,BL);pg(NA,X-50,-51,X-60,-48,X-50,-44);R(X-58,-48,9,1,'#c86838')}
+  // la torre de saltos de hormigón, de los años 30, sobre el muro del mar
+  {const X=294,h='#f0ece4',s='#c4ccd4',o='#98a4b4';pg('#e0e4e4',X-22,-44,X+26,-44,X+20,-52,X-16,-52);R(X-16,-52,36,2,BL);
+   R(X-7,-134,17,84,h);R(X+5,-134,5,84,s);R(X-7,-134,2,84,'#ffffff');F([-1,2],a=>R(X+a,-128,1,76,AZ));EB(X-5,-129,13,13,AZ);EB(X-4,-128,11,11,BL);tl(INK,1,X+1,-126,X+1,-123,X+4,-122);R(X-9,-137,21,4,BL);R(X-9,-133,21,1,o);R(X-4,-140,11,3,h);
+   // dos plataformas con baranda
+   F([[-76,-36,24,'3 M'],[-108,-30,24,'5 M']],([y,a,b,q])=>{pg(s,X-7,y+4,X-7,y+16,X+a+6,y+4);R(X+a,y,b-a,4,h);R(X+a,y,b-a,1,'#ffffff');R(X+a,y+4,b-a,1,o);R(X+a,y+1,3,2,RO);R(X-8,y+6,19,9,AZ);txt(q,X+1.5,y+8,BL,1,.5);R(X+13,y-11,11,1,TU);F([13,18,23],p=>R(X+p,y-11,1,11,TU))});
+   // la escalera, con la fila
+   F([24,33],a=>R(X+a,-122,2,78,TU));N(18,i=>R(X+26,-120+i*4.2,7,1,'#c8f0ec'));
+   ping(X-20,-76,{l:1,d:-1,ant:VE,buf:RO});ping(X-28,-76,{ant:NA});ping(X+18,-76,{l:1,d:-1,gorra:AM});ping(X+30,-46,{l:1,d:-1,lana:AZ});ping(X+29,-80,{l:1,d:-1,ant:RO});ping(X+18,-108,{l:1,d:-1,up:1,buf:AM})}
+  // banderines: del cartel a la torre y de la torre a la roca
+  F([[238,-100,286,-134,4],[306,-134,382,-90,8]],([a,b,c,d,n])=>{const by=u=>b+(d-b)*u+22*u*(1-u);for(let u=0;u<1;u+=.008)P(a+(c-a)*u,by(u),MO);N(n,i=>{const u=(i+.5)/n,x=a+(c-a)*u,y=by(u)+1;pg([RO,AM,TU,BL][i%4],x-4,y,x+4,y,x,y+8)})});
+  // al borde: banco con toallas, tablitas y ojotas
+  R(270,-11,44,3,MA);R(270,-11,44,1,'#e8c090');F([273,308],a=>R(a,-8,3,8,MO));EB(275,-19,10,8,AZ);R(277,-21,6,2,NE);R(288,-13,10,2,BL);R(288,-15,10,2,RS);R(288,-17,10,2,TU);R(303,-22,2,11,RO);R(305,-24,3,13,AM);R(308,-21,2,10,'#90d870');R(282,-2,4,2,RO);R(288,-2,4,2,RO);
   ping(333,0,{l:1,d:-1,up:1,lana:RO}); 
   F([158,216],a=>R(a,-83,1,14,MO));pg(AM,152,-70,222,-70,220,-57,204,-55,186,-57,168,-55,153,-58);txt('YOU CAN DO IT!',187,-66,'#a83c48',1,.5);ping(236,-6,{up:1,ant:AM});ping(222,-20,{ant:VE});
   roca(344,0,56,54,7);roca(366,0,34,84,11,3.6);cormo(384,-85,-1,1);mata(394,-1,8);mata(8,-60,8);
@@ -615,15 +630,16 @@ piso(w,h){const T='#2a94ac';R(0,0,w,h,T); // corte de la pileta: azulejos y abaj
   // el fondo de arena, con cosas perdidas
   for(let x=0;x<w;x++){const y=rd(94+4*sin(x*PI/50)+2*sin(x*PI/20));R(x,y,1,h-y,'#c8bc94');R(x,y,1,2,'#ece0b0');R(x,y+14+(x*7%5),1,h,'#a89c88')}N(60,i=>R(hs(i,6)*w,104+hs(i,7)*(h-104),3,1,i%2?'#e0d4a4':'#8c8478'));
   F([[14,0],[190,2],[352,4]],([x,s])=>N(3,i=>{const n=34+hs(i,s)*22;for(let j=0;j<n;j++)R(x+i*8+sin(j*.16+i+s)*2.4,97-j,2,1,j%6<3?CO:CL)}));
-  EB(236,82,16,13,'#a87850');R(236,88,16,8,'#80593f');R(243,88,3,4,AM);N(4,i=>R(238+i*3,85+i%2,2,2,AM));tl(RO,2,300,94,306,92,312,94);EB(296,89,7,7,'#a8f0f4');EB(309,89,7,7,'#a8f0f4');
+  EB(236,82,16,13,'#a87850');R(236,88,16,8,'#80593f');R(243,88,3,4,AM);N(4,i=>R(238+i*3,85+i%2,2,2,AM));R(301,93,7,1,RO);EB(298,91,5,4,'#a8f0f4');EB(306,91,5,4,'#a8f0f4');
   // cardumen en clase, con su maestra
   N(9,i=>{const x=72+(i%3)*15,y=52+fl(i/3)*10;EB(x,y,9,5,i===4?NA:'#d8ecf0');pg(i===4?NA:'#a8c8d8',x+8,y+2,x+12,y-1,x+12,y+5);P(x+2,y+1,INK)});EB(128,54,17,11,'#f08098');pg('#d86080',127,59,121,54,121,65);R(138,57,2,3,INK);R(136,55,6,1,INK);R(131,49,9,5,NE);R(129,53,13,1,NE);
-  EB(330,76,20,16,'#e87858');N(5,i=>tl('#d86048',3,333+i*4,88,330+i*5,96));EB(333,82,6,6,BL);EB(341,82,6,6,BL);R(335,84,2,3,INK);R(342,84,2,3,INK);R(326,93,26,2,BL);txt('ZZ',352,70,BL)},
-vivo(w,t){for(const n of [0,1]){profe(n);foca(n);flipX(nada(n));chapo(n)}D(profe(fl(t*1.3)%2),121,-34);D(foca(fl(t*5)%2),326,-94+rd(abs(sin(t*8))));
-  D(cabeza(1,NA),va(13,46,122),-34+rd(sin(t*3)));D(cabeza(2,'#90d870'),va(9,254,318),-23+rd(sin(t*3+1)));
+  EB(332,81,15,11,'#e87858');N(5,i=>tl('#d86048',2,334+i*3,90,331+i*4,96));EB(334,85,4,4,BL);EB(341,85,4,4,BL);R(335,87,2,1,INK);R(342,87,2,1,INK);R(329,94,21,2,BL);txt('ZZ',352,70,BL)},
+vivo(w,t){for(const n of [0,1]){profe(n);foca(n);flipX(nada(n));chapo(n)}D(profe(fl(t*1.3)%2),121,-34);D(foca(fl(t*5)%2),349,-77-rd(abs(sin(t*8))*2));
+  D(cabeza(1,NA),va(13,46,122),-34+rd(sin(t*3)));D(cabeza(2,'#90d870'),va(9,254,318),-28+rd(sin(t*3+1)));
   {const u=(t%4)/1.1,x=214+22*u,y=-34-44*u*(1-u);if(u<1){D(memo('salta',()=>draw(30,26,()=>ping(15,25,{l:1,up:1,ant:AM}))),x-15,y-24)}else if(u<1.7)D(chapo(u<1.3?1:0),226,-31)}
-  N(3,i=>{const u=(t*.8+i*.33)%1,k=i%2?1:-1;R(292+k*(27+u*7),-104+u*16,2,3,'#a8ecf8')}); // transpira
-  F([[44,4,w-88,22],[31,30,w-60,38]],([v,a,b,y],k)=>{const X=va(v,a,b),f=vuelta(v,a,b),q=nada(fl(t*5+k)%2);D(f?q:flipX(q),X,y+3*sin(t*2+k));N(3,i=>R(f?X+40+i*8:X-2-i*8,y+7+sin(t*3+i)*2,2,2,'#d8fcf8'))})},
+  N(3,i=>{const u=(t*.8+i*.33)%1,k=i%2?1:-1;R(269+k*(6+u*4),-126+u*8,1,2,'#d8fcff')}); // transpira
+  D(memo('cag'+(fl(t*7)%2),()=>draw(26,24,()=>ping(13+fl(t*7)%2,22,{ant:AZ,flot:AM}))),256,-130); // y le tiemblan las rodillas
+  F([[44,4,w-88,22],[31,30,w-60,38]],([v,a,b,y],k)=>{const X=va(v,a,b),f=vuelta(v,a,b),q=nada(fl(t*5+k)%2);D(f?q:flipX(q),X,y+3*sin(t*2+k));N(3,i=>R(f?X+27+i*8:X-3-i*8,y+6+sin(t*3+i)*2,2,2,'#d8fcf8'))})},
 piezas:[{x:150,f:()=>S(62,30,()=>{ // el trampolín
   R(8,4,4,26,'#e8a03c');R(24,4,4,26,'#e8a03c');N(4,i=>R(12,8+i*6,12,2,CREAM));R(27,4,1,26,'#a86828');R(40,6,3,24,'#e8a03c');tl('#a86828',2,42,28,27,12);R(3,28,44,2,'#a86828');EB(36,5,9,6,RO);R(0,0,62,5,'#2f9ae0');R(0,0,62,2,CREAM);N(6,i=>R(34+i*5,2,3,3,RO));R(0,4,62,1,'#1c5c98')}),pl:[[0,62,29,'b']]}],
 obst:[
@@ -633,12 +649,10 @@ obst:[
 };
 CDC.esc.escuela=E1;
 
-/* ---------- ALGAS: bosque de kelp, la ola grande con sus surfistas y la ballena franca que asoma el ojo ---------- */
+/* ---------- ALGAS: bosque de kelp, la ola grande con sus surfistas y la ballena franca que asoma a respirar ---------- */
 const surf=k=>memo('surf'+k,()=>draw(44,42,()=>{const m=k==='m',c=m?RO:AM;if(m)michi(22,36,{c:'#e8954a',top:AZ,ray:BL,gafas:1,br:[[-12,9],[12,12]]});else ping(22,36,{l:1,d:-1,up:1,buf:RO});pg(c,4,34,12,37,34,37,42,33,36,39,10,39);R(10,37,25,1,BL);R(6,40,34,1,BL);R(2,39,6,2,BL)}));
-const nutria=n=>memo('nut'+n,()=>draw(48,24,()=>{const c='#8c6450',b='#c8a088';EB(9,8,32,12,c);EB(13,8,21,8,b);pg(c,36,14,47,8,47,13,40,18);EB(38,4,5,8,c);EB(33,4,5,8,c);EB(0,2,16,15,c);EB(1,8,11,8,b);EB(1,0,4,5,c);EB(10,1,4,5,c);EB(4,8,5,4,INK);R(3,6,2,2,INK);R(9,6,2,2,INK);tl(INK,1,4,13,6,14,9,13);const y=n?0:5;EB(18,8,9,5,'#7a88a0');EB(18,y,8,5,'#b8b0a8');tl(c,3,15,11,19,y+4);tl(c,3,29,11,26,y+4);tl(CL,2,12,17,20,15,29,18,38,15);if(n){P(29,1,BL);P(15,0,BL)}EB(2,18,42,3,BL);R(10,21,28,1,TC)}));
+const nutria=n=>memo('nut'+n,()=>draw(32,17,()=>{const c='#8c6450',b='#c8a088';EB(6,6,20,8,c);EB(8,6,14,5,b);pg(c,23,10,31,6,31,9,26,12);EB(24,3,4,5,c);EB(0,3,10,9,c);EB(1,7,7,4,b);R(1,2,2,2,c);R(7,2,2,2,c);R(3,7,2,1,INK);R(2,5,1,1,INK);R(6,5,1,1,INK);R(12,5,5,3,'#7a88a0');const y=n?1:4;R(12,y,4,2,'#b8b0a8');tl(c,2,10,8,12,y+2);tl(c,2,19,8,17,y+2);tl(CL,1,8,11,13,10,19,12,25,10);if(n){P(18,1,BL);P(10,0,BL)}EB(1,13,28,2,BL);R(7,15,18,1,TC)}));
 const soplo=n=>memo('sop'+n,()=>draw(56,34,()=>{F([-1,1],k=>N(3+n*3,i=>{const a=i/8;EB(28+k*(3+a*18)-2-i*.4,30-a*27-i*.4,4+i*.8,4+i*.7,i%2?BL:'#cceef0')}))}));
-const parp=()=>memo('parp',()=>draw(26,24,()=>{EB(1,1,23,22,'#5c6a84');tl('#2c3450',2,3,13,8,17,17,17,22,13)}));
-const mira=n=>memo('mira'+n,()=>draw(10,10,()=>{EB(0,0,10,10,'#241c38');EB(2,1,4,4,'#ffffff');R(6,6,2,2,'#a8d8f0')}));
 const E2={w:400,perfil:[[150,-14,32]],
 fondo(w){const py=x=>-rd(perfilE(E2,x));
   agua(16,392,-40,-6,5);N(24,i=>EB(16+i*16,-42+(i%3),17,5,i%2?'#cdf4ee':TC));agua(16,392,-38,-6,6);R(150,-6,240,18,TC);N(20,i=>R(156+i*11,-5+i%4*3,9,1,i%2?BL:TU));
@@ -647,11 +661,12 @@ fondo(w){const py=x=>-rd(perfilE(E2,x));
   EB(80,-112,118,98,'#5ccac8');EB(83,-107,111,92,'#40b0bc');N(7,i=>EB(90+i*4,-101+i*5.4,98-i*10,83-i*9,mix('#8ce4d8','#1c6c90',i/6)));N(26,i=>{const a=i*.24+2.4,r=1-hs(i,2)*.5,X=139+cos(a)*46*r,Y=-60+sin(a)*39*r;tl('#a8ece4',1,X,Y,X+sin(a)*7,Y-cos(a)*6)});
   F([[206,-70],[232,-52]],([x,y])=>{EB(x,y,17,7,'#2c7890');pg('#2c7890',x+14,y+3,x+22,y-1,x+21,y+6);EB(x-5,y-2,8,7,'#2c7890');EB(x+1,y+3,11,3,'#90d8d4')});
   N(30,i=>{const a=PI*(.86+i/29*.92),X=139+cos(a)*57,Y=-64+sin(a)*47,r=5+hs(i,9)*6;EB(X-r,Y-r*.8,r*2,r*1.6,i%4?BL:'#cdeeee')});N(16,i=>{const y=-76+i*3.6;EB(79+hs(i,4)*6-i*.2,y,11+hs(i,5)*7,8,i%3?BL:'#c0ecec')});N(20,i=>R(70+hs(i,11)*150,-120+hs(i,12)*14,2,2,BL));N(18,i=>EB(74+i*7.4,-24+sin(i*2)*2,14,8,i%2?BL:'#cdf4ee'));
-  // la ballena franca: labio en arco, callos claros y el ojo enorme
+  // la ballena franca: labio en arco, callos claros y el ojo chiquito junto a la boca
   {const top=x=>rd(x<336?-46-52*sin(clamp((x-262)/76,0,1)*PI/2):-98+(x-336)*.12),B='#5c6a84';for(let x=262;x<396;x++){const y=top(x);for(let j=y;j<-6;j++){const k=clamp((j-y)/80+(x-262)/420+(hs(x,j)-.5)*.08,0,1);P(x,j,k<.1?'#8494a8':k<.2?'#6c7c94':k<.62?B:'#4a5672')}}
-   const lab=x=>rd(-32-17*sin(clamp((x-262)/74,0,1)*PI*.8)+(x-262)*.03);for(let x=263;x<348;x++){const y=lab(min(x,338))+(x>338?(338-x)*.8:0);if(x<339){R(x,y+2,1,-8-y,mix('#94a4b8',B,clamp((x-263)/84,0,1)));if(x%3&&x>268&&x<330)R(x,y+2,1,4,'#e8e0c8')}R(x,y,1,2,'#39425e')} // sonrisa con barbas
+   const lab=x=>rd(-32-17*sin(clamp((x-262)/74,0,1)*PI*.8)+(x-262)*.03);for(let x=263;x<348;x++){const y=lab(min(x,338))+(x>338?(338-x)*.8:0);if(x<339){R(x,y+2,1,-8-y,mix('#94a4b8',B,clamp((x-263)/84,0,1)));if(x%3&&x>268&&x<330)R(x,y+2,1,4,'#e8e0c8')}R(x,y,1,2,'#39425e')} // boca en arco, con las barbas
    F([[266,-59,16,9],[282,-73,11,7],[296,-84,13,7],[312,-94,10,6],[334,-83,30,8],[352,-86,14,6],[270,-32,8,6]],([x,y,a,b],k)=>{EB(x,y,a,b,'#d8ccb4');N(a/2,i=>P(x+2+hs(i,k)*(a-4),y+1+hs(i,k+4)*(b-2),i%2?'#a89888':'#f4ecd4'))});
-   EB(336,-72,28,26,'#4a5672');EB(338,-70,24,22,BL);EB(340,-68,20,19,'#6ab0c8');EB(337,-73,26,10,'#4a5672');R(338,-64,24,1,'#39425e');EB(326,-46,11,6,'#c890a0');F([0,1,2],i=>L(362,-64+i*5,367,-67+i*6,'#39425e'))}
+   EB(342,-49,9,7,'#4a5672');EB(343,-48,6,5,'#241c38');P(344,-47,'#ffffff');tl('#39425e',1,341,-50,345,-52,351,-49);tl('#39425e',1,343,-41,348,-41,352,-44);
+   F([[318,-74,13],[338,-68,18],[350,-58,12],[300,-62,9]],([x,y,n],k)=>{R(x,y,n,1,'#8494a8');R(x+4,y+2,n*.5,1,'#74849c');if(k%2)R(x+n-3,y-2,5,1,'#74849c')});N(26,i=>P(300+hs(i,21)*62,-78+hs(i,22)*30,i%3?'#4a5672':'#98a6b6'));tl('#8494a8',1,322,-58,330,-62,337,-61)} // brillos del agua y un rasguño viejo
   // picnic de altura
   R(336,-122,1,25,MO);pg(RO,322,-113,336,-127,350,-113);pg(BL,331,-113,336,-127,341,-113);ping(326,-96,{l:1,ant:AM});ping(346,-97,{l:1,d:-1,paja:RO});R(333,-99,6,3,BL);EB(334,-101,5,3,NA);
   N(22,i=>EB(254+i*6.4,-13+sin(i*1.7)*2,13,7,i%3?BL:'#c0ecec'));
@@ -669,15 +684,14 @@ piso(w,h){ // bajo la arena, el bosque de kelp por dentro
   N(20,i=>{const x=8+i*20+hs(i,3)*8;for(let j=14;j<h;j++){const X=x+sin(j*.06+i)*4;R(X,j,2,1,i%3?'#5c7444':'#446450');if((j+i*3)%11===0){const q=(j+i)%2?1:-1;pg(i%3?'#8c9048':'#5c7c50',X+1,j,X+q*8,j+1,X+q*13,j+8,X+q*6,j+5)}}});
   for(let x=0;x<w;x++){const y=11+rd(sin(x*PI/50)*2+sin(x*PI/16));R(x,3,1,y-3,'#e4cc98');R(x,y,1,2,'#b89c74');if(hs(x,1)>.8)P(x,5+hs(x,2)*5,'#c8ac78')}canto(w,'#fffaf0','#f0dcae','#ccb080');N(8,i=>{const x=20+i*49;EB(x,5,5,4,i%2?RS:BL);R(x+2,5,1,3,AO)});
   // tiburón pijama (los hay de verdad), listo para dormir
-  EB(56,38,52,15,'#c8c4b8');pg('#c8c4b8',102,43,120,33,115,46,121,53,102,49);pg('#a8a49c',80,39,90,31,92,41);N(5,i=>R(60+i*1.5,40+i*2.5,44-i*3,1,'#4c4860'));EB(52,40,16,13,'#d8d4c8');tl(INK,1,57,45,60,46,63,45);tl(INK,1,56,49,60,49);pg(AZ,54,42,68,40,74,29);EB(72,27,5,5,BL);R(53,41,15,2,BL);txt('Z',48,30,BL);txt('Z',42,23,BL);
+  F([[52,44,AZ],[84,60,RO]],([x,y,c],i)=>{const a='#c8c4b8',k='#4c4860';EB(x,y,28,8,a);pg(a,x+24,y+3,x+35,y-2,x+32,y+4,x+35,y+8,x+24,y+5);pg('#a8a49c',x+13,y+1,x+18,y-3,x+19,y+1);N(3,j=>R(x+4,y+1+j*2,21-j*2,1,k));EB(x-2,y+1,9,7,'#d8d4c8');R(x,y+4,3,1,INK);R(x-1,y+6,3,1,k);pg(c,x-1,y+2,x+7,y+1,x+10,y-5);R(x-1,y+1,8,1,BL);R(x+9,y-7,3,3,BL);txt('Z',x-5,y-7,BL);if(!i)txt('Z',x-9,y-14,BL)});
   // peces romanos y erizos
   F([[236,36,1],[262,46,1],[300,34,-1],[180,70,1],[346,62,-1]],([x,y,d])=>{EB(x-7,y-4,14,9,'#f07048');pg('#f07048',x-d*6,y,x-d*12,y-4,x-d*12,y+5);R(x-1,y-4,3,9,BL);R(x+d*4,y-2,2,2,INK)});
   for(let x=0;x<w;x++){const y=rd(100+5*sin(x*PI/40)+3*sin(x*PI/25));R(x,y,1,h,'#4a5068');R(x,y,1,2,'#7c8090');if(hs(x,8)>.7)R(x,y+6+hs(x,9)*30,2,1,'#646a80')}F([40,150,216,330],(x,i)=>{N(9,k=>L(x,96,x+cos(PI+k*PI/8)*9,96+sin(PI+k*PI/8)*9,'#b868a8'));EB(x-5,91,11,8,'#7c4888');P(x-2,94,BL);P(x+2,94,BL)});
   EB(262,78,30,22,'#6c5078');EB(266,82,22,18,'#38284c');R(270,88,3,3,AM);R(280,88,3,3,AM)},
-vivo(w,t){for(const n of [0,1]){nutria(n);soplo(n);mira(n)}parp();surf('m');surf('p');
+vivo(w,t){for(const n of [0,1]){nutria(n);soplo(n)}surf('m');surf('p');
   D(surf('m'),133+3*sin(t*1.1),-88+3*sin(t*2.2));D(surf('p'),97+3*sin(t*1.3+1),-72+2*sin(t*2.6+1));
-  D(nutria(fl(t*3)%4===1?1:0),42,-29+sin(t*1.7)*1.4);
-  if(t%3.7<.16)D(parp(),337,-71);else D(mira(0),345+rd(2.4*sin(t*.7)),-64+rd(sin(t*.45)));
+  D(nutria(fl(t*3)%4===1?1:0),52,-23+sin(t*1.7)*1.4);
   {const u=t%4.4;if(u<1.1)D(soplo(u<.25||u>.8?0:1),340,-134)}
   const e=memo('esp',()=>draw(w,40,()=>{for(let x=6;x<w-6;x++){const y=4-rd(perfilE(E2,x+.5)),n=rd(5+2*sin(x*PI/20)+1.5*sin(x*PI/8));R(x,y,1,n,'#c8f4ec90');R(x,y+n,1,2,BL);if(x%7<3)P(x,y+n-3,BL)}})); // la espuma va y viene
   D(e,0,-1+3*sin(t*1.2))},
@@ -691,7 +705,7 @@ obst:[
 };
 CDC.esc.algas=E2;
 
-/* ---------- PASARELA: turistas que fotografían pingüinos que fotografían turistas. El guardaparque es una tortuga gigante: el que controla la velocidad ---------- */
+/* ---------- PASARELA: turistas que fotografían pingüinos que fotografían turistas. Un mirador de paja sobre pilotes y una tortuga leopardo que controla la velocidad ---------- */
 const turis=n=>memo('tur'+n,()=>draw(34,34,()=>{michi(15,33,{c:'#d8b088',top:RO,ray:BL,pan:'#6a88b0',paja:AZ,br:[[6,13],[12,12]]});R(22,19,9,6,'#4a4a62');R(24,17,4,2,'#4a4a62');EB(28,20,4,4,TC);if(n){R(31,13,1,7,BL);R(28,16,7,1,BL)}}));
 const papa=(n,o={})=>memo('papa'+n+(o.lana||''),()=>draw(30,30,()=>{ping(18,29,{l:1,d:-1,...o});R(4,16,8,6,'#4a4a62');R(7,14,3,2,'#4a4a62');EB(2,17,4,4,AM);tl(NE,2,16,21,11,20);if(n){R(3,9,1,7,BL);R(0,12,7,1,BL)}}));
 const cola=k=>memo('cola'+k,()=>draw(22,24,()=>ping(11,23,[{l:1,p:1,lana:AZ},{l:1,p:2,buf:RO},{l:1,p:1,paja:VE}][k])));
@@ -706,19 +720,25 @@ fondo(w){const py=x=>-rd(perfilE(E3,x));
   {const c='#e8a848';pg(c,34,-22,42,-36,68,-36,78,-22);pg('#a8dce0',38,-23,44,-33,55,-33,55,-23);pg('#a8dce0',58,-23,58,-33,66,-33,73,-23);R(28,-24,60,14,c);EB(25,-24,12,15,c);EB(80,-24,13,15,c);R(29,-24,58,1,'#f8d088');R(27,-13,64,3,sh(c,.35));R(56,-23,1,11,sh(c,.3));R(59,-19,5,1,BL);EB(87,-21,5,5,BL);R(26,-20,3,4,RO);R(34,-10,48,9,'#4a4660');F([32,74],x=>{EB(x-1,-13,13,13,'#4a4660');EB(x+3,-9,5,5,'#c8c4c4')});F([46,57,68],(x,i)=>{EB(x-1,-9,8,8,BL);R(x+1,-9,4,3,NE);R(x+1,-6,2,2,NE);R(x+4,-6,2,2,NE);P(x+1,-6,BL);P(x+5,-6,BL);P(x+3,-4,NE)});R(44,-39,2,3,MO);R(62,-39,2,3,MO);pg(TU,30,-42,38,-43,76,-43,82,-41,74,-39,38,-39);R(38,-42,36,1,BL);spr(FR.slice(0,7),50,-31,PA);}
   // velocidad máxima para pingüinos
   R(111,-66,3,66,'#8c8c9c');EB(96,-94,33,33,BL);EB(97,-93,31,31,'#d85048');EB(101,-89,23,23,BL);txt('5',113,-86,INK,2,.5);txt('KM/H',113,-75,INK,1,.5);caja(98,-60,30,18,BL);R(108,-58,9,14,'#dcecec');panza(113,-46,0);
-  // el guardaparque gigante
-  {const X=184,Y=py(184)+2,c='#a8a468',l='#d4cc94',s='#7c7848',v='#6c8c5c';EB(X-44,Y-78,88,92,'#5c4a3c');EB(X-41,Y-75,82,86,'#a88850');N(15,i=>{const a=PI*(-.12+i*.0886),A=X-cos(a)*37,B=Y-34-sin(a)*37;EB(A-6,B-6,12,12,'#5c4a3c');EB(A-5,B-5,10,10,'#e0bc70');EB(A-2,B-2,5,5,'#8a6848')}); // el caparazón asoma por detrás
-   EB(X-30,Y-62,60,76,v);R(X-2,Y-58,3,60,'#587850');F([-46,-30],a=>P(X+5,Y+a,AM));R(X-10,Y-70,21,16,s);F([-66,-62],a=>R(X-8,Y+a,17,1,l));pg('#88a870',X-20,Y-60,X-1,Y-46,X-16,Y-42,X-28,Y-54);pg('#7c9c64',X+20,Y-60,X+1,Y-46,X+16,Y-42,X+28,Y-54);
-   EB(X-29,Y-104,58,42,c);EB(X-26,Y-86,52,24,l);N(9,i=>EB(X-26+hs(i,5)*46,Y-100+hs(i,6)*10,4,3,s));pg(s,X-9,Y-84,X,Y-89,X+9,Y-84,X+5,Y-74,X,Y-71,X-5,Y-74);pg('#98945c',X-7,Y-84,X,Y-87,X+7,Y-84,X,Y-79);P(X-2,Y-83,INK);P(X+2,Y-83,INK);tl(s,1,X-18,Y-74,X-11,Y-69,X,Y-67,X+11,Y-69,X+18,Y-74);
-   F([-25,11],a=>{EB(X+a,Y-95,14,16,'#f4ecc8');EB(X+a+1,Y-93,12,13,INK);EB(X+a+3,Y-89,4,4,'#ffffff');R(X+a+8,Y-84,2,2,'#c0b8a0');EB(X+a-1,Y-98,16,7,s)});EB(X-28,Y-78,9,5,'#e0a080');EB(X+19,Y-78,9,5,'#e0a080');
-   {const Y=py(184)-4;EB(X-20,Y-120,40,30,'#d0b078');EB(X+3,Y-118,16,26,'#b8965c');EB(X-42,Y-101,84,12,'#d0b078');EB(X-34,Y-94,68,6,'#a88850');R(X-20,Y-104,40,5,'#5c7c50');EB(X-5,Y-109,10,11,'#f08098');EB(X-3,Y-106,6,6,'#fff0dc');ping(X+1,Y-117,{lana:RO})}
-   tl('#7c9c64',11,X-26,Y-44,X-44,Y-34,X-42,Y-54);EB(X-52,Y-78,21,25,c);EB(X-48,Y-73,13,14,l);F([0,6,12],i=>EB(X-50+i,Y-80+(i-6?2:0),5,6,'#f0e8c8')); // ¡alto!
-   EB(X+18,Y-46,18,14,c);F([0,5,10],i=>EB(X+19+i,Y-36,5,6,'#f0e8c8'));tl(BL,1,X-8,Y-52,X-2,Y-42,X+6,Y-52);R(X-5,Y-43,7,5,AM);R(X+2,Y-43,3,2,AM);
-   R(X-28,Y-36,28,9,BL);R(X-28,Y-36,28,1,AM);txt('RANGER',X-14,Y-34,'#3a6a58',1,.5)}
+  // el mirador: techo de paja del Cabo sobre pilotes, abierto al mar
+  {const Y=-64,m='#a87c58',l='#d0a478',s='#76543e',q=['#e8c888','#d4ae70','#b89060','#96724e'];
+   for(const x of [146,168,192,214]){const b=py(x);R(x,Y,4,b-Y,m);R(x,Y,1,b-Y,l);R(x+3,Y,1,b-Y,s)}L(149,-18,168,Y+5,s,2);L(171,Y+5,192,-34,s,2);L(195,-36,214,Y+5,s,2);
+   // mapa del sendero, entre los pilotes
+   caja(172,-56,19,20,BL);R(173,-55,17,18,TC);pg('#dcd0a0',173,-37,173,-48,178,-51,182,-45,190,-43,190,-37);tl(RO,1,175,-40,179,-45,184,-41,188,-41);R(187,-43,2,2,RO);
+   for(const x of [150,212]){R(x,Y-34,3,34,m);R(x+2,Y-34,1,34,s)}
+   michi(166,Y,{c:'#8c86a0',top:'#6c8c5c',paja:'#5c7c50',d:-1,br:[[-8,13],[7,14]]});R(152,Y-13,8,3,'#4a4a62');R(151,Y-14,2,5,TC);R(156,Y-10,2,10,'#7c7c90'); // el largavista
+   ping(181,Y,{l:1,d:-1,buf:RO});ping(192,Y,{ant:TU});michi(204,Y,{c:'#f0dcc0',top:AM,d:1,br:[[-7,14],[9,6]]});
+   for(let x=147;x<218;x+=7)R(x,Y-10,1,10,l);R(145,Y-11,74,2,l);R(145,Y-9,74,1,s);R(142,Y,80,4,m);R(142,Y,80,1,'#ecc898');R(142,Y+4,80,1,s);
+   // la paja
+   for(let j=0;j<32;j++){const w=17+j*.86,y=Y-62+j;for(let i=-rd(w);i<w;i++){const n=hs(i,j>>2),k=(j%11>8?1:0)+(i>w*.35?1:0)+(n>.72?1:0);P(182+i,y,q[min(3,k+(n<.12?0:0))])}}
+   for(let i=-44;i<44;i++)R(182+i,Y-30,1,2+hs(i,5)*4,q[1+(i&1)+(i>16?1:0)]);R(164,Y-66,37,5,'#e8e0d4');R(164,Y-62,37,2,'#b8aca8');N(6,i=>R(168+i*6,Y-66,1,5,'#c8bcb4'));
+   R(181,Y-82,1,16,s);pg('#4a9a68',182,Y-82,194,Y-80,190,Y-77,194,Y-74,182,Y-73);R(182,Y-78,9,2,AM)}
   // tablero de velocidad
   R(243,-74,3,30,'#7c7c90');caja(226,-108,37,33,'#4a4a62');txt('YOUR',245,-105,BL,1,.5);txt('SPEED',245,-98,BL,1,.5);R(230,-91,29,13,'#2a2a40');
   // baranda
   for(let x=100;x<w;x++){const y=py(x);R(x,y-17,1,3,x%23<21?'#c89c70':MA);R(x,y-17,1,1,'#ecc898');R(x,y-9,1,2,MA)}for(let x=102;x<w;x+=23){const y=py(x);R(x,y-20,4,21,MA);R(x+3,y-20,1,21,MO);R(x,y-20,4,1,'#ecc898')}
+  // la guardaparque: una tortuga leopardo con sombrero y paleta de 5
+  {const x=233,y=py(233),Y=y-9;R(x-10,Y,20,9,MO);R(x-10,Y,20,1,'#ecc898');R(x-10,Y+5,20,1,'#5c4038');EB(x-5,Y-10,14,10,'#4c3a34');N(6,i=>{const a=x-3+(i%3)*4,b=Y-8+(i>2?4:0)-(i%3===1?1:0);R(a,b,3,3,'#f0c468');P(a+1,b+1,'#7a5030')});R(x-3,Y-1,3,1,'#a8a450');R(x+4,Y-1,3,1,'#a8a450');EB(x-10,Y-9,7,6,'#c8c868');P(x-8,Y-7,INK);R(x-12,Y-9,10,1,'#8a5c38');R(x-10,Y-11,6,2,'#b07c48');R(x-10,Y-10,6,1,AM);tl('#a8a450',2,x-4,Y-4,x-11,Y-3);R(x-13,Y-7,1,7,BL);EB(x-17,Y-14,9,9,RO);txt('5',x-14,Y-12,BL)}
   // cierre: cartel de sendero y roca
   roca(374,-45,26,76,13,3.6);mata(388,-118,9);cormo(382,-119,-1,1);
   encima(()=>R(-24,-210,w+48,300,'#e4f4f01c'));velo(248,-45,76,56)},
