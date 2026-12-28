@@ -8,6 +8,8 @@
 let BUZON = 'https://script.google.com/macros/s/AKfycbzlqBO1uCLYs9W58SKYm_iFaTIsm-HMJCWF7CepNWLAy4E9LFJpFYe__Wj3_kZ_W5yP8g/exec';
 const PUBLICADO = location.hostname === 'federicocapucci.github.io', PEDIR_PUNTAJE = 5; // partidas antes de pedir las patitas, una sola vez
 const NOVEDADES = [
+  ['3.9.16', [
+    ['En Modos de juego podés elegir en qué ciudad empezar, y cada modo tiene su ícono.', 'In Game modes you can now pick your starting city, and each mode has its own icon.', 'Em Modos de jogo dá para escolher a cidade onde começar, e cada modo tem seu ícone.']]],
   ['3.9.15', [
     ['Los nueve mundos secretos, hechos de nuevo: cada uno tiene un camino distinto y su calle también cambió.', 'The nine secret worlds, made anew: each one has its own kind of route, and its street has changed too.', 'Os nove mundos secretos, refeitos: cada um tem um caminho diferente e a rua também mudou.'],
     ['Flotar en la base lunar, nadar en un galeón hundido, escapar de un T. rex, cruzar una casa a oscuras y correr sobre el tren de los regalos.', 'Float through the moon base, swim in a sunken galleon, escape a T. rex, cross a house in the dark and run along the gift train.', 'Flutuar na base lunar, nadar num galeão afundado, fugir de um T. rex, atravessar uma casa no escuro e correr pelo trem dos presentes.'],

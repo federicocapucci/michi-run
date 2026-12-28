@@ -815,6 +815,7 @@ function optLabels() { graphicsLabels(); $('optSound').textContent = save.mute ?
 /* ---- modos de juego ---- */
 const MODES = [
   ['tour', 'Vuelta al mundo', 'El viaje de siempre: ciudad tras ciudad, con un jefe cada dos.', () => 'Récord ' + save.best],
+  ['ciudad', 'Elegir ciudad', 'Empezá el viaje en la ciudad que quieras, de las que ya conocés.', () => words280('Ya conocés ', 'You know ', 'Você já conhece ') + save.visited.filter(available).length],
   ['endless', 'Sin fin', 'Elegí una ciudad y corré sin parar. Cada 40 segundos va más rápido.', () => 'Récord ' + (save.bestEndless || 0)],
   ['zen', 'Zen', 'Un paseo lento por las ciudades que ya conocés. Sin monedas, sin puntos y nadie te toca.', () => 'Para dejarlo corriendo'],
   ['rush', 'Boss rush', 'Los jefes que ya venciste, uno detrás de otro y cada vez más duros.', () => 'Récord ' + (save.bestRush || 0)]
@@ -823,19 +824,19 @@ function startMode(m, city, force) { gmode = m; forceCity = !!force; modeCity = 
 function openModes() {
   const box = $('modeList'); box.replaceChildren(); box.className = ''; $('modesName').textContent = 'Modos de juego'; $('modes').hidden = false;
   for (const [id, name, desc, rec] of MODES) {
-    const b = document.createElement('button'); b.className = 'mcard' + (id === gmode ? ' gold' : ''); const n = document.createElement('b'); n.textContent = name; const d = document.createElement('small'); d.textContent = desc; const r = document.createElement('small'); r.className = 'rec'; r.textContent = rec();
-    b.append(n, d, r);
+    const b = document.createElement('button'); b.className = 'mcard' + (id === gmode ? ' gold' : ''); const ic = bigCanvas(iconoModo(id), 2); ic.setAttribute('aria-hidden', 'true'); const n = document.createElement('b'); n.textContent = name; const d = document.createElement('small'); d.textContent = desc; const r = document.createElement('small'); r.className = 'rec'; r.textContent = rec();
+    b.append(ic, n, d, r);
     if (id === 'rush' && !rushOpen()) { // se abre venciendo jefes en la Vuelta al mundo
       const have = save.bosses.length; n.textContent = '🔒 ' + name; b.className = 'mcard'; b.style.filter = 'grayscale(.8)'; b.setAttribute('aria-disabled', 'true');
       d.textContent = words280('Vencé a ' + RUSH_NEED + ' jefes distintos en la Vuelta al mundo para abrirlo.', 'Beat ' + RUSH_NEED + ' different bosses in the World tour to unlock it.', 'Vença ' + RUSH_NEED + ' chefes diferentes na Volta ao mundo para liberar.');
       r.textContent = words280('Vas ' + have + ' de ' + RUSH_NEED, have + ' of ' + RUSH_NEED, have + ' de ' + RUSH_NEED); b.onclick = () => { beep(185); }; box.append(b); continue;
     }
-    b.onclick = () => { sfx('ui'); if (id === 'endless' || id === 'zen') pickCity(id, name); else startMode(id); }; box.append(b);
+    b.onclick = () => { sfx('ui'); if (id === 'ciudad') pickCity('tour', name); else if (id === 'endless' || id === 'zen') pickCity(id, name); else startMode(id); }; box.append(b);
   }
 }
-// elegir ciudad para sin fin y zen: solo las que ya se visitaron
+// elegir ciudad para sin fin, zen o empezar ahí la vuelta al mundo (lo mismo que «Visitar» del pasaporte): solo las que ya se visitaron
 function pickCity(m, name, all) {
-  const box = $('modeList'); box.replaceChildren(); box.className = 'pick'; $('modesName').textContent = name + ' · elegí la ciudad';
+  const box = $('modeList'); box.replaceChildren(); box.className = 'pick'; $('modesName').textContent = m === 'tour' && !all ? name : name + ' · elegí la ciudad';
   const ids = TH.map((q, i) => i).filter(i => all || (save.visited.includes(i) && available(i))); if (all) $('modes').hidden = false;
   if (all) { const n = i => tr(TH[i].name); ids.sort((a, b) => n(a).localeCompare(n(b), save.lang || 'es')); } // en el truco están las 50: por orden alfabético, en el idioma puesto
   if (!ids.length) { const p = document.createElement('small'); p.style.gridColumn = '1/-1'; p.style.color = '#eddffc'; p.textContent = 'Todavía no visitaste ninguna ciudad. Jugá una Vuelta al mundo primero.'; box.append(p); return; }

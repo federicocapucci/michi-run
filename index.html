@@ -155,7 +155,7 @@ nav{flex-shrink:0;padding-bottom:3px}nav button{flex:1;font-size:14px;padding:6p
 #stamps:not(.ach){grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr))}
 #stamps.souv{grid-template-columns:repeat(auto-fit,minmax(min(100%,76px),1fr))!important}
 #modeList.pick{grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr))}
-#modeList button.mcard{grid-auto-rows:auto;min-height:max-content}
+#modeList button.mcard{grid-auto-rows:auto;min-height:max-content;grid-template-columns:auto minmax(0,1fr);column-gap:14px}#modeList button.mcard>canvas{grid-row:1/span 3;align-self:center;max-width:none;border-radius:0}
 #bookTabs{display:flex;flex-wrap:wrap}
 #bookTabs button{flex:1 0 auto;padding-inline:5px}
 #main{max-height:82dvh;overflow-y:auto;touch-action:pan-y;padding-bottom:6px}
@@ -551,6 +551,7 @@ button:is(#clearAll,#wipe){--rim:#f58aaf;--shine:#ffd0e2;--shade:#bd4d78}
 <script src="js/99-secreto-dino.js"></script>
 <script src="js/99-secreto-dul.js"></script>
 <script src="js/99-joystick.js"></script>
+<script src="js/99-modos.js"></script>
 <script src="js/99-menu.js"></script>
 <script src="js/99-app.js"></script>
 <script>document.getElementById('gameVersion').textContent = MICHI_VERSION; document.getElementById('verTag').textContent = 'v' + MICHI_VERSION;
