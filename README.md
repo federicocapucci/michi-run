@@ -42,9 +42,9 @@ En el celular o en la compu, sin instalar nada.
 
 | Acción | Teclado | Control tipo Xbox | Celular |
 |---|---|---|---|
-| Saltar | Espacio, ↑ o W | A | Botón Saltar |
-| Deslizarse | ↓ o S | Palanca o cruceta abajo | Botón Deslizar |
-| Patear | → , D, X, Z, J o K | X | Botón Patada |
+| Saltar | Espacio, ↑ o W | A | Botón ↑ |
+| Deslizarse | ↓ o S | Palanca o cruceta abajo | Botón ↓ |
+| Patear | → , D, X, Z, J o K | X | Botón → |
 | Pausa | Esc, P o Enter | Start | Botón de pausa |
 
 En las peleas con jefes, ← y → mueven al michi y se patea con X, Z, J o K.

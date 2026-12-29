@@ -1050,7 +1050,7 @@ function bindUI() {
 let lastT = 0;
 let bossUi = false;
 function frame(now) {
-  if (!!boss !== bossUi) { bossUi = !!boss; $('controls').classList.toggle('boss', bossUi); $('left').hidden = $('right').hidden = !bossUi; $('kick').textContent = bossUi ? 'Patada' : '→ Patada'; $('down').textContent = bossUi ? '↓' : '↓ Deslizar'; $('up').textContent = bossUi ? '↑ Saltar' : '↑ Saltar'; if (!bossUi) inL = inR = tL = tR = 0; }
+  if (!!boss !== bossUi) { bossUi = !!boss; $('controls').classList.toggle('boss', bossUi); $('left').hidden = $('right').hidden = !bossUi; if (!bossUi) inL = inR = tL = tR = 0; }
   const dt = min(.1, (now - lastT) / 1000 || 0); lastT = now;
   samplePerformance(dt);
   if(state==='run'&&hitStop>0){hitStop-=dt;requestAnimationFrame(frame);return}

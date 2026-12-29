@@ -13,7 +13,6 @@ const botonPad = (letra, color, cx, y, on) => { EB(cx - 6, y - 4, 13, 13, INK); 
 {
   const css = document.createElement('style');
   css.textContent = `body:not(.tactil) #controls{display:none!important}
-body.entra #controls #down{background:#ffbb36;color:#2b1838;box-shadow:0 0 0 3px #fff4d8}
 #padAviso{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:60;max-width:92vw;padding:9px 14px;border:2px solid #ffbb36;background:#2b1838;color:#fff4d8;font:700 14px/1.3 system-ui;text-align:center;pointer-events:none}`;
   document.head.append(css);
   usa(pantallaTactil ? 'tactil' : 'teclado');

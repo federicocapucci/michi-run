@@ -8,6 +8,8 @@
 let BUZON = 'https://script.google.com/macros/s/AKfycbzlqBO1uCLYs9W58SKYm_iFaTIsm-HMJCWF7CepNWLAy4E9LFJpFYe__Wj3_kZ_W5yP8g/exec';
 const PUBLICADO = location.hostname === 'federicocapucci.github.io', PEDIR_PUNTAJE = 5; // partidas antes de pedir las patitas, una sola vez
 const NOVEDADES = [
+  ['3.9.20', [
+    ['Botones nuevos en pantalla táctil: más livianos, con una flecha y un michi que se mueve al tocarlos.', 'New touch buttons: lighter, with an arrow and a little cat that moves when you tap them.', 'Botões novos na tela de toque: mais leves, com uma seta e um gatinho que se mexe ao tocar.']]],
   ['3.9.19', [
     ['El juego arranca en el idioma de tu dispositivo. Se cambia con las banderas de la portada.', 'The game now starts in your device’s language. Use the flags on the cover to change it.', 'O jogo começa no idioma do seu aparelho. Dá para trocar pelas bandeiras da capa.']]],
   ['3.9.18', [
