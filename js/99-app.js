@@ -8,6 +8,8 @@
 let BUZON = 'https://script.google.com/macros/s/AKfycbzlqBO1uCLYs9W58SKYm_iFaTIsm-HMJCWF7CepNWLAy4E9LFJpFYe__Wj3_kZ_W5yP8g/exec';
 const PUBLICADO = location.hostname === 'federicocapucci.github.io', PEDIR_PUNTAJE = 5; // partidas antes de pedir las patitas, una sola vez
 const NOVEDADES = [
+  ['3.9.22', [
+    ['Caminos nuevos en Madrid, Mumbai, Auckland, Sídney y Hawái, del día a la noche.', 'New routes in Madrid, Mumbai, Auckland, Sydney and Hawaii, from day to night.', 'Caminhos novos em Madri, Mumbai, Auckland, Sydney e Havaí, do dia à noite.']]],
   ['3.9.21', [
     ['Caminos nuevos en Córdoba, Dallas, Dubái, Miami y Seúl, con escenas que cambian de orden en cada pasada.', 'New routes in Córdoba, Dallas, Dubai, Miami and Seoul, with scenes that change order every time.', 'Caminhos novos em Córdoba, Dallas, Dubai, Miami e Seul, com cenas que mudam de ordem a cada passagem.']]],
   ['3.9.20', [
