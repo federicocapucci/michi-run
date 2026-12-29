@@ -231,6 +231,7 @@ function train280(y){
   g.restore();
 }
 function horizon280(cy){
+  if(roofMode&&CAMINO[z]&&isCity(z))return; // los caminos por escenas traen su propio cielo y sus propios adornos
   if(!richArt())return;
   const y=GY-118+rd(cy*.36);
   if(z===21)train280(y);
@@ -257,6 +258,7 @@ function horizon280(cy){
   }
 }
 function terrace280(camX,cy){
+  if(CAMINO[z]&&isCity(z))return; // idem: estos adornos son de los caminos viejos
   for(const s of terr){
     if(!s.rb||s.x1<camX||s.x0>camX+W)continue;
     const y=GY+cy-s.h;
