@@ -56,7 +56,7 @@ small{font-size:13px;color:#ffe07b}
 #backCover{z-index:2;position:fixed;bottom:max(4%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:14px;background:#332353eb;min-height:38px}
 </style>
 <div id="verTag" aria-hidden="true"></div>
-<div id="cover"><button id="installGame" hidden>↓ Instalar</button><section><button class="gold" id="enter">Toca aquí</button></section></div>
+<div id="cover"><button id="installGame" hidden>↓ Instalar</button><section><button class="gold" id="enter">Toca aquí</button><nav id="coverLang" translate="no" aria-label="Idioma / Language"></nav></section></div>
 <button id="backCover" hidden>← Menú</button>
 
 <style>
@@ -289,6 +289,9 @@ body,body *:not(.quizFlag){font-family:Michi,system-ui,sans-serif!important;font
   font-size:22px;letter-spacing:1px;line-height:1.2;padding:16px 23px 19px;
   min-width:min(190px,90vw);width:max-content;max-width:90vw;
 }
+#coverLang{display:flex;gap:8px}
+#cover #coverLang button{position:relative;min-width:0;min-height:42px;font-size:13px;padding:7px 11px 10px;--rim:#8a78a8;--shine:#b7a6d2;--shade:#5f4f7d;color:#d9cfe6}
+#cover #coverLang button.si{--rim:#ffbf40;--shine:#fff195;--shade:#e98a30;color:#fff6d3}
 #cover #enter::before,#main #play::before{
   inset:3px 3px 5px;--edge:5px;
 }

@@ -49,7 +49,7 @@ function usaPerfil(k, ajustes, sinGuardar) {
   let s; if (ajustes) s = Object.assign(fresh(), ajustes); else try { s = leeSave('michiRun' + k); } catch { s = fresh(); }
   saveKey = 'michiRun' + k; save = s; perfiles.act = k; const ok = guardaPerfiles(); if (ajustes) write();
   score = money = overT = introT = cleanRun = 0; newBest = false; culpa = null; pendingWear = null; chosen = modeCity = -1; forceCity = false; gmode = 'tour'; guiaVista = false; perfilElegido = true;
-  applyLang(save.lang || 'es'); soundLabel(); musicLabel(); graphicsLabels(); $('scores').hidden = $('passportBook').hidden = true;
+  applyLang(idiomaDe(save)); soundLabel(); musicLabel(); graphicsLabels(); $('scores').hidden = $('passportBook').hidden = true;
   goCover(); mode('home'); pintaPerfil(); cobraPend(); return ok;
 }
 const ajustesDe = s => ({ lang: s.lang, mute: s.mute, musicOff: s.musicOff, graphics: s.graphics, rumble: s.rumble });

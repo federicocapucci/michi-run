@@ -809,7 +809,14 @@ function trAttr(n) {
     const es = q && q.out === v ? q.es : v, out = tr(es); o[a] = { es, out, lang: LANG }; if (out !== v) n.setAttribute(a, out);
   }
 }
-function applyLang(l) { setLang(l); save.lang = LANG; document.documentElement.lang = LANG; trNode(document.body); pintaPerfil(); }
+// Sin idioma elegido: el del dispositivo (el primero de su lista que el juego tenga) y, si no hay ninguno, inglés. Quien ya jugaba sin haberlo elegido sigue en español.
+function idiomaDe(s) {
+  if (s.lang) return s.lang; if (s.games || s.earned || s.money || s.visited.length || s.pend) return 'es';
+  for (const l of navigator.languages?.length ? navigator.languages : [navigator.language]) { const c = String(l || '').toLowerCase().split(/[-_]/)[0]; if (['es', 'en', 'pt'].includes(c)) return c; }
+  return 'en';
+}
+function banderas() { for (const b of $('coverLang').children) { const si = b.dataset.l === LANG; b.classList.toggle('si', si); b.setAttribute('aria-pressed', si); } }
+function applyLang(l) { setLang(l); save.lang = LANG; document.documentElement.lang = LANG; trNode(document.body); pintaPerfil(); banderas(); }
 function optLabels() { graphicsLabels(); $('optSound').textContent = save.mute ? '🔇 Sonido: no' : '🔊 Sonido: sí'; $('optMusic').textContent = save.musicOff ? '♪ Música: no' : '♪ Música: sí'; for (const b of $('optLang').children) b.className = b.dataset.l === LANG ? 'gold' : ''; }
 
 /* ---- modos de juego ---- */
@@ -897,7 +904,7 @@ function bindUI() {
   $('codeBtn').onclick = () => { $('options').hidden = true; $('codeSheet').hidden = false; $('codeBox').value = saveCode(); $('codeNote').textContent = 'Copiá este código y pegalo en el otro dispositivo, en este mismo lugar.'; };
   $('closeCode').onclick = () => { $('codeSheet').hidden = true; };
   $('codeCopy').onclick = () => { const box = $('codeBox'); box.value = saveCode(); box.focus(); box.select(); const ok = () => { $('codeNote').textContent = '✓ Código copiado.'; }, no = () => { let done = false; try { done = document.execCommand('copy'); } catch { } $('codeNote').textContent = done ? '✓ Código copiado.' : 'No pude copiarlo solo: mantené apretado el texto y elegí Copiar.'; }; try { navigator.clipboard.writeText(box.value).then(ok, no); } catch { no(); } };
-  $('codeLoad').onclick = () => { if (loadCode($('codeBox').value)) { applyLang(save.lang || 'es'); soundLabel(); musicLabel(); hudTop(); dailyLabel(); $('codeNote').textContent = '✓ Progreso cargado: ' + save.money + ' monedas y ' + save.visited.length + ' lugares visitados.'; if (state !== 'home') mode('home'); } else $('codeNote').textContent = 'Ese código no sirve. Tiene que empezar con MICHI1. y estar completo.'; };
+  $('codeLoad').onclick = () => { if (loadCode($('codeBox').value)) { applyLang(idiomaDe(save)); soundLabel(); musicLabel(); hudTop(); dailyLabel(); $('codeNote').textContent = '✓ Progreso cargado: ' + save.money + ' monedas y ' + save.visited.length + ' lugares visitados.'; if (state !== 'home') mode('home'); } else $('codeNote').textContent = 'Ese código no sirve. Tiene que empezar con MICHI1. y estar completo.'; };
   $('record').onclick = () => { if (state === 'home' || state === 'pause' || state === 'over') $('marks').click(); };
   $('achBtn').onclick = () => { wake(); sfx('ui'); $('passportBook').hidden = false; bookAch(); };
   $('closeBook').onclick = () => { $('passportBook').hidden = true; if(state==='over'){rewardUpdate=0;refreshPrize()} if (state === 'cover') mode('cover'); };
@@ -905,7 +912,11 @@ function bindUI() {
   $('optSound').onclick = () => { $('sound').click(); optLabels(); }; $('optMusic').onclick = () => { $('music').click(); optLabels(); };
   for (const b of $('optLang').children) b.onclick = () => { applyLang(b.dataset.l); write(); optLabels(); sfx('ui'); };
   new MutationObserver(ms => { if (LANG === 'es') return; for (const m of ms) { if (m.type === 'characterData') trNode(m.target); else if (m.type === 'attributes') trAttr(m.target); else for (const n of m.addedNodes) trNode(n); } }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['title', 'aria-label'] });
-  if (save.lang && save.lang !== 'es') applyLang(save.lang);
+  for (const b of $('optLang').children) { // las mismas banderas, chiquitas, en la portada
+    const c = b.cloneNode(true); c.removeAttribute('class'); c.setAttribute('aria-label', b.textContent.trim()); c.lastChild.nodeValue = b.dataset.l.toUpperCase(); $('coverLang').append(c);
+    c.onclick = () => { applyLang(c.dataset.l); write(); sfx('ui'); $('enter').focus({ preventScroll: true }); /* así Enter y espacio vuelven a empezar el juego */ };
+  }
+  applyLang(idiomaDe(save));
   $('modesBtn').onclick = openModes; $('closeModes').onclick = () => { $('modes').hidden = true; };
   $('trucosBtn').onclick = () => { wake(); sfx('ui'); openCheats(); }; $('closeCheats').onclick = () => { $('cheats').hidden = true; }; multiTap($('cash')); multiTap($('info'));
   $('quitRun').onclick = () => {
@@ -1012,7 +1023,7 @@ function bindUI() {
     if (!$('store').hidden) { if (k === 'Escape') $('closeShop').click(); return; }
     if (!$('passportBook').hidden) { if (k === 'Escape') $('closeBook').click(); return; }
     if (guiaOn && state === 'run' && k.length === 1 && k.toLowerCase() !== 'p') { e.preventDefault(); cierraGuia(); return; } // «apretá una tecla»: vale cualquier letra, número o espacio; la P sigue siendo pausa
-    if (state === 'cover') { if (k === ' ' || k === 'Enter') { e.preventDefault(); $('enter').click(); } return; }
+    if (state === 'cover') { if (e.target?.closest?.('#coverLang')) return; if (k === ' ' || k === 'Enter') { e.preventDefault(); $('enter').click(); } return; }
     if (k === ' ' && state !== 'run' && e.target?.closest?.('button')) return; // en los menús, espacio aprieta el botón enfocado
     const kl = k.toLowerCase();
     if (k === 'ArrowLeft' || kl === 'a') { e.preventDefault(); inL = 1; return; }
